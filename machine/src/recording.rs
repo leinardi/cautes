@@ -259,17 +259,20 @@ impl Recording {
 }
 
 impl Manifest {
-    fn check_paths(&self) -> Result<(), LoadRecordingError> {
-        let paths = self
-            .files
+    /// Every path an operation was observed on.
+    fn paths(&self) -> impl Iterator<Item = &String> {
+        self.files
             .iter()
             .chain(self.failed_reads.keys())
             .chain(self.listings.keys())
             .chain(self.failed_listings.keys())
             .chain(self.links.keys())
             .chain(self.failed_links.keys())
-            .chain(self.exists.keys());
-        for path in paths {
+            .chain(self.exists.keys())
+    }
+
+    fn check_paths(&self) -> Result<(), LoadRecordingError> {
+        for path in self.paths() {
             if !is_normal(path) {
                 return Err(LoadRecordingError::Path { path: path.clone() });
             }
@@ -428,7 +431,7 @@ impl Recorder {
         }
         let mut recording = Recording { manifest, contents };
         if self.redacts {
-            recording.replace_macs(&mut redactor);
+            recording.replace_identifiers(&mut redactor);
         }
         Capture {
             recording,
@@ -438,11 +441,21 @@ impl Recorder {
 }
 
 impl Recording {
-    /// Replaces every MAC address in the paths, the listings, the links and the text files with
-    /// the redactor's placeholder, the same everywhere, so that the recording replays as it read.
-    fn replace_macs(&mut self, redactor: &mut Redactor) {
-        let mut path = |text: String| redactor.replace_macs(&text).unwrap_or(text);
+    /// Replaces every MAC address and every `VMBus` instance GUID in the paths, the listings, the
+    /// links and the text files with the redactor's placeholder, the same everywhere, so that the
+    /// recording replays as it read. A listing is sorted again by its new names, as
+    /// [`Root::read_dir`] gives it.
+    fn replace_identifiers(&mut self, redactor: &mut Redactor) {
         let manifest = &mut self.manifest;
+        for path in manifest.paths().chain(manifest.links.values()) {
+            redactor.learn_vmbus_instance(path);
+        }
+        for (dir, names) in &manifest.listings {
+            for name in names {
+                redactor.learn_vmbus_instance(&format!("{dir}/{name}"));
+            }
+        }
+        let mut path = |text: String| redactor.replace_identifiers(&text).unwrap_or(text);
         manifest.files = mem::take(&mut manifest.files)
             .into_iter()
             .map(&mut path)
@@ -450,7 +463,11 @@ impl Recording {
         manifest.failed_reads = rekey(mem::take(&mut manifest.failed_reads), &mut path);
         manifest.listings = mem::take(&mut manifest.listings)
             .into_iter()
-            .map(|(dir, names)| (path(dir), names.into_iter().map(&mut path).collect()))
+            .map(|(dir, names)| {
+                let mut names: Vec<String> = names.into_iter().map(&mut path).collect();
+                names.sort();
+                (path(dir), names)
+            })
             .collect();
         manifest.failed_listings = rekey(mem::take(&mut manifest.failed_listings), &mut path);
         manifest.links = mem::take(&mut manifest.links)

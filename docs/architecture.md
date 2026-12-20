@@ -1756,7 +1756,9 @@ whose files are in English for whoever reads the issue. Its top directory is
   before anything else is made. Besides the snapshot's redaction, a HID device's `HID_UNIQ` (a
   USB serial number or a Bluetooth address) is replaced, and every MAC address, wherever it is (a
   Bluetooth device's battery is `hid-<MAC>-battery` in paths, listings, links and files), becomes
-  `REDACTED-MAC-<n>`, the same everywhere, so the recording still replays.
+  `REDACTED-MAC-<n>`, the same everywhere, so the recording still replays. In the same way
+  the instance GUID of a Hyper-V VMBus device, a directory name in the path of a passed-through
+  drive, becomes `REDACTED-VMBUS-<n>`; the GUIDs that are the same on every virtual machine stay.
 - `log.txt`: the diagnostic ring (`src/log.rs`), the home directory written `~`.
 - With "Include the Last Five Runs" (`--runs`): `runs/run-<n>/run.json` and `samples.csv` for
   the five newest runs that are not live, newest first. A run is never copied: it is read field
