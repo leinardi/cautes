@@ -595,6 +595,97 @@ fn the_system_captures_with_its_drive_models_and_without_its_serials() {
     }
 }
 
+/// An NVMe drive that Hyper-V passes through sits below a `VMBus` device named by its instance GUID,
+/// made per machine, as on the Azure runner of the `capture` job.
+#[test]
+fn the_vmbus_instances_of_a_virtual_machine_are_replaced_everywhere() {
+    const VMBUS: &str = "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00";
+    const INSTANCES: [&str; 2] = [
+        "1b2c3d4e-a1b2-4c3d-8e4f-5a6b7c8d9e0f",
+        "9f8e7d6c-c3d4-4b5a-9687-0f1e2d3c4b5a",
+    ];
+    /// The first synthetic SCSI controller, the same on every virtual machine.
+    const SCSI: &str = "f8b3781a-1e82-4818-a1c3-63d806ec15bb";
+    let tree = Tree::new();
+    for (index, (instance, domain)) in INSTANCES.into_iter().zip(["a1b2", "c3d4"]).enumerate() {
+        let pci = format!("{VMBUS}/{instance}/pci{domain}:00/{domain}:00:00.0");
+        let nvme = format!("{pci}/nvme/nvme{index}");
+        let disk = format!("nvme{index}n1");
+        tree.file(&format!("{nvme}/model"), "Microsoft NVMe Direct Disk\n")
+            .file(&format!("{nvme}/{disk}/size"), "7814037168\n")
+            .link(
+                &format!("{nvme}/{disk}/device"),
+                &format!("../../nvme{index}"),
+            )
+            .link(
+                &format!("/sys/class/block/{disk}"),
+                &format!("../../..{nvme}/{disk}"),
+            )
+            .file(&format!("{nvme}/hwmon{index}/name"), "nvme\n")
+            .file(&format!("{nvme}/hwmon{index}/temp1_input"), "35850\n")
+            .file(
+                &format!("{nvme}/hwmon{index}/uevent"),
+                format!("PARENT={}\n", instance.to_ascii_uppercase()),
+            )
+            .link(
+                &format!("{nvme}/hwmon{index}/device"),
+                &format!(
+                    "../../../../../../{instance}/pci{domain}:00/{domain}:00:00.0/nvme/nvme{index}"
+                ),
+            )
+            .link(
+                &format!("/sys/class/hwmon/hwmon{index}"),
+                &format!("../../..{nvme}/hwmon{index}"),
+            );
+    }
+    tree.file(&format!("{VMBUS}/{SCSI}/vendor"), "0x1414\n");
+    let read = |root: &Root| {
+        machine::capture::read_places(root);
+        for instance in root.read_dir(VMBUS).unwrap_or_default() {
+            let _unread = root.read_bytes(&format!("{VMBUS}/{instance}/vendor"), Bound::ATTRIBUTE);
+        }
+        machine::Snapshot::read(root)
+    };
+    let (_parent, out) = output(&tree);
+    publish::capture(tree.path(), &out, read).unwrap_or_else(|err| panic!("{err}"));
+
+    for (path, contents) in files(&out) {
+        for instance in INSTANCES {
+            assert!(!path.contains(instance), "{path}");
+            assert!(!contains(&contents, instance.as_bytes()), "{path}");
+        }
+    }
+    let manifest: serde_json::Value =
+        serde_json::from_slice(&fs::read(out.join("recording.json")).unwrap()).unwrap();
+    let snapshot = fs::read_to_string(out.join(publish::SNAPSHOT)).unwrap();
+    for (index, domain) in ["a1b2", "c3d4"].into_iter().enumerate() {
+        let placeholder = format!("REDACTED-VMBUS-{}", index + 1);
+        let nvme =
+            format!("{VMBUS}/{placeholder}/pci{domain}:00/{domain}:00:00.0/nvme/nvme{index}");
+        let uevent = format!("{nvme}/hwmon{index}/uevent");
+        assert_eq!(
+            fs::read_to_string(out.join(format!("tree{uevent}"))).unwrap(),
+            format!("PARENT={placeholder}\n")
+        );
+        assert_eq!(
+            manifest["links"][format!("/sys/class/hwmon/hwmon{index}")],
+            format!("../../..{nvme}/hwmon{index}")
+        );
+        assert!(snapshot.contains(&placeholder), "{snapshot}");
+    }
+    assert_eq!(
+        manifest["listings"][VMBUS],
+        serde_json::json!(["REDACTED-VMBUS-1", "REDACTED-VMBUS-2", SCSI]),
+        "the GUID every virtual machine has stays"
+    );
+    // The replay resolves the drives and their sensors through the replaced links.
+    let root = Recording::load(&out).unwrap().into_root();
+    let live = machine::Snapshot::read(&Root::live(tree.path()));
+    let replayed = machine::Snapshot::read(&root);
+    assert_eq!(replayed.system.drives, live.system.drives);
+    assert_eq!(replayed.sensors.devices.value().map(Vec::len), Some(2));
+}
+
 #[test]
 fn images_that_identify_nothing_stay_unassigned_through_capture_and_replay() {
     for (slot, image) in [

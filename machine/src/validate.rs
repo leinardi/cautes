@@ -367,12 +367,24 @@ fn is_block_device_name(component: &str) -> bool {
 const VMBUS: &str = "MSFT1000:00";
 
 /// The instance GUIDs Hyper-V gives the same device on every virtual machine: the first synthetic
-/// SCSI controller and the synthetic video device. Others, a network adapter's, are made per
-/// machine and stay findings.
+/// SCSI controller and the synthetic video device. Others, a network adapter's or a passed-through
+/// PCI device's, are made per machine: redaction replaces them, and one it left is a finding.
 const HYPER_V_FIXED_INSTANCES: [&str; 2] = [
     "f8b3781a-1e82-4818-a1c3-63d806ec15bb",
     "5620e0c7-8062-4dce-aeb7-520c7ef76171",
 ];
+
+/// The instance GUID made for this machine in `path`: the name of a device right below the `VMBus`,
+/// unless every virtual machine has it ([`HYPER_V_FIXED_INSTANCES`]).
+pub(crate) fn vmbus_instance(path: &str) -> Option<&str> {
+    let mut components = path.split('/');
+    components.find(|component| *component == VMBUS)?;
+    let name = components.next()?;
+    (name.len() == UUID_LEN
+        && uuid_at(name.as_bytes(), 0)
+        && !HYPER_V_FIXED_INSTANCES.contains(&name))
+    .then_some(name)
+}
 
 /// A GUID, with the `-<n>` the kernel appends to a second device of the same GUID.
 fn is_wmi_guid(component: &str) -> bool {
@@ -605,7 +617,7 @@ fn push_shapes(place: &str, bytes: &[u8], findings: &mut Vec<Finding>) {
     }
 }
 
-const UUID_LEN: usize = 36;
+pub(crate) const UUID_LEN: usize = 36;
 pub(crate) const MAC_LEN: usize = 17;
 
 /// The identifier shapes in `bytes`, with where they are.
@@ -666,7 +678,7 @@ fn run_shape(run: &[u8]) -> Option<Shape> {
 }
 
 /// Whether a UUID starts at `start` (its boundaries not checked).
-fn uuid_at(bytes: &[u8], start: usize) -> bool {
+pub(crate) fn uuid_at(bytes: &[u8], start: usize) -> bool {
     bytes.get(start..start + UUID_LEN).is_some_and(|candidate| {
         candidate
             .iter()

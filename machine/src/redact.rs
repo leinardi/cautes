@@ -20,8 +20,11 @@
 //! files a reader opened are in a recording at all. Then the known private values are replaced:
 //! DMI serials and UUID, the host name, the serials of memory modules (udev and SPD), drives and
 //! power supplies, the `Serial` line of an aarch64 `cpuinfo`, the `HID_UNIQ` of a HID device's
-//! `uevent`, and the SPD manufacturing date. Last, every MAC address of the recording, in its paths
-//! as in its files, becomes `REDACTED-MAC-<n>`.
+//! `uevent`, and the SPD manufacturing date. Last, in the paths of the recording as in its files,
+//! every MAC address becomes `REDACTED-MAC-<n>`, and the instance GUID of every Hyper-V `VMBus`
+//! device, made per virtual machine, `REDACTED-VMBUS-<n>`. The PCI domain the kernel takes from such
+//! a GUID (16 of its bits) stays: it tells the devices apart and identifies no machine. A UUID
+//! anywhere else is not replaced, so the check ([`crate::validate`]) refuses it.
 //!
 //! Memory serials are classified first, with [`classify_text_serial`] and [`classify_spd_serial`],
 //! the functions the matcher of memory modules uses: a sentinel identifies nothing and is kept as it
@@ -208,6 +211,8 @@ pub struct Redactor {
     texts: BTreeMap<String, u32>,
     /// The MAC addresses replaced so far, lowercase, and their numbers.
     macs: BTreeMap<String, u32>,
+    /// The `VMBus` instance GUIDs found so far, lowercase, and their numbers.
+    vmbus_instances: BTreeMap<String, u32>,
     private: PrivateValues,
 }
 
@@ -269,10 +274,23 @@ impl Redactor {
         }
     }
 
-    /// `text` with every MAC address in it replaced by `REDACTED-MAC-<n>`, the same for the same
-    /// address: the name of a Bluetooth device's battery (`hid-<MAC>-battery`) is in paths,
-    /// listings and links as well as in files. None when it holds no MAC address.
-    pub(crate) fn replace_macs(&mut self, text: &str) -> Option<String> {
+    /// Takes the instance GUID of the `VMBus` device in `path`, if any, for a private value, which
+    /// [`Self::replace_identifiers`] then replaces wherever it is.
+    pub(crate) fn learn_vmbus_instance(&mut self, path: &str) {
+        if let Some(instance) = validate::vmbus_instance(path) {
+            self.private.add_text(instance);
+            let next = u32::try_from(self.vmbus_instances.len()).map_or(u32::MAX, |len| len + 1);
+            self.vmbus_instances
+                .entry(instance.to_ascii_lowercase())
+                .or_insert(next);
+        }
+    }
+
+    /// `text` with every MAC address in it replaced by `REDACTED-MAC-<n>` and every `VMBus` instance
+    /// GUID learned by `REDACTED-VMBUS-<n>`, the same for the same value: the name of a Bluetooth
+    /// device's battery (`hid-<MAC>-battery`) or of a `VMBus` device is in paths, listings and links
+    /// as well as in files. None when it holds neither.
+    pub(crate) fn replace_identifiers(&mut self, text: &str) -> Option<String> {
         let bytes = text.as_bytes();
         let mut replaced = String::new();
         let mut copied = 0;
@@ -287,6 +305,16 @@ impl Redactor {
                 let number = *self.macs.entry(mac.to_ascii_lowercase()).or_insert(next);
                 let _infallible = write!(replaced, "{PLACEHOLDER}-MAC-{number}");
                 start += validate::MAC_LEN;
+                copied = start;
+            } else if validate::uuid_at(bytes, start)
+                && validate::bounded(bytes, start, validate::UUID_LEN)
+                && let Some(number) = self
+                    .vmbus_instances
+                    .get(&text[start..start + validate::UUID_LEN].to_ascii_lowercase())
+            {
+                replaced.push_str(&text[copied..start]);
+                let _infallible = write!(replaced, "{PLACEHOLDER}-VMBUS-{number}");
+                start += validate::UUID_LEN;
                 copied = start;
             } else {
                 start += 1;
