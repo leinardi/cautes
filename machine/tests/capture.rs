@@ -604,6 +604,7 @@ fn the_vmbus_instances_of_a_virtual_machine_are_replaced_everywhere() {
         "1b2c3d4e-a1b2-4c3d-8e4f-5a6b7c8d9e0f",
         "9f8e7d6c-c3d4-4b5a-9687-0f1e2d3c4b5a",
     ];
+    const EMPTY: &str = "0a1b2c3d-e5f6-4071-8293-a4b5c6d7e8f9";
     /// The first synthetic SCSI controller, the same on every virtual machine.
     const SCSI: &str = "f8b3781a-1e82-4818-a1c3-63d806ec15bb";
     let tree = Tree::new();
@@ -638,7 +639,9 @@ fn the_vmbus_instances_of_a_virtual_machine_are_replaced_everywhere() {
                 &format!("../../..{nvme}/hwmon{index}"),
             );
     }
-    tree.file(&format!("{VMBUS}/{SCSI}/vendor"), "0x1414\n");
+    // A device no file is read of: it sorts first by its GUID and last by its placeholder.
+    tree.dir(&format!("{VMBUS}/{EMPTY}"))
+        .file(&format!("{VMBUS}/{SCSI}/vendor"), "0x1414\n");
     let read = |root: &Root| {
         machine::capture::read_places(root);
         for instance in root.read_dir(VMBUS).unwrap_or_default() {
@@ -650,7 +653,7 @@ fn the_vmbus_instances_of_a_virtual_machine_are_replaced_everywhere() {
     publish::capture(tree.path(), &out, read).unwrap_or_else(|err| panic!("{err}"));
 
     for (path, contents) in files(&out) {
-        for instance in INSTANCES {
+        for instance in INSTANCES.into_iter().chain([EMPTY]) {
             assert!(!path.contains(instance), "{path}");
             assert!(!contains(&contents, instance.as_bytes()), "{path}");
         }
@@ -675,8 +678,13 @@ fn the_vmbus_instances_of_a_virtual_machine_are_replaced_everywhere() {
     }
     assert_eq!(
         manifest["listings"][VMBUS],
-        serde_json::json!(["REDACTED-VMBUS-1", "REDACTED-VMBUS-2", SCSI]),
-        "the GUID every virtual machine has stays"
+        serde_json::json!([
+            "REDACTED-VMBUS-1",
+            "REDACTED-VMBUS-2",
+            "REDACTED-VMBUS-3",
+            SCSI
+        ]),
+        "sorted as a live listing, and the GUID every virtual machine has stays"
     );
     // The replay resolves the drives and their sensors through the replaced links.
     let root = Recording::load(&out).unwrap().into_root();

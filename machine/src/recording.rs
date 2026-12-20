@@ -443,7 +443,8 @@ impl Recorder {
 impl Recording {
     /// Replaces every MAC address and every `VMBus` instance GUID in the paths, the listings, the
     /// links and the text files with the redactor's placeholder, the same everywhere, so that the
-    /// recording replays as it read.
+    /// recording replays as it read. A listing is sorted again by its new names, as
+    /// [`Root::read_dir`] gives it.
     fn replace_identifiers(&mut self, redactor: &mut Redactor) {
         let manifest = &mut self.manifest;
         for path in manifest.paths().chain(manifest.links.values()) {
@@ -462,7 +463,11 @@ impl Recording {
         manifest.failed_reads = rekey(mem::take(&mut manifest.failed_reads), &mut path);
         manifest.listings = mem::take(&mut manifest.listings)
             .into_iter()
-            .map(|(dir, names)| (path(dir), names.into_iter().map(&mut path).collect()))
+            .map(|(dir, names)| {
+                let mut names: Vec<String> = names.into_iter().map(&mut path).collect();
+                names.sort();
+                (path(dir), names)
+            })
             .collect();
         manifest.failed_listings = rekey(mem::take(&mut manifest.failed_listings), &mut path);
         manifest.links = mem::take(&mut manifest.links)
