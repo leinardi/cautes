@@ -34,18 +34,18 @@ index 11c54db..25627cd 100644
  '-iters {+int}', though only 100|1000|10000-iteration cases have precomputed reference residues.
  The (very rough) time estimates are for 1000 iterations done using 4 or more cores.
 diff --git a/src/Mlucas.c b/src/Mlucas.c
-index d6b26cb..7b56c01 100644
+index 44dcd6e..9927f24 100644
 --- a/src/Mlucas.c
 +++ b/src/Mlucas.c
-@@ -4041,6 +4041,7 @@ int 	main(int argc, char *argv[])
+@@ -4079,6 +4079,7 @@ int 	main(int argc, char *argv[])
  	double	runtime,/* wruntime, */ runtime_best,wruntime_best, tdiff;	// v20: w-prefixed are weighted by associated ROEs
  	double	roerr_avg = 0, roerr_max = 0;
- 	int		radix_set, radix_best, nradix_set_succeed;
+ 	int		radix_set, radix_best, nradix_set_succeed, nradix_set_skipped, nradix_set_tried;
 +	int		selftest_fail = 0;	// Number of radix sets which gave a wrong residue or were halted by an error
  
  	uint32 mvec_res_t_idx = 0;	/* Lookup index into the res_triplet table */
- 	uint32 new_data;
-@@ -4844,6 +4845,9 @@ TIMING_TEST_LOOP:
+ 	bool have_ref = FALSE;		/* Is there a reference residue for this iteration count? */
+@@ -4906,6 +4907,9 @@ TIMING_TEST_LOOP:
  				|| (iters ==  1000 && MME > 0.42   )
  				|| (iters == 10000 && MME >=0.4375 ) ) )
  			{
@@ -55,17 +55,17 @@ index d6b26cb..7b56c01 100644
  				fprintf(stderr, "***** Excessive level of roundoff error detected - this radix set will not be used. *****\n");
  				if(radset >= 0)	// If user-specified radix set, do only that one:
  					goto DONE;
-@@ -4852,6 +4856,9 @@ TIMING_TEST_LOOP:
+@@ -4914,6 +4918,9 @@ TIMING_TEST_LOOP:
  			else if(retVal)	// Bzzzzzzzzzzzt!!! That answer is incorrect. The penalty is death:
  			{
  				printMlucasErrCode(retVal);
 +				// A leading radix which this build or CPU does not support is skipped, anything else is a failure:
 +				if((retVal & 0xff) != ERR_RADIX0_UNAVAILABLE && (retVal & 0xff) != ERR_SKIP_RADIX_SET)
 +					++selftest_fail;
- 				if( !userSetExponent && ((iters == 100) || (iters == 1000) || (iters == 10000)) )
- 					fprintf(stderr, "Error detected - this radix set will not be used.\n");
- 				if(radset >= 0)	// If user-specified radix set, do only that one:
-@@ -4881,6 +4888,7 @@ TIMING_TEST_LOOP:
+ 				// ERR_RADIX0_UNAVAILABLE means "this build has no working implementation of this leading radix"
+ 				// - e.g. the many radixNN_ditN_cy_dif1.c "No AVX-512 support; Skipping this leading radix."
+ 				// self-rejections, and the mers|fermat_mod_square guards on known-broken leading radices. That is
+@@ -4955,6 +4962,7 @@ TIMING_TEST_LOOP:
  				{
  					nradix_set_succeed++;
  				} else {
@@ -73,7 +73,7 @@ index d6b26cb..7b56c01 100644
  					runtime = 0.0; ++radix_set; continue;
  				}
  			} else {	// If not a new-data self-tests (i.e. it's a regular -s one), getting here means the current radset succeeded:
-@@ -4985,8 +4993,11 @@ TIMING_TEST_LOOP:
+@@ -5064,8 +5072,11 @@ TIMING_TEST_LOOP:
  	}
  
  DONE:
