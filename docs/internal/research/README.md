@@ -2,7 +2,7 @@
 
 Working notes for rebuilding GtkStressTesting in Rust with GTK 4 and libadwaita, distributed
 through Flathub. Internal: findings and decisions, not user documentation. Last updated
-2026-12-16.
+2026-12-20.
 
 ## Documents
 
@@ -159,7 +159,7 @@ the review settled beyond the brief:
 - **The memory tests are called** Own address, Mirror copy, Random data, Jumps, Block
   sequential, Moving inversions, Walking bits and Hold.
 - **The engines are named** in the versions row and credited in the About dialog: Mlucas as a
-  snapshot (`v21.0.2-668-ge89657d`) with our changes, OpenDCDiag by its commit, since it has
+  snapshot (`v21.0.2-744-g0149b46`) with our changes, OpenDCDiag by its commit, since it has
   no version number.
 - Not in the first version: deleting several runs at once.
 
@@ -167,7 +167,7 @@ the review settled beyond the brief:
 
 Bugs found by the spikes, by upstream CI and in reviews, reported to the engine projects, and the
 features GST patches in.
-State as of 2026-12-16.
+State as of 2026-12-20.
 
 | Project | Item | About | State |
 | --- | --- | --- | --- |
@@ -202,6 +202,11 @@ What changes for us when they are merged and the pinned commit is moved past the
 - Pull requests 211, 214, 240, 389 and 412: done, the Mlucas module pins `e89657d`, upstream
   `main` on 2026-12-16, with the patches 0001 to 0003 brought to its line numbers and otherwise
   unchanged; pull request 216 and issue 408 are still open, so the three patches stay.
+- Upstream `main` on 2026-12-20: the Mlucas module pins `0149b46`. Its self-test now counts the
+  radix sets a build has no implementation of (`ERR_RADIX0_UNAVAILABLE`, pull request 175) apart
+  from the failures; patches 0001 and 0003 keep that rule, a skipped radix set is not a failure,
+  and are otherwise unchanged. Pull request 216, now with upstream CI gated on its exit status,
+  and issue 408 are still open, so the three patches stay.
 - Pull request 389: the assertion is gone. Keep `-shift 0` with `-loop` all the same, because
   the fatal round-off at 16K with some shifts is a limit of the self-test and not part of
   that fix.

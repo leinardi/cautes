@@ -34,10 +34,10 @@ index 16ffee2..6297f07 100644
  
  [9]: P-1 Factoring:
 diff --git a/src/Mlucas.c b/src/Mlucas.c
-index 7c68ea2..7fda61c 100644
+index fe2c9bb..57797f7 100644
 --- a/src/Mlucas.c
 +++ b/src/Mlucas.c
-@@ -4020,6 +4020,42 @@ and related params as per the PrimeNet v5 API - Mlucas supports only a subset of
+@@ -4058,6 +4058,42 @@ and related params as per the PrimeNet v5 API - Mlucas supports only a subset of
  		char    *comment;    // Comment line in worktodo.txt
  	}
  ***************************************************************************************/
@@ -80,7 +80,7 @@ index 7c68ea2..7fda61c 100644
  int 	main(int argc, char *argv[])
  {
  	int		retVal=0;
-@@ -4198,6 +4234,14 @@ just below the upper limit for each FFT lengh in some subrange of the self-tests
+@@ -4237,6 +4273,14 @@ just below the upper limit for each FFT lengh in some subrange of the self-tests
  			iters = (uint32)i64arg;
  		}
  
@@ -95,7 +95,7 @@ index 7c68ea2..7fda61c 100644
  		else if(STREQ(stFlag, "-loop"))
  		{
  			snprintf(stFlag, sizeof(stFlag), "%s", argv[nargs++]);
-@@ -4859,6 +4903,7 @@ SELFTEST_LOOP:	// -loop returns to here for each further pass
+@@ -4921,6 +4965,7 @@ SELFTEST_LOOP:	// -loop returns to here for each further pass
  				// A run which completed with the correct residue merely loses this radix set; one which was halted or
  				// gave a wrong residue is a failure:
  				if(retVal) { printMlucasErrCode(retVal); ++selftest_fail; }
@@ -103,7 +103,7 @@ index 7c68ea2..7fda61c 100644
  				fprintf(stderr, "***** Excessive level of roundoff error detected - this radix set will not be used. *****\n");
  				if(radset >= 0)	// If user-specified radix set, do only that one:
  					goto DONE;
-@@ -4870,8 +4915,11 @@ SELFTEST_LOOP:	// -loop returns to here for each further pass
+@@ -4932,8 +4977,11 @@ SELFTEST_LOOP:	// -loop returns to here for each further pass
  			{
  				printMlucasErrCode(retVal);
  				// A leading radix which this build or CPU does not support is skipped, anything else is a failure:
@@ -113,10 +113,10 @@ index 7c68ea2..7fda61c 100644
 +					selftest_report("failed", iloop, iarg, radix_set, iters, retVal, 0.0);
 +				} else
 +					selftest_report("skipped", iloop, iarg, radix_set, iters, retVal, 0.0);
- 				if( !userSetExponent && ((iters == 100) || (iters == 1000) || (iters == 10000)) )
- 					fprintf(stderr, "Error detected - this radix set will not be used.\n");
- 				if(radset >= 0)	// If user-specified radix set, do only that one:
-@@ -4882,6 +4930,7 @@ SELFTEST_LOOP:	// -loop returns to here for each further pass
+ 				// ERR_RADIX0_UNAVAILABLE means "this build has no working implementation of this leading radix"
+ 				// - e.g. the many radixNN_ditN_cy_dif1.c "No AVX-512 support; Skipping this leading radix."
+ 				// self-rejections, and the mers|fermat_mod_square guards on known-broken leading radices. That is
+@@ -4956,6 +5004,7 @@ SELFTEST_LOOP:	// -loop returns to here for each further pass
  			}
  			else if(radset >= 0)	// If user-specified radix set, do only that one:
  			{
@@ -124,7 +124,7 @@ index 7c68ea2..7fda61c 100644
  				goto DONE;
  			}
  			else if(new_data)	// New self-test residues being computed - write to .cfg file if get a consensus value:
-@@ -4904,6 +4953,7 @@ SELFTEST_LOOP:	// -loop returns to here for each further pass
+@@ -4978,6 +5027,7 @@ SELFTEST_LOOP:	// -loop returns to here for each further pass
  					nradix_set_succeed++;
  				} else {
  					++selftest_fail;	// Residue differs from that of the first radix set
@@ -132,7 +132,7 @@ index 7c68ea2..7fda61c 100644
  					if(nloop != 1) goto DONE;	// -loop: a stability test ends at the first failure
  					runtime = 0.0; ++radix_set; continue;
  				}
-@@ -4911,6 +4961,8 @@ SELFTEST_LOOP:	// -loop returns to here for each further pass
+@@ -4985,6 +5035,8 @@ SELFTEST_LOOP:	// -loop returns to here for each further pass
  				nradix_set_succeed++;
  			}
  
@@ -141,7 +141,7 @@ index 7c68ea2..7fda61c 100644
  			/* 16 Dec 2007: Added the (runtime != 0) here to workaround the valid-timing-test-but-runtime = 0
  			issue on systems with round-to-nearest-second granularity of the clock() function: */
  		#if 1
-@@ -4938,6 +4990,11 @@ SELFTEST_LOOP:	// -loop returns to here for each further pass
+@@ -5012,6 +5064,11 @@ SELFTEST_LOOP:	// -loop returns to here for each further pass
  			++radix_set;
  		}
  
@@ -151,9 +151,9 @@ index 7c68ea2..7fda61c 100644
 +		}
 +
  		// If get no successful reference-Res64-matching results, or less than half of results @this FFT length match, skip it:
- 		if(radix_best < 0 || runtime_best == 0.0 || nradix_set_succeed < (radix_set+1)/2)
- 		{
-@@ -5016,6 +5073,10 @@ DONE:
+ 		// The denominator counts only the radix sets this build can actually run: ones which self-rejected with
+ 		// ERR_RADIX0_UNAVAILABLE are unimplemented here, not wrong, so counting them as failures would discard an
+@@ -5095,6 +5152,10 @@ DONE:
  		fprintf(stderr, "INFO: self-test pass %u done, starting the next.\n\n", iloop);
  		goto SELFTEST_LOOP;
  	}
