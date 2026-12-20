@@ -34,7 +34,7 @@ pub(crate) fn test_engines() -> String {
     gettextrs::gettext("Test Engines")
 }
 
-/// "Mlucas 21.0.2, development snapshot 0149b46, by Ernst W. Mayer, with changes by the Cautes
+/// "Mlucas 21.0.2, development snapshot 9c8f8e3, by Ernst W. Mayer, with changes by the Cautes
 /// project".
 pub(crate) fn mlucas(versions: &EngineVersions) -> String {
     gettext_f(

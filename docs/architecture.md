@@ -263,7 +263,7 @@ common events: progress, error, ended.
 
 | Driver | Process | Reports through | An error is |
 | --- | --- | --- | --- |
-| Mlucas | One per logical CPU under test: `mlucas-<build> -fft <length> -iters <1000, or 100 above 512K> -cpu N -shift 0 -loop 0 -report <fifo>` in an empty directory of its own | JSON lines on a FIFO in that directory | a `failed` line or exit status 1: wrong result. Death by a signal: crash. No line within the bound: hang |
+| Mlucas | One per logical CPU under test: `mlucas-<build> -fft <length> -iters <1000, or 100 above 512K> -cpu N -shift 0 -loop 0 -report <fifo>` in an empty directory of its own | JSON lines on a FIFO in that directory | a `wrong` or `halted` line, or exit status 1: wrong result. Exit status 2 with no verified line: nothing could be run. Death by a signal: crash. No line within the bound: hang |
 | OpenDCDiag | One, with `--cpuset` and `--retest-on-failure=0` | Its YAML log on a pipe | a test with `result: fail`, with the logical CPU and, for wrong data, expected and actual values |
 | Memory | `cautes-ramtest`, one process | JSON lines on its standard output | an `error` event: address (both addresses for a copy test), expected, actual, bits, second read, test, thread |
 
@@ -282,7 +282,9 @@ common events: progress, error, ended.
   plans verify work at each of their lengths. On GitHub's runners every set passed on x86-64 and
   aarch64 (CI run 47881906013); without the fix the same sets halted on aarch64 as before (CI run
   47888923571).
-- A round-off rejection (`"status":"roundoff"`) is not an error.
+- A round-off rejection (`"status":"roundoff"`) is not an error. It counts as verified work only
+  when its residue was checked and agreed (`"check"` `reference` or `consensus`, `"agreed":true`);
+  an `unverified` or `skipped` radix set is neither an error nor verified work.
 - The cooling test and the processor half of Processor and Memory are Mlucas plans: every logical
   CPU, small sizes for heat, large sizes next to the memory test.
 - What an engine prints is untrusted input, see [Untrusted input](#untrusted-input).
@@ -292,8 +294,8 @@ common events: progress, error, ended.
   newline and counts it, and reads any amount: a failure after hours of healthy output is still
   seen. A line it does not understand is counted and logged once; a last line without its newline
   was cut, and is counted, never parsed. Mlucas's lines and the worker's are JSON objects read into
-  typed values: a line with an unknown type, event or status, a `failed` line whose error code is
-  not `ERR_` and capitals, digits or underscores, or a worker line of a version other than 1 is
+  typed values: a line with an unknown type, event, status or check, a radix set whose error code
+  is not `ERR_` and capitals, digits or underscores, or a worker line of a version other than 1 is
   unknown, not guessed. OpenDCDiag's log is read by an incremental line parser for the part Cautes
   uses, not by a YAML library, because the document is incomplete until its end and a crash leaves
   it cut (the heat spike's 514-line file): `- test:` starts an entry, `result:` gives its result,

@@ -159,7 +159,7 @@ the review settled beyond the brief:
 - **The memory tests are called** Own address, Mirror copy, Random data, Jumps, Block
   sequential, Moving inversions, Walking bits and Hold.
 - **The engines are named** in the versions row and credited in the About dialog: Mlucas as a
-  snapshot (`v21.0.2-744-g0149b46`) with our changes, OpenDCDiag by its commit, since it has
+  snapshot (`v21.0.2-752-g9c8f8e3`) with our changes, OpenDCDiag by its commit, since it has
   no version number.
 - Not in the first version: deleting several runs at once.
 
@@ -207,6 +207,12 @@ What changes for us when they are merged and the pinned commit is moved past the
   from the failures; patches 0001 and 0003 keep that rule, a skipped radix set is not a failure,
   and are otherwise unchanged. Pull request 216, now with upstream CI gated on its exit status,
   and issue 408 are still open, so the three patches stay.
+- Candidate setup B (an experiment, not for `main`): the Mlucas module pins pull request 216's head
+  `9c8f8e3` from the fork, since Flatpak cannot fetch a pull request's commit from upstream, and
+  its two patches are our pull requests for `-report` and `-loop`, stacked on it. Patch 0001 is
+  gone: the exit status is pull request 216's. The report's new statuses (`unverified`, `wrong`,
+  `halted`) and its `check` field change the driver: a round-off rejection is verified work only
+  when its residue was checked, and exit status 2 with no verified line is nothing verified.
 - Pull request 389: the assertion is gone. Keep `-shift 0` with `-loop` all the same, because
   the fatal round-off at 16K with some shifts is a limit of the self-test and not part of
   that fix.

@@ -22,8 +22,8 @@ Reads what `cautes harness trial` printed and judges the trial from its raw evid
 report lines with the time each was read and the guard's terminal outcome, by an explicit rule
 written apart from the supervisor's code, which it never imports or mirrors:
 
-  fail   a `failed` radix-set line, or exit 1 (by the engine itself, under a load pattern whose
-         guard failed a switch)
+  fail   a `wrong` or `halted` radix-set line, or exit 1 (by the engine itself, under a load
+         pattern whose guard failed a switch)
   crash  a signal the guard was not asked for (the engine's own end by a signal)
   guard_failed
          under a load pattern, an end the engine did not make itself, with a switch its guard
@@ -31,8 +31,9 @@ written apart from the supervisor's code, which it never imports or mirrors:
   hang   a kill the dwell did not request, after a gap longer than the bound: before the first
          line, between two lines, or from the last line to the end; under a load pattern the
          scheduled idle windows are taken out of each gap, each counted once
-  pass   verified lines (a radix set `passed`, or rejected for `roundoff`) and an end the dwell
-         requested
+  pass   verified lines (a radix set `passed`, or rejected for `roundoff` with a residue that
+         agreed with a reference or with the other radix sets) and an end the dwell requested
+  other  exit 2 by the engine itself with no verified line: nothing could be run
   other ends follow the termination table of the engine drivers: an exit by the engine itself
   (0 included) is a crash; anything else, `other`
 
@@ -88,14 +89,18 @@ def classify(lines):
         pending += text
         *complete, pending = pending.split("\n")
         stamped.extend((at, line) for line in complete if line.strip())
-    statuses = []
+    statuses, verified = [], 0
     for _, line in stamped:
         try:
             value = json.loads(line)
         except ValueError:
             continue
         if isinstance(value, dict) and value.get("type") == "radix_set":
-            statuses.append(value.get("status"))
+            status = value.get("status")
+            statuses.append(status)
+            checked = value.get("check") in ("reference", "consensus")
+            checked = checked and value.get("agreed") is True
+            verified += status == "passed" or (status == "roundoff" and checked)
 
     (how, detail), = end.items()
     code = detail.get("code") if how == "exited" else None
@@ -103,8 +108,9 @@ def classify(lines):
     by = detail["by"]
     switch_failed = detail.get("switch_failed", False)
 
-    if "failed" in statuses or (code == 1 and (by == "engine" or not switch_failed)):
-        return "fail", f"failed lines {statuses.count('failed')}, exit {code}"
+    failed = statuses.count("wrong") + statuses.count("halted")
+    if failed or (code == 1 and (by == "engine" or not switch_failed)):
+        return "fail", f"failed lines {failed}, exit {code}"
     if signal is not None and by == "engine":
         return "crash", f"signal {signal}, nobody asked"
     if switch_failed and by != "engine":
@@ -119,7 +125,8 @@ def classify(lines):
     gap = max((active(earlier, later) for earlier, later in zip(times, times[1:])), default=0.0)
     if by == "kill" and "scheduled" not in requests and bound is not None and gap > bound:
         return "hang", f"a gap of {gap:.1f} s over the bound of {bound:.0f} s, then a kill"
-    verified = sum(status in ("passed", "roundoff") for status in statuses)
+    if code == 2 and by == "engine" and not verified:
+        return "other", "exit 2 by the engine itself: nothing could be run"
     if verified and "scheduled" in requests and by in ("term", "kill"):
         return "pass", f"{verified} verified lines, ended by the dwell"
     if by == "engine":

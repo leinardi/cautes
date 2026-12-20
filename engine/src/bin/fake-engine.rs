@@ -77,12 +77,12 @@ use rustix::process::{self, Signal};
 use serde_json::json;
 
 const MLUCAS_PASS: &str = include_str!("../../tests/testdata/engines/mlucas-pass.jsonl");
-const MLUCAS_FAIL: &str = include_str!("../../tests/testdata/engines/mlucas-failed-carry.jsonl");
+const MLUCAS_FAIL: &str = include_str!("../../tests/testdata/engines/mlucas-halted-carry.jsonl");
 const OPENDCDIAG_PASS: &str = include_str!("../../tests/testdata/engines/opendcdiag-pass.log");
 const OPENDCDIAG_FAIL: &str = include_str!("../../tests/testdata/engines/opendcdiag-fail.log");
 const OPENDCDIAG_SKIP: &str = include_str!("../../tests/testdata/engines/opendcdiag-skip.log");
 /// A radix set Mlucas skipped: valid, never verified work.
-const MLUCAS_SKIPPED: &str = r#"{"type":"radix_set","pass":0,"number":"M1327099","fft_k":64,"radix_set":2,"radices":[64,32,16],"iters":1000,"status":"skipped","error":null,"max_err":null,"seconds":0.0}"#;
+const MLUCAS_SKIPPED: &str = r#"{"type":"radix_set","pass":0,"number":"M1327099","fft_k":64,"radix_set":2,"radices":[64,32,16],"iters":1000,"status":"skipped","check":"none","agreed":null,"error":"ERR_RADIX0_UNAVAILABLE","max_err":null,"roundoff_limit_exceeded":false,"seconds":null}"#;
 const GARBAGE: &str = include_str!("../../tests/testdata/engines/garbage.txt");
 
 /// The exit code of a command line the fake does not understand.
@@ -459,13 +459,13 @@ impl Fake {
         Ok(0)
     }
 
-    /// One failure, with no end after it: Mlucas's `failed` line, the worker's `error`.
+    /// One failure, with no end after it: Mlucas's `halted` line, the worker's `error`.
     fn failure_line(&mut self) -> io::Result<()> {
         match self.driver {
             Driver::Mlucas => {
                 let failed = MLUCAS_FAIL
                     .lines()
-                    .find(|line| line.contains("\"failed\""))
+                    .find(|line| line.contains(r#""status":"halted""#))
                     .unwrap_or_default();
                 self.write_line(failed)
             }
@@ -570,7 +570,7 @@ impl Fake {
             Driver::Mlucas => {
                 let failed = MLUCAS_FAIL
                     .lines()
-                    .find(|line| line.contains("\"failed\""))
+                    .find(|line| line.contains(r#""status":"halted""#))
                     .unwrap_or_default();
                 self.write_line(failed)
             }

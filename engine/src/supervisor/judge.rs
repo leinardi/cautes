@@ -124,7 +124,7 @@ fn crash(exit: Exit) -> Judgement {
 }
 
 /// A Mlucas process. `verified`: it reported at least one verified radix set; `failed`: it wrote
-/// a `failed` line (reported as a wrong result when it was read).
+/// a `wrong` or `halted` line (reported as a wrong result when it was read).
 #[must_use]
 pub fn mlucas(ending: Ending, by: Option<Asked>, verified: bool, failed: bool) -> Judgement {
     if failed {
@@ -139,7 +139,11 @@ pub fn mlucas(ending: Ending, by: Option<Asked>, verified: bool, failed: bool) -
     }
     match outcome.exit {
         Exit::Code(1) => Judgement::error(ErrorKind::WrongResult, ErrorDetail::None),
-        // -loop 0 never ends by itself: any other exit, 0 included, is "worker crashed".
+        // A pass in which every radix set was skipped: nothing could be run. After verified work
+        // Mlucas does not give it (every pass runs the same radix sets), so then it is a crash.
+        Exit::Code(2) if !verified => Judgement::end(End::NothingVerified),
+        // -loop 0 never ends by itself otherwise: any other exit, 0 included, and 3 (the report
+        // could not be written) is "worker crashed".
         exit @ (Exit::Code(_) | Exit::Signal(_)) => crash(exit),
     }
 }
@@ -351,7 +355,11 @@ mod tests {
             crash.error,
             Some((ErrorKind::Crash, ErrorDetail::Signal(11)))
         );
-        for code in [0, 2] {
+        assert_eq!(
+            mlucas(ended(Exit::Code(2), Cause::Engine), None, false, false),
+            Judgement::end(End::NothingVerified)
+        );
+        for code in [0, 2, 3] {
             let unexpected = mlucas(
                 ended(Exit::Code(code), Cause::Engine),
                 Some(Asked::Scheduled),

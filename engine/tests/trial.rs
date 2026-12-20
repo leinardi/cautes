@@ -152,7 +152,7 @@ fn the_four_scripts_give_the_four_outcomes_with_their_own_evidence() {
     // A failed line and exit 1.
     let fail = trial("fail");
     assert_eq!(fail.outcome, Outcome::Fail);
-    assert!(reported(&fail).contains(r#""status":"failed""#));
+    assert!(reported(&fail).contains(r#""status":"halted""#));
     // Exit 1, by itself or as the stop at the first error reached it.
     assert!(
         matches!(

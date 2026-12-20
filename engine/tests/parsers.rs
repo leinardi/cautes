@@ -78,14 +78,19 @@ fn mlucas_fixtures() {
     let (events, _) = read(mlucas::Parser, &fixture("mlucas-roundoff.jsonl"), 4096);
     assert_eq!(
         outcomes(&events),
-        [Outcome::Passed, Outcome::Passed, Outcome::Roundoff]
+        [
+            Outcome::Passed,
+            Outcome::Passed,
+            Outcome::Roundoff { checked: true }
+        ]
     );
     assert!(events.iter().all(|event| !event.is_failure()));
+    assert_eq!(events.iter().filter(|event| event.is_verified()).count(), 3);
 
     for (name, code) in [
-        ("mlucas-failed-carry.jsonl", "ERR_CARRY"),
-        ("mlucas-failed-roundoff.jsonl", "ERR_ROUNDOFF"),
-        ("mlucas-failed-residue.jsonl", "ERR_INCORRECT_RES64"),
+        ("mlucas-halted-carry.jsonl", "ERR_CARRY"),
+        ("mlucas-halted-roundoff.jsonl", "ERR_ROUNDOFF"),
+        ("mlucas-wrong-residue.jsonl", "ERR_INCORRECT_RES64"),
     ] {
         let (events, counts) = read(mlucas::Parser, &fixture(name), 64);
         assert_eq!(counts.unknown, 0, "{name}");
@@ -359,8 +364,8 @@ fn garbage_gives_no_event() {
 
 #[test]
 fn a_failure_after_more_than_any_bound_is_seen() {
-    let passed = br#"{"type":"radix_set","pass":0,"number":"M1327099","fft_k":64,"radix_set":0,"radices":[64,32,16],"iters":1000,"status":"passed","error":null,"max_err":0.289062500,"seconds":0.277}"#;
-    let failed = br#"{"type":"radix_set","pass":9,"number":"M1327099","fft_k":64,"radix_set":3,"radices":[32,8,8,16],"iters":1000,"status":"failed","error":"ERR_ROUNDOFF","max_err":0.5,"seconds":null}"#;
+    let passed = br#"{"type":"radix_set","pass":0,"number":"M1327099","fft_k":64,"radix_set":0,"radices":[64,32,16],"iters":1000,"status":"passed","check":"reference","agreed":true,"error":null,"max_err":0.281250000,"roundoff_limit_exceeded":false,"seconds":0.271}"#;
+    let failed = br#"{"type":"radix_set","pass":9,"number":"M1327099","fft_k":64,"radix_set":3,"radices":[32,8,8,16],"iters":1000,"status":"halted","check":"none","agreed":null,"error":"ERR_ROUNDOFF","max_err":0.500000000,"roundoff_limit_exceeded":true,"seconds":null}"#;
     let mut stream = Vec::with_capacity(32 << 20);
     while stream.len() < 30 << 20 {
         stream.extend_from_slice(passed);
@@ -401,7 +406,7 @@ proptest! {
 
     #[test]
     fn random_cuts_give_a_prefix_of_the_events(cut in 0usize..=1000, piece in 1usize..4096) {
-        for name in ["mlucas-pass.jsonl", "mlucas-failed-residue.jsonl"] {
+        for name in ["mlucas-pass.jsonl", "mlucas-wrong-residue.jsonl"] {
             let bytes = fixture(name);
             let (all, _) = read(mlucas::Parser, &bytes, 4096);
             let end = bytes.len() * cut / 1000;

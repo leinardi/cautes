@@ -1,0 +1,6 @@
+{"type":"radix_set","pass":0,"number":"M1327099","fft_k":64,"radix_set":0,"radices":[64,32,16],"iters":1000,"status":"passed","check":"reference","agreed":true,"error":null,"max_err":0.281250000,"roundoff_limit_exceeded":false,"seconds":0.271}
+{"type":"radix_set","pass":0,"number":"M1327099","fft_k":64,"radix_set":1,"radices":[64,16,32],"iters":1000,"status":"passed","check":"reference","agreed":true,"error":null,"max_err":0.320312500,"roundoff_limit_exceeded":false,"seconds":0.286}
+{"type":"radix_set","pass":0,"number":"M1327099","fft_k":64,"radix_set":2,"radices":[32,32,32],"iters":1000,"status":"passed","check":"reference","agreed":true,"error":null,"max_err":0.312500000,"roundoff_limit_exceeded":false,"seconds":0.276}
+{"type":"radix_set","pass":0,"number":"M1327099","fft_k":64,"radix_set":3,"radices":[32,8,8,16],"iters":1000,"status":"halted","check":"none","agreed":null,"error":"ERR_ROUNDOFF","max_err":0.500000000,"roundoff_limit_exceeded":true,"seconds":null}
+{"type":"fft_length","pass":0,"fft_k":64,"tuning":{"passed":3,"tried":4,"unavailable":0},"usable":false,"cfg_written":false,"complete":false,"by_status":{"passed":3,"unverified":0,"wrong":0,"roundoff":0,"halted":1,"skipped":0}}
+{"type":"done","passes_completed":0,"partial_pass":true,"by_status":{"passed":3,"unverified":0,"wrong":0,"roundoff":0,"halted":1,"skipped":0},"exit_status":1}

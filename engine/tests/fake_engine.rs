@@ -275,7 +275,7 @@ fn fail_and_fail_at_exit_fail() {
                 let text = String::from_utf8_lossy(&bytes);
                 let last = text.lines().last().unwrap_or_default();
                 let expected = match driver {
-                    "mlucas" => "\"status\":\"failed\"",
+                    "mlucas" => "\"status\":\"halted\"",
                     "opendcdiag" => "exit: fail",
                     _ => "\"errors\":1",
                 };

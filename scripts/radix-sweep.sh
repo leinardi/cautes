@@ -122,7 +122,7 @@ for kilo in "${LENGTHS[@]}"; do
 	# than ending the script.
 	unreadable=false
 	ids=$(jq -c 'select(.type == "radix_set") | .radix_set' "$sweep" | sort -n | tr '\n' ' ') || unreadable=true
-	failed=$(jq -c 'select(.type == "radix_set" and .status == "failed") | "\(.radices | map(tostring) | join(","))=\(.error)"' "$sweep" "$loop" | sort -u | tr -d '"' | tr '\n' ' ') || unreadable=true
+	failed=$(jq -c 'select(.type == "radix_set" and (.status == "wrong" or .status == "halted")) | "\(.radices | map(tostring) | join(","))=\(.error)"' "$sweep" "$loop" | sort -u | tr -d '"' | tr '\n' ' ') || unreadable=true
 	counts=$(jq -r 'select(.type == "radix_set") | .status' "$sweep" | sort | uniq -c | awk '{printf "%s %s, ", $1, $2}') || unreadable=true
 	largest=$(jq -s '[.[] | select(.type == "radix_set" and .max_err != null) | .max_err] | max // "none"' "$sweep") || unreadable=true
 	sweep_status=$(cat "$data/sweep-$kilo/status")
@@ -159,7 +159,7 @@ for kilo in "${LENGTHS[@]}"; do
 done
 
 if $expect_407; then
-	if jq -e 'select(.type == "radix_set" and .radices == [128,16,32] and .status == "failed" and .error == "ERR_ROUNDOFF")' "$output/sweep-128.jsonl" >/dev/null; then
+	if jq -e 'select(.type == "radix_set" and .radices == [128,16,32] and .status == "halted" and .error == "ERR_ROUNDOFF")' "$output/sweep-128.jsonl" >/dev/null; then
 		echo "radix-sweep: the known #407 halt shows without the fix: 128,16,32 at 128K failed with ERR_ROUNDOFF" | tee -a "$summary"
 		exit 0
 	fi

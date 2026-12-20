@@ -96,8 +96,8 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
 # run_mlucas <simd>: three loops of the 64K self-tests, judged by the exit status and the report
-# only (spike 5): exit 0, no "failed" line, at least one "passed" line and a "done" line with no
-# failure.
+# only (spike 5): exit 0, no "wrong" or "halted" line, at least one "passed" line and a "done"
+# line with no failure and exit status 0.
 run_mlucas() {
 	local simd=$1 dir status=0
 	dir="$work/mlucas-$simd"
@@ -112,12 +112,12 @@ run_mlucas() {
 		cat "$dir/report.jsonl" >&2 || true
 		return 1
 	fi
-	if grep -q '"status":"failed"' "$dir/report.jsonl"; then
+	if grep -qE '"status":"(wrong|halted)"' "$dir/report.jsonl"; then
 		fail "mlucas-$simd reported a failed radix set on CPU $cpu"
 		return 1
 	fi
 	if ! grep -q '"status":"passed"' "$dir/report.jsonl" ||
-		! grep -q '"type":"done".*"failed":0' "$dir/report.jsonl"; then
+		! grep -qE '"type":"done".*"wrong":0,.*"halted":0,.*"exit_status":0}' "$dir/report.jsonl"; then
 		fail "mlucas-$simd wrote no passing report on CPU $cpu"
 		cat "$dir/report.jsonl" >&2 || true
 		return 1

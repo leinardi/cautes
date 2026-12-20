@@ -6,11 +6,11 @@ logs are YAML but named `.log`, so that the YAML hooks do not rewrite or reject 
 
 | File | What | Source |
 | --- | --- | --- |
-| `mlucas-pass.jsonl` | Two passes of the 64K self-tests, all passed | `mlucas-avx2 -fft 64 -iters 1000 -cpu 2 -shift 0 -loop 2 -report …`, Devel Flatpak, development machine, 2026-12-04 |
-| `mlucas-roundoff.jsonl` | One pass at 16K: two radix sets passed, one rejected for its round-off with a correct residue | `mlucas-avx2 -fft 16 -iters 1000 -cpu 2 -shift 0 -loop 1 -report …`, as above |
-| `mlucas-failed-carry.jsonl` | A failure with `ERR_CARRY` | Spike 5, the injection campaign in the sandbox: `mlucas-sse2/mem/trial043` |
-| `mlucas-failed-roundoff.jsonl` | A failure with `ERR_ROUNDOFF` | Spike 5, `mlucas-sse2/mem/trial009` |
-| `mlucas-failed-residue.jsonl` | A failure with `ERR_INCORRECT_RES64` | Spike 5, `mlucas-sse2/mem/trial005` |
+| `mlucas-pass.jsonl` | Two passes of the 64K self-tests, all passed | `Mlucas -fft 64 -iters 1000 -cpu 2 -shift 0 -loop 2 -report …`, AVX2 build of the Mlucas module's commit and patches, development machine, 2026-12-20 |
+| `mlucas-roundoff.jsonl` | One pass at 16K: two radix sets passed, one rejected for its round-off with a residue that matched the reference | `Mlucas -fft 16 -iters 1000 -cpu 2 -shift 0 -loop 1 -report …`, as above |
+| `mlucas-halted-carry.jsonl` | A halt with `ERR_CARRY` in the second pass, and the stop | The same build with a fault injected by hand into the carry of radix set 1, `-fft 64 … -loop 0` |
+| `mlucas-halted-roundoff.jsonl` | A halt with `ERR_ROUNDOFF` | As above, a fatal round-off forced in radix set 3 |
+| `mlucas-wrong-residue.jsonl` | A wrong residue, `ERR_INCORRECT_RES64` | As above, a wrong residue forced in radix set 2 |
 | `mlucas-truncated.jsonl` | `mlucas-pass.jsonl` cut in the middle of its sixth line | Cut by hand |
 | `opendcdiag-pass.log` | A passing run: 149 tests passed, one skipped, `exit: pass` | `opendcdiag --cpuset=2 -T 1s -Y -o - --retest-on-failure=0 -e eigen_gemm_double14 -e zlib`, Devel Flatpak, development machine, 2026-12-04 |
 | `opendcdiag-skip.log` | Every test skipped, exit status 0 and `exit: pass`: a run that proves nothing | `opendcdiag --cpuset=2 -T 1s -Y -o - --max-test-count=2 -e ifs -e ifs_array_bist --disable=mce_check --disable=smi_count`, as above |

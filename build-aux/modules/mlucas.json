@@ -23,15 +23,14 @@
     "sources": [
         {
             "type": "git",
-            "url": "https://github.com/primesearch/Mlucas.git",
-            "commit": "0149b46e717319beddb380a6e1550a907ea7d0fc"
+            "url": "https://github.com/leinardi/Mlucas.git",
+            "commit": "9c8f8e3c147b848ba76c0b3e843867b661c4ba93"
         },
         {
             "type": "patch",
             "paths": [
-                "../patches/mlucas/0001-Mlucas-exit-with-a-nonzero-status-when-a-self-test-f.patch",
-                "../patches/mlucas/0002-Mlucas-add-loop-to-repeat-the-self-tests-in-one-proc.patch",
-                "../patches/mlucas/0003-Mlucas-add-report-to-write-self-test-results-as-JSON.patch"
+                "../patches/mlucas/0001-Mlucas-add-report-to-write-the-self-test-results-as-.patch",
+                "../patches/mlucas/0002-Mlucas-add-loop-to-repeat-the-self-tests-in-one-proc.patch"
             ]
         }
     ]
