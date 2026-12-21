@@ -565,7 +565,7 @@ fn mlucas_reports_through_the_fifo() {
         &cpu.to_string(),
         "-shift",
         "0",
-        "-loop",
+        "-stress-test",
         "1",
         "-report",
     ])

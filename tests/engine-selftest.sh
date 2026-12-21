@@ -103,7 +103,7 @@ run_mlucas() {
 	dir="$work/mlucas-$simd"
 	mkdir -p "$dir"
 	(cd "$dir" && timeout "$ENGINE_TIMEOUT" "$libexec/mlucas-$simd" -fft 64 -iters 1000 \
-		-cpu "$cpu" -shift 0 -loop 3 -report report.jsonl >output.txt 2>&1) || status=$?
+		-cpu "$cpu" -shift 0 -stress-test 3 -report report.jsonl >output.txt 2>&1) || status=$?
 	if [[ $status -ne 0 ]]; then
 		fail "mlucas-$simd exited with status $status on CPU $cpu"
 		tail -n 20 "$dir/output.txt" >&2 || true

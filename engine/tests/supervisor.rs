@@ -298,7 +298,7 @@ fn every_mlucas_script_ends_as_the_table_says() {
             UnitResult::Passed,
             None,
         ),
-        // -loop 0 never ends by itself: "worker crashed".
+        // -stress-test 0 never ends by itself: "worker crashed".
         (
             "pass",
             mlucas_case("pass"),

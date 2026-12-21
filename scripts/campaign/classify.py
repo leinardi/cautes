@@ -22,7 +22,7 @@ Reads what `cautes harness trial` printed and judges the trial from its raw evid
 report lines with the time each was read and the guard's terminal outcome, by an explicit rule
 written apart from the supervisor's code, which it never imports or mirrors:
 
-  fail   a `wrong` or `halted` radix-set line, or exit 1 (by the engine itself, under a load
+  fail   a `wrong` or `halted` radix-set line, or exit 1 or 4 (by the engine itself, under a load
          pattern whose guard failed a switch)
   crash  a signal the guard was not asked for (the engine's own end by a signal)
   guard_failed
@@ -109,7 +109,7 @@ def classify(lines):
     switch_failed = detail.get("switch_failed", False)
 
     failed = statuses.count("wrong") + statuses.count("halted")
-    if failed or (code == 1 and (by == "engine" or not switch_failed)):
+    if failed or (code in (1, 4) and (by == "engine" or not switch_failed)):
         return "fail", f"failed lines {failed}, exit {code}"
     if signal is not None and by == "engine":
         return "crash", f"signal {signal}, nobody asked"

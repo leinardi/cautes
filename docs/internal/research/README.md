@@ -159,7 +159,7 @@ the review settled beyond the brief:
 - **The memory tests are called** Own address, Mirror copy, Random data, Jumps, Block
   sequential, Moving inversions, Walking bits and Hold.
 - **The engines are named** in the versions row and credited in the About dialog: Mlucas as a
-  snapshot (`v21.0.2-752-g9c8f8e3`) with our changes, OpenDCDiag by its commit, since it has
+  snapshot (`v21.0.2-762-g6030325`) with our changes, OpenDCDiag by its commit, since it has
   no version number.
 - Not in the first version: deleting several runs at once.
 
@@ -209,7 +209,10 @@ What changes for us when they are merged and the pinned commit is moved past the
   and issue 408 are still open, so the three patches stay.
 - Candidate setup B (an experiment, not for `main`): the Mlucas module pins pull request 216's head
   `9c8f8e3` from the fork, since Flatpak cannot fetch a pull request's commit from upstream, and
-  its two patches are our pull requests for `-report` and `-loop`, stacked on it. Patch 0001 is
+  its two patches are our pull requests for `-report` and `-loop`, stacked on it. After their
+  review on 2026-12-21 it pins `6030325`: `-loop` is `-stress-test`, which defaults to `-shift 0`,
+  and a stress test stopped by a halt exits 4, judged like 1 as a wrong result. The engine test
+  fixtures were recorded before that and still show `-loop` and exit status 1 after a halt. Patch 0001 is
   gone: the exit status is pull request 216's. The report's new statuses (`unverified`, `wrong`,
   `halted`) and its `check` field change the driver: a round-off rejection is verified work only
   when its residue was checked, and exit status 2 with no verified line is nothing verified.

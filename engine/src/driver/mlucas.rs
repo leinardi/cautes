@@ -100,7 +100,7 @@ pub enum Event {
         /// Radix sets tried: all but those the build has no code for.
         tested: u32,
     },
-    /// The run is done: `-loop 0` writes it only after a stop.
+    /// The run is done: `-stress-test 0` writes it only after a stop.
     Done {
         /// Passes completed.
         passes: u32,

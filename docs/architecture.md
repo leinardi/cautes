@@ -213,7 +213,7 @@ sensor.
   64K, 128K and 256K; Large 512K, 1024K and 2048K, the validation engine's set of [spike
   1a][spike-1]. "All sizes, in turn" goes through the
   nine. Each self-test runs 1000 iterations up to 512K and 100 above, because Mlucas has reference
-  residues for 100, 1000 and 10000 iterations only. A process runs one length with `-loop 0` and
+  residues for 100, 1000 and 10000 iterations only. A process runs one length with `-stress-test 0` and
   is replaced by the next length of its size after `ROTATION_SLICE`, 60 s: a start costs about
   0.14 s ([spike 5][spike-7-the-loop]: 20 passes at 64K
   took 30.9 s as 20 starts and 28.2 s in one loop).
@@ -263,14 +263,15 @@ common events: progress, error, ended.
 
 | Driver | Process | Reports through | An error is |
 | --- | --- | --- | --- |
-| Mlucas | One per logical CPU under test: `mlucas-<build> -fft <length> -iters <1000, or 100 above 512K> -cpu N -shift 0 -loop 0 -report <fifo>` in an empty directory of its own | JSON lines on a FIFO in that directory | a `wrong` or `halted` line, or exit status 1: wrong result. Exit status 2 with no verified line: nothing could be run. Death by a signal: crash. No line within the bound: hang |
+| Mlucas | One per logical CPU under test: `mlucas-<build> -fft <length> -iters <1000, or 100 above 512K> -cpu N -shift 0 -stress-test 0 -report <fifo>` in an empty directory of its own | JSON lines on a FIFO in that directory | a `wrong` or `halted` line, or exit status 1 (a wrong residue) or 4 (a halt): wrong result. Exit status 2 with no verified line: nothing could be run. Death by a signal: crash. No line within the bound: hang |
 | OpenDCDiag | One, with `--cpuset` and `--retest-on-failure=0` | Its YAML log on a pipe | a test with `result: fail`, with the logical CPU and, for wrong data, expected and actual values |
 | Memory | `cautes-ramtest`, one process | JSON lines on its standard output | an `error` event: address (both addresses for a copy test), expected, actual, bits, second read, test, thread |
 
 - Mlucas text output goes to a small ring buffer (4 KiB, with every engine's standard error) kept
   for diagnosis and attached to a crash or a hang; its start-up text is on standard output and never
   parsed.
-- `-shift 0` is always passed with `-loop`. Other shifts fail on a healthy CPU.
+- `-shift 0` is always passed with `-stress-test`, which also defaults to it. Other shifts fail on a
+  healthy CPU.
 - Mlucas tries every radix set of the length, on every architecture. Until 2026-12-07 a process on
   ARMv8 was given one radix set (`-radset`) from 128K up, because the sets with the leading radix
   128 or 1024 halted with `ERR_ROUNDOFF` on a healthy machine: 2 of the 5 sets at 128K, 1 of 7 at
@@ -278,7 +279,7 @@ common events: progress, error, ended.
   ([issue 407](https://github.com/primesearch/Mlucas/issues/407)), fixed by pull request 409, in the
   pinned commit since 2026-12-07 (a patch of the Mlucas module before). `make radix-sweep`
   (`scripts/radix-sweep.sh`, also a step of CI on a dispatch) runs every radix set of every length
-  Cautes uses in the bundled build, with and without `-loop`, and checks that the Medium and Large
+  Cautes uses in the bundled build, with and without `-stress-test`, and checks that the Medium and Large
   plans verify work at each of their lengths. On GitHub's runners every set passed on x86-64 and
   aarch64 (CI run 47881906013); without the fix the same sets halted on aarch64 as before (CI run
   47888923571).
@@ -379,9 +380,9 @@ classifier alike, by the guard's outcome (who ended the process, how) and why th
 | any `term` before verified work | not an error, not a pass | "No errors before the stop" |
 | `kill` by the watchdog | hang | Failed |
 | `kill` after the watchdog's time without verified work, the process still reporting | nothing verified | "Nothing verified" when it is the CPU's only end |
-| own exit 1, or a `failed` line | wrong result | Failed |
+| own exit 1 or 4, or a `failed` line | wrong result | Failed |
 | own death by a signal | crash | Failed |
-| own exit with any other status, 0 included (`-loop 0` never ends by itself) | unexpected exit, "worker crashed" | Failed |
+| own exit with any other status, 0 included (`-stress-test 0` never ends by itself) | unexpected exit, "worker crashed" | Failed |
 | any end but its own, with `switch-failed` (a [load pattern](#load-pattern) switch the guard could not confirm), whatever the reason and the work before | the guard failed | Aborted |
 
 OpenDCDiag and the worker follow the same split: a scheduled end with the driver's positive

@@ -138,11 +138,12 @@ pub fn mlucas(ending: Ending, by: Option<Asked>, verified: bool, failed: bool) -
         return judgement;
     }
     match outcome.exit {
-        Exit::Code(1) => Judgement::error(ErrorKind::WrongResult, ErrorDetail::None),
+        // 1 stops on a wrong residue, 4 on a halt: both are failures here.
+        Exit::Code(1 | 4) => Judgement::error(ErrorKind::WrongResult, ErrorDetail::None),
         // A pass in which every radix set was skipped: nothing could be run. After verified work
         // Mlucas does not give it (every pass runs the same radix sets), so then it is a crash.
         Exit::Code(2) if !verified => Judgement::end(End::NothingVerified),
-        // -loop 0 never ends by itself otherwise: any other exit, 0 included, and 3 (the report
+        // -stress-test 0 never ends by itself otherwise: any other exit, 0 included, and 3 (the report
         // could not be written) is "worker crashed".
         exit @ (Exit::Code(_) | Exit::Signal(_)) => crash(exit),
     }
@@ -341,11 +342,13 @@ mod tests {
             );
             assert_eq!(unverified, Judgement::end(End::NothingVerified));
         }
-        let wrong = mlucas(ended(Exit::Code(1), Cause::Engine), None, true, false);
-        assert_eq!(
-            wrong.error,
-            Some((ErrorKind::WrongResult, ErrorDetail::None))
-        );
+        for code in [1, 4] {
+            let wrong = mlucas(ended(Exit::Code(code), Cause::Engine), None, true, false);
+            assert_eq!(
+                wrong.error,
+                Some((ErrorKind::WrongResult, ErrorDetail::None))
+            );
+        }
         assert_eq!(
             mlucas(ended(Exit::Code(1), Cause::Engine), None, true, true),
             Judgement::end(End::Failed)

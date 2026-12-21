@@ -247,7 +247,7 @@ impl Proc {
             cpu.to_string().into(),
             "-shift".into(),
             "0".into(),
-            "-loop".into(),
+            "-stress-test".into(),
             "0".into(),
             "-report".into(),
             report.path().as_os_str().to_owned(),

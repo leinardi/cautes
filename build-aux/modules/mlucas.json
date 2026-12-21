@@ -24,13 +24,13 @@
         {
             "type": "git",
             "url": "https://github.com/leinardi/Mlucas.git",
-            "commit": "9c8f8e3c147b848ba76c0b3e843867b661c4ba93"
+            "commit": "6030325e9050627c4d2c343170f7e427c471f746"
         },
         {
             "type": "patch",
             "paths": [
                 "../patches/mlucas/0001-Mlucas-add-report-to-write-the-self-test-results-as-.patch",
-                "../patches/mlucas/0002-Mlucas-add-loop-to-repeat-the-self-tests-in-one-proc.patch"
+                "../patches/mlucas/0002-Mlucas-add-stress-test-to-repeat-the-self-tests-in-o.patch"
             ]
         }
     ]

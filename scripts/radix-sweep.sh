@@ -21,7 +21,7 @@
 #
 # 1. sweep: one pass per length with Cautes's arguments and no -radset, so Mlucas tries every radix
 #    set, judged by its report;
-# 2. loop: the same with -loop 2, the path Cautes takes after the first pass, where both passes must
+# 2. loop: the same with -stress-test 2, the path Cautes takes after the first pass, where both passes must
 #    report every radix set the sweep tried and the run must end clean;
 # 3. coverage (--coverage): All Cores at sizes Medium and Large through the harness, for two full
 #    rotations each, counting the radix sets each process verified at each length.
@@ -105,7 +105,7 @@ for kilo in "${LENGTHS[@]}"; do
 		directory=$data/$mode-$kilo
 		mkdir -p "$directory"
 		arguments=(-fft "$kilo" -iters "$iters" -cpu 0 -shift 0)
-		[[ $mode == loop ]] && arguments+=(-loop 2)
+		[[ $mode == loop ]] && arguments+=(-stress-test 2)
 		arguments+=(-report report.jsonl)
 		status=0
 		timeout "$PASS_TIMEOUT" flatpak run --user --die-with-parent --no-documents-portal --cwd="$directory" \
