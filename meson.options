@@ -9,11 +9,11 @@ option(
     'cargo_tests',
     type: 'boolean',
     value: true,
-    description: 'Register cargo test of the application, engine, machine and ramtest with meson test. The Flatpak builds of the Devel manifest and the release gate turn it off: CI runs the same tests in its sdk-checks job.',
+    description: 'Register cargo test of the application, engine, machine and ramtest with meson test. The Flatpak builds of the Devel manifest and the release gate turn it off: CI runs the same tests in its sdk-checks job, but the one that needs the bundled engines, which engine_selftest registers.',
 )
 option(
     'engine_selftest',
     type: 'boolean',
     value: false,
-    description: 'Register the engine self-test with meson test. It runs the engines installed in libexecdir, so only a build that has them (the Devel Flatpak) sets it.',
+    description: 'Register the engine self-test and the test of the bundled Mlucas through the report FIFO with meson test. They run the engines installed in libexecdir, so only a build that has them (the Devel Flatpak) sets it.',
 )

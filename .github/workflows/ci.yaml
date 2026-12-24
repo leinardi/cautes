@@ -28,7 +28,7 @@ jobs:
   # The authoritative lint gate: every pre-commit hook over every file, on the bare runner. Skipped
   # here, each because a dedicated job below runs it (meta/tests/ci_gates.rs keeps the two lists
   # in step): the hooks that need GTK 4, libadwaita, blueprint-compiler or a Meson as new as the
-  # GNOME SDK's run in sdk-checks, cargo-test is split between flatpak (meson test) and meta,
+  # GNOME SDK's run in sdk-checks, cargo-test is split between sdk-checks and meta,
   # cargo-deny runs in deny (it needs the network), and flatpak-builder-lint in flatpak, where the
   # linter is.
   pre-commit-all:
@@ -136,10 +136,10 @@ jobs:
           command: check
 
   # The Devel Flatpak on both architectures, natively: the GNOME 51 SDK builds the engines and the
-  # application and runs meson test (cargo test of cautes, engine, machine and ramtest, the GTK half
-  # of the cargo-test hook; desktop, metainfo and schema validation; and the engine self-test,
+  # application and runs meson test (desktop, metainfo and schema validation; the engine self-test,
   # strict through the manifest's test-args, so it fails when OpenDCDiag did not run and pass on
-  # x86-64 or mlucas-asimd did not on aarch64). The smoke test then launches the bundle just built
+  # x86-64 or mlucas-asimd did not on aarch64; and the engine crate's test of the bundled Mlucas
+  # through the guard and the report FIFO, strict too; the rest of cargo test is in sdk-checks). The smoke test then launches the bundle just built
   # on a headless weston, and flatpak-builder-lint checks both manifests. The image ships
   # flatpak-builder, flatpak-builder-lint, uv, weston and dbus-run-session, so both run the same
   # scripts and make targets as locally. With the cache on, the action passes --ccache and caches
@@ -229,20 +229,31 @@ jobs:
       - name: Build the stable Flatpak offline and check it
         run: make flatpak-build-stable FLATPAK_BUILDER=flatpak-builder FLATPAK_INSTALLATION=--system FLATPAK_ARCH=x86_64
 
-  # The checks that need the GNOME SDK, run in it directly: the runner's GTK is older than the
+  # The checks that need the GNOME SDK, run in it directly, on both architectures natively (the
+  # crates have code of their own for each): the runner's GTK is older than the
   # runtime, and the image ships the SDK but not the Rust extension, the one thing installed here.
   # Each command is the one of a hook pre-commit-all skips (cargo-clippy, cargo-test for cautes,
   # engine, machine and ramtest, blueprint-format, meson-format), plus the rustdoc gate of make
   # verify. The tests run here rather than in the flatpak job's meson test, which the Devel
   # manifest turns off (cargo_tests): this job's target directory is cached, a Flatpak build's is
-  # not reused once the source changes. GSETTINGS_BACKEND=memory as in src/meson.build's cargo-test. First, the extension's Rust must still be the
-  # release of rust-toolchain.toml: Flathub moves the extension to new Rust releases within its
-  # branch, and the Flatpak builds and these checks would then drift from the hooks unnoticed
+  # not reused once the source changes. GSETTINGS_BACKEND=memory as in src/meson.build's
+  # cargo-test. The one test that needs the bundled engines passes here without running; the
+  # flatpak job runs it. First, the extension's Rust must still be the release of
+  # rust-toolchain.toml: Flathub moves the extension to new Rust releases within its branch, and
+  # the Flatpak builds and these checks would then drift from the hooks unnoticed
   # (meta/tests/toolchain.rs requires the check). Cargo's target directory and home are in the
   # checkout, so they are cached between runs, keyed on the architecture, Cargo.lock and the
   # toolchain pin.
   sdk-checks:
-    runs-on: ubuntu-26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-26.04
+          - arch: aarch64
+            runner: ubuntu-26.04-arm
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     permissions:
       contents: read

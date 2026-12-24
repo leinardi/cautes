@@ -524,9 +524,10 @@ fn the_report_fifo_is_read_completely() {
     assert_eq!(drain(&mut report), "last\n");
 }
 
-/// The bundled Mlucas writes its report lines to the FIFO. Needs the engines: in the Devel Flatpak's
-/// tests, strict (`CAUTES_ENGINE_SELFTEST_STRICT=1`), it fails without them; elsewhere it passes
-/// without running.
+/// The bundled Mlucas writes its report lines to the FIFO. Needs the engines: meson's engine-report
+/// test runs it in the Devel Flatpak and the release gate, strict
+/// (`CAUTES_ENGINE_SELFTEST_STRICT=1`), where it fails without them; elsewhere it passes without
+/// running.
 #[test]
 fn mlucas_reports_through_the_fifo() {
     let libexec = engine::process::libexec_dir(Path::new("/app/libexec"));
