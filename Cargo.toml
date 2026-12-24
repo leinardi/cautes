@@ -19,14 +19,16 @@
 #
 # The workspace (docs/architecture.md, "Workspace"): the root package is the cautes application (src/,
 # next to the Meson build); engine runs the tests and turns what the engines report into verdicts;
-# machine reads the machine; ramtest is the memory test worker, cautes-ramtest; meta holds the
-# repository meta-tests. Only the root package may depend on GLib or GTK.
+# machine reads the machine; ramtest is the memory test worker, cautes-ramtest. Only the root package
+# may depend on GLib or GTK.
 
 [workspace]
 # Listed explicitly, never as a glob, so a new member is a reviewed change.
-members = [".", "engine", "machine", "ramtest", "meta"]
-# The spikes are a record, built on their own if at all.
-exclude = ["spikes"]
+members = [".", "engine", "machine", "ramtest"]
+# The spikes are a record, built on their own if at all. The repository meta-tests are a workspace of
+# their own, so what they depend on never enters this Cargo.lock, nor the cargo-sources.json of the
+# Flathub build.
+exclude = ["spikes", "meta"]
 resolver = "3"
 
 [workspace.package]
@@ -37,8 +39,9 @@ license = "GPL-3.0-or-later"
 authors = ["Roberto Leinardi"]
 repository = "https://github.com/leinardi/cautes"
 
-# The lint set lives here once. Every member opts in with `[lints] workspace = true` (a member does
-# not inherit it otherwise), and every clippy run is workspace-wide.
+# The lint set of this workspace lives here. Every member opts in with `[lints] workspace = true` (a
+# member does not inherit it otherwise), and every clippy run is workspace-wide. meta/Cargo.toml has
+# the same set, and a meta-test compares the two.
 [workspace.lints.rust]
 # deny, not forbid: only #[expect] can lift a denied lint. ramtest lifts it on the items that map and
 # read memory (docs/architecture.md, "Workspace"), each with its reason, and no other member does

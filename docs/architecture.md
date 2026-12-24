@@ -33,8 +33,8 @@ Everything below the top box has no GTK in it and runs a complete test without a
 
 ## Workspace
 
-One Cargo workspace, edition 2024, licence GPL-3.0-or-later, lints from `[workspace.lints]` as in
-GX52.
+Two Cargo workspaces, edition 2024, licence GPL-3.0-or-later, lints from `[workspace.lints]` as in
+GX52: the application's, at the root, and the meta-tests'.
 
 | Member | Kind | Purpose | May depend on |
 | --- | --- | --- | --- |
@@ -42,7 +42,12 @@ GX52.
 | `engine/` | library, binary `cautes-engine-guard` | Tests, sequences, engine drivers, supervisor, verdicts, safety stops, cooling analysis, run records | `machine` |
 | `machine/` | library | Reads the machine: topology, CPU features, sensors, counters, memory modules, SPD, firmware names | nothing of ours |
 | `ramtest/` | binary `cautes-ramtest` | The memory test worker | nothing of ours |
-| `meta/` | tests | Tests of the repository itself, as in GX52 | nothing of ours |
+| `meta/` | tests | Tests of the repository itself, as in GX52; a workspace of its own | nothing of ours |
+
+The root workspace excludes `meta/`, which has its own `Cargo.lock`, `deny.toml` and target
+directory. The dependencies of the meta-tests therefore never enter the application's lock file, its
+licence and advisory policy, or the `cargo-sources.json` Flathub builds from. The make targets, the
+hooks and CI check both, and a meta-test keeps their lint sets equal.
 
 Rules the compiler enforces through these boundaries:
 
@@ -50,7 +55,7 @@ Rules the compiler enforces through these boundaries:
 - `machine` starts no process and writes nothing. It only reads, below a root directory it is given.
   The one exception is test code: its `test-util` feature builds synthetic trees in temporary
   directories.
-- `unsafe_code` is denied for the whole workspace, and every member opts into the workspace lints,
+- `unsafe_code` is denied in both workspaces, and every member opts into the workspace lints,
   so an exception is made item by item with `#[expect(unsafe_code, reason = "...")]`. `ramtest` is
   the only member with such items: it maps memory and reads it back in ways the compiler must not
   optimise away. Every block states its safety argument. The application has one, `set_locale` in
