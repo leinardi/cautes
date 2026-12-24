@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>GST prototype</title>
+<title>Cautes prototype</title>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="ds/adw/tokens.css">
 <link rel="stylesheet" href="ds/adw/components/bundle.css">
-<link rel="stylesheet" href="gst.css">
+<link rel="stylesheet" href="cautes.css">
 <script src="ds/adw/components/bundle.js"></script>
 <script src="ds/adw/components/icons/adwaita-51-symbolic-1.js"></script>
 <script src="ds/adw/components/icons/adwaita-51-symbolic-2.js"></script>
@@ -22,10 +22,10 @@ a{color:var(--accent-color)}a:hover{color:var(--accent-color)}
 <div class="adw-root gs-stage" data-theme="{{theme}}">
   <div class="gs-winwrap" onKeyDown="{{onKey}}">
     <sc-if value="{{windowVisible}}" hint-placeholder-val="{{ true }}">
-      <x-import component-from-global-scope="Adw.Window" width="{{winW}}" height="{{winH}}" theme="{{theme}}" label="GST">
+      <x-import component-from-global-scope="Adw.Window" width="{{winW}}" height="{{winH}}" theme="{{theme}}" label="Cautes">
         <x-import component-from-global-scope="Adw.NavigationView" stack="{{nav}}" on-stack-change="{{onNav}}">
 
-          <x-import component-from-global-scope="Adw.NavigationPage" title="GST" tag="main" can-pop="{{no}}">
+          <x-import component-from-global-scope="Adw.NavigationPage" title="Cautes" tag="main" can-pop="{{no}}">
             <x-import component-from-global-scope="Adw.ToolbarView" top="{{mainTop}}" bottom="{{mainBottom}}">
               <div class="{{rootCls}}">
 
@@ -47,7 +47,7 @@ a{color:var(--accent-color)}a:hover{color:var(--accent-color)}
                         </section>
                       </sc-if>
                       <sc-if value="{{ch.noEngines}}" hint-placeholder-val="{{ false }}">
-                        <x-import component-from-global-scope="Adw.StatusPage" icon="application-x-addon" title="No Test Engines Installed" description="GST runs its tests with separate engine programs, and none of them was found in /app/libexec. The GST Flatpak from Flathub includes them all. Sensors and Hardware work without them." compact="{{yes}}">
+                        <x-import component-from-global-scope="Adw.StatusPage" icon="application-x-addon" title="No Test Engines Installed" description="Cautes runs its tests with separate engine programs, and none of them was found in /app/libexec. The Cautes Flatpak from Flathub includes them all. Sensors and Hardware work without them." compact="{{yes}}">
                           <div class="gs-wrap" style="justify-content: center"><x-import component-from-global-scope="Adw.Button" label="Check Again" shape="pill" variant="suggested" on-click="{{ch.engines.onCheck}}"></x-import><x-import component-from-global-scope="Adw.Button" label="Save Support Report…" shape="pill" on-click="{{ch.engines.onReport}}"></x-import></div>
                         </x-import>
                         <x-import component-from-global-scope="Adw.PreferencesGroup" title="Test Engines">
@@ -56,7 +56,7 @@ a{color:var(--accent-color)}a:hover{color:var(--accent-color)}
                       </sc-if>
                       <sc-if value="{{ch.hasEngines}}" hint-placeholder-val="{{ true }}">
                       <section class="card gs-hero" aria-label="Quick check">
-                        <div class="gs-hero-icon"><x-import component-from-global-scope="Adw.Icon" name="gst-quick" size="32"></x-import></div>
+                        <div class="gs-hero-icon"><x-import component-from-global-scope="Adw.Icon" name="cautes-quick" size="32"></x-import></div>
                         <div class="gs-hero-text">
                           <h2 class="title-2" style="margin: 0">{{ch.hero.title}}</h2>
                           <p class="body gs-dim">{{ch.hero.text}}</p>
@@ -85,11 +85,11 @@ a{color:var(--accent-color)}a:hover{color:var(--accent-color)}
                 <sc-if value="{{vSensors}}" hint-placeholder-val="{{ false }}">
                   <div class="gs-view">
                     <sc-if value="{{sens.loading}}" hint-placeholder-val="{{ false }}">
-                      <x-import component-from-global-scope="Adw.StatusPage" spinner="{{yes}}" title="Reading the Sensors" description="GST is asking the kernel for every temperature, fan, voltage and power sensor." compact="{{yes}}"></x-import>
+                      <x-import component-from-global-scope="Adw.StatusPage" spinner="{{yes}}" title="Reading the Sensors" description="Cautes is asking the kernel for every temperature, fan, voltage and power sensor." compact="{{yes}}"></x-import>
                     </sc-if>
                     <sc-if value="{{sens.ready}}" hint-placeholder-val="{{ true }}">
                     <sc-if value="{{sens.none}}" hint-placeholder-val="{{ false }}">
-                      <x-import component-from-global-scope="Adw.StatusPage" icon="gst-thermometer" title="No Sensors on This Machine" description="The system exposes no temperature, fan, voltage or power sensor here, which is usual in a virtual machine. Tests still run, and still check every result. If this machine should have sensors, a support report helps find out why it shows none." compact="{{yes}}"><x-import component-from-global-scope="Adw.Button" label="Save Support Report…" shape="pill" on-click="{{sens.onReport}}"></x-import></x-import>
+                      <x-import component-from-global-scope="Adw.StatusPage" icon="cautes-thermometer" title="No Sensors on This Machine" description="The system exposes no temperature, fan, voltage or power sensor here, which is usual in a virtual machine. Tests still run, and still check every result. If this machine should have sensors, a support report helps find out why it shows none." compact="{{yes}}"><x-import component-from-global-scope="Adw.Button" label="Save Support Report…" shape="pill" on-click="{{sens.onReport}}"></x-import></x-import>
                     </sc-if>
                     <sc-if value="{{sens.hasPins}}" hint-placeholder-val="{{ false }}">
                       <section class="card gs-card" aria-label="Pinned sensors"><dc-import name="Graph" g="{{sens.graph}}" hint-size="100%,260px"></dc-import></section>
@@ -161,7 +161,7 @@ a{color:var(--accent-color)}a:hover{color:var(--accent-color)}
                 <sc-if value="{{vHardware}}" hint-placeholder-val="{{ false }}">
                   <sc-if value="{{hwLoading}}" hint-placeholder-val="{{ false }}">
                     <div class="gs-view">
-                      <x-import component-from-global-scope="Adw.StatusPage" spinner="{{yes}}" title="Reading the Hardware" description="GST is reading the processor, the memory modules and the firmware." compact="{{yes}}"></x-import>
+                      <x-import component-from-global-scope="Adw.StatusPage" spinner="{{yes}}" title="Reading the Hardware" description="Cautes is reading the processor, the memory modules and the firmware." compact="{{yes}}"></x-import>
                     </div>
                   </sc-if>
                   <sc-if value="{{hasHw}}" hint-placeholder-val="{{ false }}">
@@ -193,7 +193,7 @@ a{color:var(--accent-color)}a:hover{color:var(--accent-color)}
                         <x-import component-from-global-scope="Adw.PreferencesGroup" title="Modules" description="What each module declares (SPD) is what it offers, not what the machine uses: of the settings in use only the speed is known.">
                           <x-import component-from-global-scope="Adw.SwitchRow" title="Show Serial Numbers" active="{{hw.serials}}" on-toggle="{{hw.onSerials}}"></x-import>
                           <sc-for list="{{hw.modules}}" as="m" hint-placeholder-count="2">
-                            <x-import component-from-global-scope="Adw.ExpanderRow" title="{{m.title}}" subtitle="{{m.subtitle}}" icon="gst-memory" expanded="{{m.expanded}}" on-toggle="{{m.onToggle}}">
+                            <x-import component-from-global-scope="Adw.ExpanderRow" title="{{m.title}}" subtitle="{{m.subtitle}}" icon="cautes-memory" expanded="{{m.expanded}}" on-toggle="{{m.onToggle}}">
                               <sc-for list="{{m.rows}}" as="x" hint-placeholder-count="7"><x-import component-from-global-scope="Adw.PropertyRow" title="{{x.label}}" value="{{x.value}}" class-name="{{x.cls}}"></x-import></sc-for>
                               <sc-if value="{{m.hasSpd}}" hint-placeholder-val="{{ true }}">
                                 <sc-for list="{{m.spd}}" as="x" hint-placeholder-count="5"><x-import component-from-global-scope="Adw.PropertyRow" title="{{x.label}}" value="{{x.value}}"></x-import></sc-for>
@@ -408,7 +408,7 @@ a{color:var(--accent-color)}a:hover{color:var(--accent-color)}
         <x-import component-from-global-scope="Adw.Dialog" open="{{reportOpen}}" title="Save Support Report" content-width="560" on-close="{{rep.onClose}}">
           <x-import component-from-global-scope="Adw.ToolbarView" top="{{rep.top}}">
             <div class="gs-dlg">
-              <p class="body">When GST misbehaves, this report gives the developer the facts about this machine that are hard to collect by hand. It is one file to attach to an issue.</p>
+              <p class="body">When Cautes misbehaves, this report gives the developer the facts about this machine that are hard to collect by hand. It is one file to attach to an issue.</p>
               <p class="caption gs-dim" role="status">{{rep.status}}</p>
               <x-import component-from-global-scope="Adw.PreferencesGroup" title="Always Included">
                 <sc-for list="{{rep.rows}}" as="x" hint-placeholder-count="4"><x-import component-from-global-scope="Adw.ActionRow" title="{{x.title}}" subtitle="{{x.subtitle}}" icon="{{x.icon}}"></x-import></sc-for>
@@ -416,7 +416,7 @@ a{color:var(--accent-color)}a:hover{color:var(--accent-color)}
               <x-import component-from-global-scope="Adw.PreferencesGroup" title="Optional">
                 <x-import component-from-global-scope="Adw.SwitchRow" title="{{rep.runsTitle}}" subtitle="{{rep.runsSub}}" active="{{rep.runs}}" disabled="{{rep.runsDisabled}}" on-toggle="{{rep.onRuns}}"></x-import>
               </x-import>
-              <div class="gs-note"><span><x-import component-from-global-scope="Adw.Icon" name="channel-secure"></x-import></span><span>Left out: serial numbers, the host name, and the names you gave to sensors and sequences. Before saving, GST checks every file for private values, and saves nothing if it finds one.</span></div>
+              <div class="gs-note"><span><x-import component-from-global-scope="Adw.Icon" name="channel-secure"></x-import></span><span>Left out: serial numbers, the host name, and the names you gave to sensors and sequences. Before saving, Cautes checks every file for private values, and saves nothing if it finds one.</span></div>
             </div>
           </x-import>
         </x-import>
@@ -437,7 +437,7 @@ a{color:var(--accent-color)}a:hover{color:var(--accent-color)}
         <x-import component-from-global-scope="Adw.Dialog" open="{{powerOpen}}" title="Derived Power" content-width="560" on-close="{{pw.onClose}}">
           <x-import component-from-global-scope="Adw.ToolbarView" top="{{dlgTop}}">
             <div class="gs-dlg">
-              <p class="body">GST can’t tell which board sensors belong to the processor’s voltage regulator, so it never computes power by itself. If you know them, choose a current and a voltage: GST shows their product as power, tagged Derived, wherever power appears.</p>
+              <p class="body">Cautes can’t tell which board sensors belong to the processor’s voltage regulator, so it never computes power by itself. If you know them, choose a current and a voltage: Cautes shows their product as power, tagged Derived, wherever power appears.</p>
               <x-import component-from-global-scope="Adw.BoxedList">
                 <x-import component-from-global-scope="Adw.ComboRow" title="Current" items="{{pw.currItems}}" selected="{{pw.currSel}}" on-select="{{pw.onCurr}}"></x-import>
                 <x-import component-from-global-scope="Adw.ComboRow" title="Voltage" items="{{pw.voltItems}}" selected="{{pw.voltSel}}" on-select="{{pw.onVolt}}" enable-search="{{yes}}"></x-import>
@@ -526,7 +526,7 @@ a{color:var(--accent-color)}a:hover{color:var(--accent-color)}
           </x-import>
         </x-import>
 
-        <x-import component-from-global-scope="Adw.AboutDialog" open="{{aboutOpen}}" on-close="{{closeAbout}}" application-icon="{{appIcon}}" application-name="GST" developer-name="Roberto Leinardi" version="1.0.0" release-notes-version="1.0.0" release-notes="{{releaseNotes}}" comments="{{aboutComments}}" acknowledgement-sections="{{ackSections}}" legal-sections="{{legalSections}}" debug-info="{{debugInfo}}" debug-info-filename="gst-debug-info.txt" on-save-debug-info="{{onSaveDebugInfo}}" website="https://github.com/leinardi/gst" issue-url="https://github.com/leinardi/gst/issues" developers="{{developers}}" copyright="© 2018–2026 Roberto Leinardi" license-type="GPL-3.0-or-later"></x-import>
+        <x-import component-from-global-scope="Adw.AboutDialog" open="{{aboutOpen}}" on-close="{{closeAbout}}" application-icon="{{appIcon}}" application-name="Cautes" developer-name="Roberto Leinardi" version="1.0.0" release-notes-version="1.0.0" release-notes="{{releaseNotes}}" comments="{{aboutComments}}" acknowledgement-sections="{{ackSections}}" legal-sections="{{legalSections}}" debug-info="{{debugInfo}}" debug-info-filename="cautes-debug-info.txt" on-save-debug-info="{{onSaveDebugInfo}}" website="https://github.com/leinardi/cautes" issue-url="https://github.com/leinardi/cautes/issues" developers="{{developers}}" copyright="© 2018–2026 Roberto Leinardi" license-type="GPL-3.0-or-later"></x-import>
 
       </x-import>
       <div class="gs-toastlayer">
@@ -537,7 +537,7 @@ a{color:var(--accent-color)}a:hover{color:var(--accent-color)}
     </sc-if>
     <sc-if value="{{windowHidden}}" hint-placeholder-val="{{ false }}">
       <div class="gs-hidden" style="{{hiddenStyle}}">
-        <img src="assets/c227fe26cde2eb1e56347caf2cfc4f8a.svg" alt="">
+        <img src="assets/e47f00c1ed6262b1c95bd73c57206c0a.svg" alt="">
         <span class="title-3">{{hiddenTitle}}</span>
         <p class="body gs-dim">{{hiddenDesc}}</p>
         <x-import component-from-global-scope="Adw.Button" label="{{hiddenAction}}" shape="pill" on-click="{{showWindow}}"></x-import>
@@ -549,7 +549,7 @@ a{color:var(--accent-color)}a:hover{color:var(--accent-color)}
     <div class="gs-panel-head">
       <span class="gs-panel-tag">Prototype</span>
       <span class="title-4">Review Controls</span>
-      <span class="caption gs-dim">Switch machines and states, and simulate the system. Not part of GST.</span>
+      <span class="caption gs-dim">Switch machines and states, and simulate the system. Not part of Cautes.</span>
     </div>
     <div class="gs-panel-body">
       <x-import component-from-global-scope="Adw.PreferencesGroup" title="Machine" description="{{machineNote}}">
@@ -569,7 +569,7 @@ a{color:var(--accent-color)}a:hover{color:var(--accent-color)}
           <span class="gs-topbar-clock">{{topClock}}</span>
           <div class="gs-topbar-tray">
             <sc-if value="{{trayVisible}}" hint-placeholder-val="{{ true }}">
-              <x-import component-from-global-scope="Adw.MenuButton" icon="{{trayIcon}}" variant="flat" tooltip="GST" menu="{{trayMenu}}" actions="{{trayActions}}" popup-halign="end"></x-import>
+              <x-import component-from-global-scope="Adw.MenuButton" icon="{{trayIcon}}" variant="flat" tooltip="Cautes" menu="{{trayMenu}}" actions="{{trayActions}}" popup-halign="end"></x-import>
             </sc-if>
             <x-import component-from-global-scope="Adw.Icon" name="network-wireless-signal-excellent"></x-import>
             <x-import component-from-global-scope="Adw.Icon" name="audio-volume-high"></x-import>
@@ -579,7 +579,7 @@ a{color:var(--accent-color)}a:hover{color:var(--accent-color)}
         <sc-for list="{{notifs}}" as="n" hint-placeholder-count="0">
           <div class="gs-notif" role="status">
             <div class="gs-notif-head">
-              <img src="assets/c227fe26cde2eb1e56347caf2cfc4f8a.svg" alt="">
+              <img src="assets/e47f00c1ed6262b1c95bd73c57206c0a.svg" alt="">
               <span class="heading gs-grow">{{n.title}}</span>
               <x-import component-from-global-scope="Adw.Button" icon="window-close" variant="flat" shape="circular" tooltip="Dismiss" on-click="{{n.onDismiss}}"></x-import>
             </div>
@@ -604,17 +604,17 @@ a{color:var(--accent-color)}a:hover{color:var(--accent-color)}
         <x-import component-from-global-scope="Adw.SwitchRow" title="Derived Power Set Up" subtitle="{{reviewDerivedSub}}" active="{{reviewDerived}}" disabled="{{reviewDerivedDisabled}}" on-toggle="{{onReviewDerived}}"></x-import>
         <x-import component-from-global-scope="Adw.SwitchRow" title="Mlucas Installed" subtitle="All Cores, Core by Core, Cooling, Processor and Memory" active="{{engMlucas}}" on-toggle="{{onEngMlucas}}"></x-import>
         <x-import component-from-global-scope="Adw.SwitchRow" title="OpenDCDiag Installed" subtitle="Processor Diagnostic" active="{{engDcdiag}}" on-toggle="{{onEngDcdiag}}"></x-import>
-        <x-import component-from-global-scope="Adw.SwitchRow" title="GST Memory Engine Installed" subtitle="Memory, Processor and Memory" active="{{engMem}}" on-toggle="{{onEngMem}}"></x-import>
+        <x-import component-from-global-scope="Adw.SwitchRow" title="Cautes Memory Engine Installed" subtitle="Memory, Processor and Memory" active="{{engMem}}" on-toggle="{{onEngMem}}"></x-import>
       </x-import>
 
       <x-import component-from-global-scope="Adw.PreferencesGroup" title="Support Report">
         <x-import component-from-global-scope="Adw.ComboRow" title="Saving Ends With" items="{{repItems}}" selected="{{repSel}}" on-select="{{onRepOutcome}}"></x-import>
-        <x-import component-from-global-scope="Adw.SwitchRow" title="Starting a Test Fails" subtitle="The alert gives the reason GST got back and offers the report" active="{{startFails}}" on-toggle="{{onStartFails}}"></x-import>
+        <x-import component-from-global-scope="Adw.SwitchRow" title="Starting a Test Fails" subtitle="The alert gives the reason Cautes got back and offers the report" active="{{startFails}}" on-toggle="{{onStartFails}}"></x-import>
       </x-import>
 
       <x-import component-from-global-scope="Adw.PreferencesGroup" title="Loading" description="How long the machine takes to answer. On a real machine engines, sensors and hardware take a few seconds to read.">
         <x-import component-from-global-scope="Adw.ComboRow" title="Loading Time" subtitle="Also for the dialogs that wait for data" items="{{loadItems}}" selected="{{loadSel}}" on-select="{{onLoadMode}}"></x-import>
-        <x-import component-from-global-scope="Adw.ButtonRow" title="Start GST Again" on-activate="{{restartApp}}"></x-import>
+        <x-import component-from-global-scope="Adw.ButtonRow" title="Start Cautes Again" on-activate="{{restartApp}}"></x-import>
       </x-import>
 
       <x-import component-from-global-scope="Adw.PreferencesGroup" title="Simulation" description="Simulated time can run faster. Sensors and workers report once a second.">
@@ -651,27 +651,27 @@ a{color:var(--accent-color)}a:hover{color:var(--accent-color)}
 </x-dc>
 
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1716,"height":920}}'>
-var APP_ICON = 'assets/c227fe26cde2eb1e56347caf2cfc4f8a.svg';
+var APP_ICON = 'assets/e47f00c1ed6262b1c95bd73c57206c0a.svg';
 function S16(p) { return '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">' + p + '</svg>'; }
 var CHIP_PINS = '<path d="M5 1h1.5v2H5zM9.5 1H11v2H9.5zM5 13h1.5v2H5zM9.5 13H11v2H9.5zM1 5h2v1.5H1zM1 9.5h2V11H1zM13 5h2v1.5h-2zM13 9.5h2V11h-2z"/>';
 var CHIP_BODY = '<path fill-rule="evenodd" d="M5 3h6a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm.6 1.6a1 1 0 0 0-1 1v4.8a1 1 0 0 0 1 1h4.8a1 1 0 0 0 1-1V5.6a1 1 0 0 0-1-1z"/>';
 var ICONS = {
-  'gst-cpu': S16(CHIP_PINS + CHIP_BODY),
-  'gst-idle': S16(CHIP_PINS + CHIP_BODY),
-  'gst-running': S16(CHIP_PINS + CHIP_BODY + '<path d="M6.6 5.9v4.2L10 8z"/>'),
-  'gst-error': S16(CHIP_PINS + CHIP_BODY + '<path d="M6.3 7l.7-.7 1 1 1-1 .7.7-1 1 1 1-.7.7-1-1-1 1-.7-.7 1-1z"/>'),
-  'gst-stopped': S16(CHIP_PINS + CHIP_BODY + '<path d="M6.4 6.4h3.2v3.2H6.4z"/>'),
-  'gst-aborted': S16(CHIP_PINS + CHIP_BODY + '<path d="M7.4 5.4h1.2v3.3H7.4zM7.4 9.4h1.2v1.2H7.4z"/>'),
-  'gst-interrupted': S16(CHIP_PINS + CHIP_BODY + '<path d="M5.6 9.2l1.4-2 1.1 1.4 1.1-1.6 1.2 1.4-.5.5-.7-.8-1.1 1.6-1.1-1.4-.9 1.3z"/>'),
-  'gst-done': S16(CHIP_PINS + CHIP_BODY + '<path d="M9.7 6.3l.8.7-2.9 3.1-1.9-1.8.7-.8 1.1 1.1z"/>'),
-  'gst-test': S16(CHIP_PINS + CHIP_BODY + '<path d="M9.7 6.3l.8.7-2.9 3.1-1.9-1.8.7-.8 1.1 1.1z"/>'),
-  'gst-cores': S16('<path fill-rule="evenodd" d="M1 4h4v8H1zm1.2 1.2v5.6h1.6V5.2zM11 4h4v8h-4zm1.2 1.2v5.6h1.6V5.2z"/><path d="M6 2h4v12H6z"/>'),
-  'gst-memory': S16('<path fill-rule="evenodd" d="M1 4h14v6h-1v2h-1.5v-2h-1v2H10v-2H9v2H7v-2H6v2H4.5v-2h-1v2H2v-2H1zm2 2v2h2V6zm4 0v2h2V6zm4 0v2h2V6z"/>'),
-  'gst-thermometer': S16('<path fill-rule="evenodd" d="M8 1a2 2 0 0 0-2 2v6.3a3.5 3.5 0 1 0 4 0V3a2 2 0 0 0-2-2zm0 1.4c.3 0 .6.3.6.6v7.1l.3.2a2.1 2.1 0 1 1-1.8 0l.3-.2V3c0-.3.3-.6.6-.6z"/><path d="M7.3 6h1.4v5H7.3z"/><circle cx="8" cy="12.5" r="1.6"/>'),
-  'gst-diag': S16('<path d="M1 2.5h2.5V5H1zM5 3h10v1.5H5zM1 6.75h2.5v2.5H1zM5 7.25h10v1.5H5zM1 11h2.5v2.5H1zM5 11.5h10V13H5z"/>'),
-  'gst-cool': S16('<path d="M8 6.6a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8zM7.2 1c2.9 0 3.4 2.4 1.7 4.9H7.3C6.1 4.4 5.2 2.9 7.2 1zM15 7.2c0 2.9-2.4 3.4-4.9 1.7V7.3c1.5-1.2 3-2.1 4.9-.1zM8.8 15c-2.9 0-3.4-2.4-1.7-4.9h1.6c1.2 1.5 2.1 3-.1 4.9zM1 8.8c0-2.9 2.4-3.4 4.9-1.7v1.6C4.4 9.9 2.9 10.8 1 8.8z"/>'),
-  'gst-combined': S16('<path fill-rule="evenodd" d="M1 2h7v7H1zm1.5 1.5v4h4v-4z"/><path d="M9 8h6v4h-.8v1.5h-1.4V12h-1.6v1.5H9.8V12H9z"/>'),
-  'gst-quick': S16('<path d="M9.5 1L3 9.2h4.3L6.4 15 13 6.8H8.6z"/>')
+  'cautes-cpu': S16(CHIP_PINS + CHIP_BODY),
+  'cautes-idle': S16(CHIP_PINS + CHIP_BODY),
+  'cautes-running': S16(CHIP_PINS + CHIP_BODY + '<path d="M6.6 5.9v4.2L10 8z"/>'),
+  'cautes-error': S16(CHIP_PINS + CHIP_BODY + '<path d="M6.3 7l.7-.7 1 1 1-1 .7.7-1 1 1 1-.7.7-1-1-1 1-.7-.7 1-1z"/>'),
+  'cautes-stopped': S16(CHIP_PINS + CHIP_BODY + '<path d="M6.4 6.4h3.2v3.2H6.4z"/>'),
+  'cautes-aborted': S16(CHIP_PINS + CHIP_BODY + '<path d="M7.4 5.4h1.2v3.3H7.4zM7.4 9.4h1.2v1.2H7.4z"/>'),
+  'cautes-interrupted': S16(CHIP_PINS + CHIP_BODY + '<path d="M5.6 9.2l1.4-2 1.1 1.4 1.1-1.6 1.2 1.4-.5.5-.7-.8-1.1 1.6-1.1-1.4-.9 1.3z"/>'),
+  'cautes-done': S16(CHIP_PINS + CHIP_BODY + '<path d="M9.7 6.3l.8.7-2.9 3.1-1.9-1.8.7-.8 1.1 1.1z"/>'),
+  'cautes-test': S16(CHIP_PINS + CHIP_BODY + '<path d="M9.7 6.3l.8.7-2.9 3.1-1.9-1.8.7-.8 1.1 1.1z"/>'),
+  'cautes-cores': S16('<path fill-rule="evenodd" d="M1 4h4v8H1zm1.2 1.2v5.6h1.6V5.2zM11 4h4v8h-4zm1.2 1.2v5.6h1.6V5.2z"/><path d="M6 2h4v12H6z"/>'),
+  'cautes-memory': S16('<path fill-rule="evenodd" d="M1 4h14v6h-1v2h-1.5v-2h-1v2H10v-2H9v2H7v-2H6v2H4.5v-2h-1v2H2v-2H1zm2 2v2h2V6zm4 0v2h2V6zm4 0v2h2V6z"/>'),
+  'cautes-thermometer': S16('<path fill-rule="evenodd" d="M8 1a2 2 0 0 0-2 2v6.3a3.5 3.5 0 1 0 4 0V3a2 2 0 0 0-2-2zm0 1.4c.3 0 .6.3.6.6v7.1l.3.2a2.1 2.1 0 1 1-1.8 0l.3-.2V3c0-.3.3-.6.6-.6z"/><path d="M7.3 6h1.4v5H7.3z"/><circle cx="8" cy="12.5" r="1.6"/>'),
+  'cautes-diag': S16('<path d="M1 2.5h2.5V5H1zM5 3h10v1.5H5zM1 6.75h2.5v2.5H1zM5 7.25h10v1.5H5zM1 11h2.5v2.5H1zM5 11.5h10V13H5z"/>'),
+  'cautes-cool': S16('<path d="M8 6.6a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8zM7.2 1c2.9 0 3.4 2.4 1.7 4.9H7.3C6.1 4.4 5.2 2.9 7.2 1zM15 7.2c0 2.9-2.4 3.4-4.9 1.7V7.3c1.5-1.2 3-2.1 4.9-.1zM8.8 15c-2.9 0-3.4-2.4-1.7-4.9h1.6c1.2 1.5 2.1 3-.1 4.9zM1 8.8c0-2.9 2.4-3.4 4.9-1.7v1.6C4.4 9.9 2.9 10.8 1 8.8z"/>'),
+  'cautes-combined': S16('<path fill-rule="evenodd" d="M1 2h7v7H1zm1.5 1.5v4h4v-4z"/><path d="M9 8h6v4h-.8v1.5h-1.4V12h-1.6v1.5H9.8V12H9z"/>'),
+  'cautes-quick': S16('<path d="M9.5 1L3 9.2h4.3L6.4 15 13 6.8H8.6z"/>')
 };
 try { if (window.Adw && window.Adw.registerIcons) window.Adw.registerIcons(ICONS); } catch (e) {}
 
@@ -972,37 +972,37 @@ function sensorName(s, renames) { return (renames && renames[s.id]) || s.lbl || 
 
 /* ---------- tests ---------- */
 var TESTS = {
-  'cpu-all': { title: 'All Cores', icon: 'gst-cpu', sub: 'Every logical CPU at once: the most load and heat. A result per logical CPU.', cpu: true,
+  'cpu-all': { title: 'All Cores', icon: 'cautes-cpu', sub: 'Every logical CPU at once: the most load and heat. A result per logical CPU.', cpu: true,
     desc: 'One verifying worker runs on every logical CPU at the same time. Each computes something whose answer is known; a wrong answer, a crash or a hang is an error, named by the CPU it ran on.' },
-  core: { title: 'Core by Core', icon: 'gst-cores', sub: 'One core at a time, at its highest clock and voltage, where many undervolts fail.', rounds: true, cpu: true,
+  core: { title: 'Core by Core', icon: 'cautes-cores', sub: 'One core at a time, at its highest clock and voltage, where many undervolts fail.', rounds: true, cpu: true,
     desc: 'Loads one physical core at a time and steps through the cores. A core that works alone runs at its highest clock and voltage, which is where many undervolted processors fail.' },
-  diag: { title: 'Processor Diagnostic', icon: 'gst-diag', sub: 'Many small tests of instruction groups: less heat, the most detailed error reports.', cpu: true,
+  diag: { title: 'Processor Diagnostic', icon: 'cautes-diag', sub: 'Many small tests of instruction groups: less heat, the most detailed error reports.', cpu: true,
     desc: 'A battery of many small tests, each for a group of instructions. Less heat than the other tests, and the most detailed error reports: the failing test, the expected and the actual value.' },
-  memory: { title: 'Memory', icon: 'gst-memory', sub: 'Writes patterns over most of the free memory and reads them back, in rounds.', rounds: true,
+  memory: { title: 'Memory', icon: 'cautes-memory', sub: 'Writes patterns over most of the free memory and reads them back, in rounds.', rounds: true,
     desc: 'Eight pattern tests over most of the free memory, in rounds. An error reports the address and the bits that differed. The test cannot tell which module holds that address.' },
-  cooling: { title: 'Cooling', icon: 'gst-cool', sub: 'Full load until the temperatures settle. Tells which limit holds the processor back.',
+  cooling: { title: 'Cooling', icon: 'cautes-cool', sub: 'Full load until the temperatures settle. Tells which limit holds the processor back.',
     desc: 'The hottest load on every logical CPU until the slowest temperature stops rising. Under full load a processor reaches one of three limits within seconds, so the result names the limit and what the processor sustained there, not a maximum temperature. It also checks its computations.' },
-  cpumem: { title: 'Processor and Memory', icon: 'gst-combined', sub: 'Large computations next to the memory test, for a machine that fails only when everything is hot.', cpu: true, memo: true,
+  cpumem: { title: 'Processor and Memory', icon: 'cautes-combined', sub: 'Large computations next to the memory test, for a machine that fails only when everything is hot.', cpu: true, memo: true,
     desc: 'The processor test with large computations, next to the memory test. For a machine that fails only when everything is hot.' }
 };
-var ENGINES = { mlucas: 'Mlucas 21.0.2 (development snapshot de5f779, with GST’s patches)', dcdiag: 'OpenDCDiag (snapshot f428e9a)', mem: 'GST memory engine 1.0.0' };
-var VERSIONS = 'GST 1.0.0 · ' + ENGINES.mlucas + ' · ' + ENGINES.dcdiag + ' · ' + ENGINES.mem;
-/* which test engines are installed: GST finds them when it starts, and again on "Check Again" */
+var ENGINES = { mlucas: 'Mlucas 21.0.2 (development snapshot de5f779, with Cautes’s patches)', dcdiag: 'OpenDCDiag (snapshot f428e9a)', mem: 'Cautes memory engine 1.0.0' };
+var VERSIONS = 'Cautes 1.0.0 · ' + ENGINES.mlucas + ' · ' + ENGINES.dcdiag + ' · ' + ENGINES.mem;
+/* which test engines are installed: Cautes finds them when it starts, and again on "Check Again" */
 var ENGINE_OK = { mlucas: true, dcdiag: true, mem: true };
-var ENGINE_NAME = { mlucas: 'Mlucas', dcdiag: 'OpenDCDiag', mem: 'GST memory engine' };
+var ENGINE_NAME = { mlucas: 'Mlucas', dcdiag: 'OpenDCDiag', mem: 'Cautes memory engine' };
 var ENGINE_TESTS = { mlucas: 'All Cores, Core by Core, Cooling, and Processor and Memory', dcdiag: 'Processor Diagnostic', mem: 'Memory, and Processor and Memory' };
 function enginesOf(test) { return test === 'diag' ? ['dcdiag'] : test === 'memory' ? ['mem'] : test === 'cpumem' ? ['mlucas', 'mem'] : ['mlucas']; }
 function anyEngine() { return ENGINE_OK.mlucas || ENGINE_OK.dcdiag || ENGINE_OK.mem; }
 /* OpenDCDiag exists only for x86-64; every machine of the prototype is one */
 function isX86(M) { return (M.arch || 'x86-64') === 'x86-64'; }
-function engineNames(keys) { return keys.map(function (k, i) { return (i ? 'the ' : 'The ') + (k === 'mem' ? 'GST memory engine' : ENGINE_NAME[k] + ' engine'); }).join(' and '); }
+function engineNames(keys) { return keys.map(function (k, i) { return (i ? 'the ' : 'The ') + (k === 'mem' ? 'Cautes memory engine' : ENGINE_NAME[k] + ' engine'); }).join(' and '); }
 /* the top of the support report, also the About dialog's debugging information */
-function reportName() { var d = new Date(); return 'gst-report-' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '.tar.gz'; }
+function reportName() { var d = new Date(); return 'cautes-report-' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '.tar.gz'; }
 function debugInfoText(M) {
-  return ['GST 1.0.0, build 2026-12-01, Flatpak', 'Runtime: org.gnome.Platform 51', 'Architecture: ' + (M.arch || 'x86-64'), 'Kernel: Linux ' + M.board.kernel, 'Test engines:']
+  return ['Cautes 1.0.0, build 2026-12-01, Flatpak', 'Runtime: org.gnome.Platform 51', 'Architecture: ' + (M.arch || 'x86-64'), 'Kernel: Linux ' + M.board.kernel, 'Test engines:']
     .concat(['mlucas', 'dcdiag', 'mem'].filter(function (k) { return k !== 'dcdiag' || (M.arch || 'x86-64') === 'x86-64'; }).map(function (k) { return '  ' + (ENGINE_OK[k] ? ENGINES[k] : ENGINE_NAME[k] + ': not installed'); })).join('\n');
 }
-function versionsText() { return 'GST 1.0.0 · ' + ['mlucas', 'dcdiag', 'mem'].map(function (k) { return ENGINE_OK[k] ? ENGINES[k] : ENGINE_NAME[k] + ': not installed'; }).join(' · '); }
+function versionsText() { return 'Cautes 1.0.0 · ' + ['mlucas', 'dcdiag', 'mem'].map(function (k) { return ENGINE_OK[k] ? ENGINES[k] : ENGINE_NAME[k] + ': not installed'; }).join(' · '); }
 function engineOf(test) { return test === 'diag' ? ENGINES.dcdiag : test === 'memory' ? ENGINES.mem : test === 'cpumem' ? ENGINES.mlucas + ' and ' + ENGINES.mem : ENGINES.mlucas; }
 var TEST_KEYS = ['cpu-all', 'core', 'diag', 'memory', 'cooling', 'cpumem'];
 var KIND = { 'cpu-all': 'all', core: 'core', diag: 'diag', memory: 'mem', cooling: 'cool', cpumem: 'cpumem' };
@@ -1429,7 +1429,7 @@ function buildGraph(o) {
     if (m.t < t0 || m.t > t1) return; var x = X(m.t);
     out.marks.push({ x: x, y1: laneY + 9, y2: bottom, cls: m.kind === 'err' ? 'gs-gerr' : 'gs-gthr', dcls: m.kind === 'err' ? 'gs-gerr-dot' : 'gs-gthr-dot', cy: laneY + 6, label: m.label });
   });
-  /* time before GST was open: hatched and said in words, never drawn as a flat line */
+  /* time before Cautes was open: hatched and said in words, never drawn as a flat line */
   /* each panel hatches its own unrecorded part and marks where recording starts; the label sits in the first panel only, when the gap is wide enough */
   if (o.gapBefore != null && o.gapBefore > t0 && out.panels.length) {
     var gx2 = X(Math.min(o.gapBefore, t1)), gw = gx2 - G, f0 = out.panels[0], gl = gw > 90 ? wrapText(o.gapLabel || 'Not recorded', Math.floor((gw - 20) / 6.4)) : [];
@@ -1454,7 +1454,7 @@ function buildGraph(o) {
       rows.push({ label: ln.name, value: rg ? (Math.abs(rg[1] - rg[0]) < 1e-9 ? p.fmt(rg[0], true) : p.fmt(rg[0], true) + ' to ' + p.fmt(rg[1], true)) : v == null ? 'No value' : p.fmt(v, true), cls: v == null && !rg ? 'gs-placeholder' : '' }); }); });
     out.hasHover = true; out.hover = { x: hx, y1: top0, y2: bottom };
     out.hasReadout = true;
-    out.readout = { style: { left: (hx / W * 100) + '%', top: ((o.ctrlH || 44) + top0) + 'px', transform: hx / W > 0.6 ? 'translateX(calc(-100% - 12px))' : 'translateX(12px)' }, title: o.hoverTitle ? o.hoverTitle(o.hover) : 'At ' + fmtHMS(o.hover), rows: rows, note: unrec ? 'GST was not open' : (o.readoutNote || ''), hasNote: unrec || !!o.readoutNote };
+    out.readout = { style: { left: (hx / W * 100) + '%', top: ((o.ctrlH || 44) + top0) + 'px', transform: hx / W > 0.6 ? 'translateX(calc(-100% - 12px))' : 'translateX(12px)' }, title: o.hoverTitle ? o.hoverTitle(o.hover) : 'At ' + fmtHMS(o.hover), rows: rows, note: unrec ? 'Cautes was not open' : (o.readoutNote || ''), hasNote: unrec || !!o.readoutNote };
   }
   out.onMove = function (e) {
     var rc = e.currentTarget.getBoundingClientRect(), x = (e.clientX - rc.left) / rc.width * W, yy = (e.clientY - rc.top) / rc.height * out.H;
@@ -1789,7 +1789,7 @@ function paramText(M, st) {
 /* ---------- export ---------- */
 function exportText(M, r, s, host, serial) {
   var V = verdictView(M, r), L = [];
-  L.push('GST 1.0.0 · ' + r.title + ': ' + V.word.toUpperCase());
+  L.push('Cautes 1.0.0 · ' + r.title + ': ' + V.word.toUpperCase());
   L.push(V.text);
   L.push(fmtDateAbs(r.startedAt) + ', ran ' + fmtDur(r.t) + (host ? ' on ' + M.board.host : ''));
   L.push('');
@@ -1916,7 +1916,7 @@ function buildChooser(s, M, self) {
   var running = !!liveRun(s), mine = s.history.filter(function (h) { return h.mk === M.key; });
   function lastOf(f) { for (var i = 0; i < mine.length; i++) if (f(mine[i])) return mine[i]; return null; }
   var o = {}, checking = !s.ready.machine, spin = [{ type: 'Spinner', label: 'Checking the test engine' }];
-  /* while GST looks for its engines the rows keep their place, with a spinner instead of the arrow */
+  /* while Cautes looks for its engines the rows keep their place, with a spinner instead of the arrow */
   o.noEngines = !checking && !anyEngine(); o.hasEngines = !o.noEngines;
   o.engines = { rows: ['mlucas', 'dcdiag', 'mem'].filter(function (k) { return k !== 'dcdiag' || isX86(M); }).map(function (k) { return { title: ENGINE_NAME[k], subtitle: 'Not installed · runs ' + ENGINE_TESTS[k] }; }),
     onCheck: function () { self.checkEngines(); }, onReport: function () { self.openReport(); } };
@@ -1928,10 +1928,10 @@ function buildChooser(s, M, self) {
       icon: why ? 'action-unavailable' : T.icon, open: function () { self.openSetup(k); } };
   });
   o.seqRows = s.sequences.map(function (q) {
-    if (checking) return { title: q.name, subtitle: (q.builtIn ? 'Built in · ' : '') + q.steps.map(function (st) { return TESTS[st.test].title; }).join(', '), icon: q.id === 'quick' ? 'gst-quick' : 'view-list-ordered', nav: false, suffix: spin, open: function () {} };
+    if (checking) return { title: q.name, subtitle: (q.builtIn ? 'Built in · ' : '') + q.steps.map(function (st) { return TESTS[st.test].title; }).join(', '), icon: q.id === 'quick' ? 'cautes-quick' : 'view-list-ordered', nav: false, suffix: spin, open: function () {} };
     var est = seqEst(M, q);
     return { nav: true, title: q.name, subtitle: (q.builtIn ? 'Built in · ' : '') + q.steps.map(function (st) { return TESTS[st.test].title; }).join(', ') + (q.repeat > 1 ? ', repeated ' + q.repeat + ' times' : '') + ' · ' + (est == null ? 'until stopped' : 'about ' + fmtDurShort(est)),
-      icon: q.id === 'quick' ? 'gst-quick' : 'view-list-ordered', open: function () { self.openSeq(q.id); },
+      icon: q.id === 'quick' ? 'cautes-quick' : 'view-list-ordered', open: function () { self.openSeq(q.id); },
       suffix: [{ type: 'MenuButton', icon: 'view-more', variant: 'flat', tooltip: 'Sequence Menu', valign: 'center', popupHalign: 'end',
         menu: [{ section: [{ label: 'Start', action: 'seq.start' }] }, { section: [{ label: q.builtIn ? 'View' : 'Edit', action: 'seq.edit' }, { label: 'Duplicate', action: 'seq.dup' }, { label: 'Delete', action: 'seq.del' }] }],
         actions: { 'seq.start': { enabled: !running, activate: function () { self.askStartSeq(q.id); } }, 'seq.edit': { activate: function () { self.openSeq(q.id); } }, 'seq.dup': { activate: function () { self.dupSeq(q.id); } }, 'seq.del': { enabled: !q.builtIn, activate: function () { self.askDelSeq(q.id); } } } }] };
@@ -1939,12 +1939,12 @@ function buildChooser(s, M, self) {
   o.seqAdd = { type: 'Button', icon: 'list-add', variant: 'flat', tooltip: 'New Sequence', onClick: function () { self.newSeq(); } };
   var q0 = s.sequences.filter(function (x) { return x.id === 'quick'; })[0], qe = seqEst(M, q0) || 0, qWhy = checking ? null : q0.steps.every(function (x) { return unavailable(M, x.test); }) ? unavailable(M, q0.steps[0].test) : null, qSkip = checking || qWhy ? [] : q0.steps.filter(function (x) { return unavailable(M, x.test); }), lq = lastOf(function (h) { return h.isSeq && h.title === 'Quick Check'; });
   o.hero = { title: s.firstStart ? 'Is Anything Broken in This Machine?' : 'Check This Machine',
-    text: (s.firstStart ? 'GST loads the processor and the memory and checks every result: a wrong answer, a crash or a hang is an error. ' : '') + 'The quick check runs every core for 10 minutes, then one round of the memory test. About ' + fmtDurShort(qe) + ', then a plain answer.',
+    text: (s.firstStart ? 'Cautes loads the processor and the memory and checks every result: a wrong answer, a crash or a hang is an error. ' : '') + 'The quick check runs every core for 10 minutes, then one round of the memory test. About ' + fmtDurShort(qe) + ', then a plain answer.',
     last: checking ? 'Checking this machine and its test engines…' : qWhy ? 'Not available on this machine. ' + qWhy : qSkip.length ? 'The quick check skips ' + qSkip.map(function (x) { return TESTS[x.test].title; }).join(' and ') + '. ' + unavailable(M, qSkip[0].test) : lq ? 'Last quick check: ' + VERDICT[lq.verdict].word.toLowerCase() + ', ' + fmtDate(lq.startedAt) : '',
     hasLast: checking || !!qWhy || qSkip.length > 0 || !!lq, disabled: running || checking || !!qWhy, onStart: function () { self.quickStart(); } };
   var ir = s.interrupted ? s.history.filter(function (h) { return h.id === s.interrupted; })[0] : null;
   o.int = { show: !!ir };
-  if (ir) o.int = { show: true, title: 'The Last Test Did Not Finish', text: 'The machine froze or restarted while “' + ir.title + '” was running. GST found its log when it started again. ' + (ir.verdict === 'fail' ? 'It had already found an error, so the run is failed.' : 'For someone tuning a processor, that is a result too.'),
+  if (ir) o.int = { show: true, title: 'The Last Test Did Not Finish', text: 'The machine froze or restarted while “' + ir.title + '” was running. Cautes found its log when it started again. ' + (ir.verdict === 'fail' ? 'It had already found an error, so the run is failed.' : 'For someone tuning a processor, that is a result too.'),
     rows: [['Test', ir.title + ', started ' + fmtDate(ir.startedAt)], ['When the log ended', fmtDur(ir.t) + ' into the run']].concat([['Running', ir.intWhere]]).concat(lastRows(M, ir, s.renames).map(function (x) { return ['Last ' + x[0], x[1]]; }))
       .map(function (x) { return { k: x[0], v: x[1], cls: '' }; }), onOpen: function () { self.setState({ interrupted: null }); self.openResult(ir.id); }, onDismiss: function () { self.setState({ interrupted: null }); } };
   return o;
@@ -2051,7 +2051,7 @@ function buildSeqPage(s, M, self) {
   return o;
 }
 function sensorRows(s, M, self, list) {
-  /* "since GST started" covers the whole session */
+  /* "since Cautes started" covers the whole session */
   var ctx = clockCtx(s, M, s.clock), from = s.statsFrom[M.key] || s.sessionStart;
   return list.map(function (sn) {
     var v = sensVal(M, sn, ctx), st = sn.noval ? { min: null, max: null, avg: null } : statsOver(function (ct) { return sensVal(M, sn, clockCtx(s, M, ct)); }, from, s.clock);
@@ -2085,7 +2085,7 @@ function buildSensors(s, M, self) {
     .concat(thr ? [['Throttling', thr]] : []).concat([['Machine checks', M.kernel.mce ? '0 since boot' : 'Not counted on this machine', !M.kernel.mce], ['Memory errors', M.mem.ecc ? '0 since boot' : 'Not reported by this machine', !M.mem.ecc]]).map(function (x) { return { k: x[0], v: x[1], cls: x[2] ? 'gs-placeholder' : '' }; });
   var cands = canDerive(M);
   o.power = { loading: s.pending === 'power', btnCls: 'gs-loadbtn' + (s.pending === 'power' ? ' is-loading' : ''), show: cands && !DERIV, title: DERIV ? 'Derived Power: ' + Math.round(powerW(M, ctx)) + ' W' : 'Power: Not Measured',
-    text: DERIV ? derivedText(M, s.renames) + '. Shown as power wherever power appears, tagged Derived.' : 'This machine has no power sensor. If you know which current and voltage sensors belong to the processor’s regulator, GST can show their product.',
+    text: DERIV ? derivedText(M, s.renames) + '. Shown as power wherever power appears, tagged Derived.' : 'This machine has no power sensor. If you know which current and voltage sensors belong to the processor’s regulator, Cautes can show their product.',
     btn: DERIV ? 'Change…' : 'Set Up…', onSetup: function () { self.openPower(); } };
   var hiddenN = M.sensorList.filter(function (x) { return s.hidden[x.id]; }).length;
   o.hiddenNote = hiddenN && !s.showHidden ? (hiddenN === 1 ? '1 sensor is hidden. Show it' : hiddenN + ' sensors are hidden. Show them') + ' with the button in the header bar.' : ''; o.hasHiddenNote = !!o.hiddenNote;
@@ -2100,7 +2100,7 @@ function buildSensors(s, M, self) {
   var pins = (s.pins[M.key] || []).map(function (id) { return M.sensors[id]; }).filter(function (x) { return x && (x.special !== 'derived' || DERIV); });
   o.hasPins = pins.length > 0; o.noPins = pins.length === 0 && o.has;
   if (pins.length) {
-    /* one range for the whole graph, remembered: 5 minutes, 30 minutes or 1 hour. GST keeps history only while it is open */
+    /* one range for the whole graph, remembered: 5 minutes, 30 minutes or 1 hour. Cautes keeps history only while it is open */
     var PR = PIN_RANGES[s.pinRange] || PIN_RANGES['5m'], t1 = s.clock, t0 = t1 - PR.span, start = s.sessionStart, bucket = PR.bucket;
     var raw = function (sn) { return function (ct) { return ct < start ? null : sensVal(M, sn, clockCtx(s, M, ct)); }; };
     /* on the longer ranges a point stands for 10 s of samples: the line goes through their average, the readout gives the lowest and highest */
@@ -2109,15 +2109,15 @@ function buildSensors(s, M, self) {
     var missing = Math.max(0, start - t0), had = t1 - start;
     o.graph = buildGraph({ W: s.narrow ? 340 : 1080, t0: t0, t1: t1, N: bucket ? Math.round(PR.span / bucket) : (s.narrow ? 60 : 120),
       panels: pins.map(function (sn) { var f = raw(sn), p = sensorPanel(M, sn, avgFn(f), s.renames, 60); p.lines[0].range = bucket ? function (t) { var vs = spanOf(f, t); return vs.length ? [Math.min.apply(null, vs), Math.max.apply(null, vs)] : null; } : null; return p; }),
-      gapBefore: missing > 0 ? start : null, gapLabel: 'Not recorded: GST was not open', readoutNote: bucket ? 'Lowest to highest in these ' + bucket + ' s' : '',
+      gapBefore: missing > 0 ? start : null, gapLabel: 'Not recorded: Cautes was not open', readoutNote: bucket ? 'Lowest to highest in these ' + bucket + ' s' : '',
       hover: s.hover && s.hover.key === 'sensors' ? s.hover.t : null, onHover: function (t) { self.setHover('sensors', t); }, title: 'Pinned Sensors',
       ranges: PIN_RANGE_KEYS.map(function (k) { return { label: PIN_RANGES[k].label }; }), rangeSel: PIN_RANGE_KEYS.indexOf(s.pinRange in PIN_RANGES ? s.pinRange : '5m'), onRange: function (i) { self.setState({ pinRange: PIN_RANGE_KEYS[i] }); },
       tickStep: PR.tick * (s.narrow && bucket ? 2 : 1), tickFmt: function (t) { var dd = Math.round((t1 - t) / 60); return dd <= 0 ? 'now' : dd >= 60 ? '−1 h' : '−' + dd + ' min'; },
       hoverTitle: function (t) { var dd = Math.round(t1 - t); return dd <= 0 ? 'Now' : bucket ? 'About ' + fmtDur(Math.round(dd / bucket) * bucket) + ' ago' : fmtDur(dd) + ' ago'; },
-      caption: PR.cap + (missing > 0 ? ' GST has been open for ' + fmtDur(had) + ', so the ' + (had < 60 ? 'rest' : 'first ' + fmtDur(missing)) + ' is not recorded: GST keeps history only while it is open.' : '') + (bucket ? ' Each point is the average of 10 s; the readout gives the lowest and highest.' : '') + ' Pinned sensors also appear in the live view of a test.',
+      caption: PR.cap + (missing > 0 ? ' Cautes has been open for ' + fmtDur(had) + ', so the ' + (had < 60 ? 'rest' : 'first ' + fmtDur(missing)) + ' is not recorded: Cautes keeps history only while it is open.' : '') + (bucket ? ' Each point is the average of 10 s; the readout gives the lowest and highest.' : '') + ' Pinned sensors also appear in the live view of a test.',
       aria: 'Pinned sensors over ' + PR.aria + (missing > 0 ? ', recorded for the last ' + fmtDur(had) : '') });
   }
-  o.statsSince = 'Minimum, average and maximum since ' + (s.statsFrom[M.key] ? 'you reset them, ' + fmtDur(s.clock - s.statsFrom[M.key]) + ' ago' : 'GST started, ' + fmtDur(s.clock - s.sessionStart) + ' ago') + '.';
+  o.statsSince = 'Minimum, average and maximum since ' + (s.statsFrom[M.key] ? 'you reset them, ' + fmtDur(s.clock - s.statsFrom[M.key]) + ' ago' : 'Cautes started, ' + fmtDur(s.clock - s.sessionStart) + ' ago') + '.';
   return o;
 }
 function buildPowerDlg(s, M, self) {
@@ -2196,10 +2196,10 @@ function buildReport(s, M, self) {
   o.top = [{ type: 'HeaderBar', windowControls: [], start: [{ type: 'Button', label: 'Cancel', onClick: function () { self.closeReport(); } }],
     end: [{ type: 'Button', label: 'Save…', variant: 'suggested', className: 'gs-loadbtn' + (saving ? ' is-loading' : ''), children: saving ? { type: 'Spinner', size: 16, label: 'Saving the report' } : null, onClick: function () { self.saveReport(); } }] }];
   o.rows = [
-    { title: 'GST and This System', subtitle: 'GST 1.0.0 · org.gnome.Platform 51 · ' + (M.arch || 'x86-64') + ' · Linux ' + M.board.kernel.split('-')[0] + ' · ' + (engN ? plural(engN, 'test engine') : 'no test engines') + ' found', icon: 'gst-idle' },
-    { title: 'Hardware', subtitle: 'As GST sees it, without serial numbers', icon: 'gst-cpu' },
-    { title: 'Sensor and Hardware Recording', subtitle: (M.sensorList.length ? plural(M.sensorList.length, 'sensor') + ' and the hardware files GST reads' : 'The hardware files GST reads') + ', so the developer can replay this machine', icon: 'media-record' },
-    { title: 'Diagnostic Log', subtitle: 'What GST did since it started, and what went wrong', icon: 'utilities-terminal' }
+    { title: 'Cautes and This System', subtitle: 'Cautes 1.0.0 · org.gnome.Platform 51 · ' + (M.arch || 'x86-64') + ' · Linux ' + M.board.kernel.split('-')[0] + ' · ' + (engN ? plural(engN, 'test engine') : 'no test engines') + ' found', icon: 'cautes-idle' },
+    { title: 'Hardware', subtitle: 'As Cautes sees it, without serial numbers', icon: 'cautes-cpu' },
+    { title: 'Sensor and Hardware Recording', subtitle: (M.sensorList.length ? plural(M.sensorList.length, 'sensor') + ' and the hardware files Cautes reads' : 'The hardware files Cautes reads') + ', so the developer can replay this machine', icon: 'media-record' },
+    { title: 'Diagnostic Log', subtitle: 'What Cautes did since it started, and what went wrong', icon: 'utilities-terminal' }
   ];
   o.runsTitle = 'Include the Last Five Runs';
   o.runsSub = nRuns ? (nRuns < 5 ? plural(nRuns, 'run') + ' so far. ' : '') + 'Their settings, verdicts, errors and sensor values; never the engines’ raw output.' : 'No runs yet on this machine.';
@@ -2331,7 +2331,7 @@ class Component extends DCLogic {
     out.notifs = notifs;
     return out;
   }
-  bgNotif(M, r) { return { id: uid(), title: 'GST Keeps Testing', body: r.title + ' goes on in the background. The GST icon in the top bar shows the window or stops the test.', acts: ['show', 'stop'] }; }
+  bgNotif(M, r) { return { id: uid(), title: 'Cautes Keeps Testing', body: r.title + ' goes on in the background. The Cautes icon in the top bar shows the window or stops the test.', acts: ['show', 'stop'] }; }
 
   /* ---------- feedback ---------- */
   toast(title, actionLabel, action) { var self = this; clearTimeout(this._tt); this.setState({ toast: { title: title, actionLabel: actionLabel, action: action } }); this._tt = setTimeout(function () { self.setState({ toast: null }); }, 5000); }
@@ -2406,7 +2406,7 @@ class Component extends DCLogic {
     var s = this.state, M = MACH[s.mk];
     if (liveRun(s)) { this.toast('A test is already running'); return; }
     if (s.startFails) {
-      /* the body is the reason GST got back (the runtime directory, the run's record or an engine), in a sequence prefixed with its step */
+      /* the body is the reason Cautes got back (the runtime directory, the run's record or an engine), in a sequence prefixed with its step */
       var steps = def.seq ? def.seq.steps : null, si = steps ? Math.max(0, steps.findIndex(function (x) { return !unavailable(M, x.test); })) : 0;
       var reason = steps ? 'Step ' + (si + 1) + ' of ' + steps.length + ', ' + TESTS[steps[si].test].title + ', could not be started: no room' : 'permission denied';
       this.setState({ alert: { id: 'startfail', heading: 'Could Not Start the Test', body: reason, note: 'A support report gives the developer what is needed to find out why.',
@@ -2451,7 +2451,7 @@ class Component extends DCLogic {
   }
   throttle() {
     var s = this.state, r = s.run; if (!r || r.phase !== 'running') { this.note('Start a test first.'); return; }
-    if (!MACH[r.mk].throttle) { this.note('Only machines B and C count throttling. On the others GST shows the clock against its peak, and names no cause.'); return; }
+    if (!MACH[r.mk].throttle) { this.note('Only machines B and C count throttling. On the others Cautes shows the clock against its peak, and names no cause.'); return; }
     this.setState({ run: Object.assign({}, r, { events: r.events.concat([{ t: r.t, kind: 'throttle', dur: 14, text: 'The processor throttled for 14 s', g: 'thr', cls: 'is-warn' }]) }) });
   }
   safety(kind) {
@@ -2470,10 +2470,10 @@ class Component extends DCLogic {
     if (!r || r.phase === 'done') { this.note('Start a test first: the freeze happens during a run.'); return; }
     var M = MACH[r.mk], ir = interruptRun(M, Object.assign({}, r), r.t, s.pins[r.mk]);
     this.setState({ run: null, interrupted: ir.id, history: [ir].concat(s.history), windowShown: true, appRunning: true, view: 'test', nav: ['main'], alert: null, notifs: [] });
-    this.note('The machine froze and was restarted. GST found the log of the unfinished run.');
+    this.note('The machine froze and was restarted. Cautes found the log of the unfinished run.');
   }
   closeAlert(hasTray, ask) {
-    var why = hasTray ? 'Closing the window ends the test unless GST keeps it running in the background.' : this.state && !this.state.bgAllowed ? 'This desktop doesn’t allow GST to run in the background, so the test can’t go on without its window.' : 'This desktop has no tray, so the test can’t go on without its window.';
+    var why = hasTray ? 'Closing the window ends the test unless Cautes keeps it running in the background.' : this.state && !this.state.bgAllowed ? 'This desktop doesn’t allow Cautes to run in the background, so the test can’t go on without its window.' : 'This desktop has no tray, so the test can’t go on without its window.';
     var resp = [{ id: 'cancel', label: 'Keep Window Open' }];
     if (ask) resp.push({ id: 'bg', label: 'Keep Testing in the Background', appearance: 'suggested' });
     resp.push({ id: 'ok', label: 'Stop Test and Close', appearance: 'destructive' });
@@ -2506,7 +2506,7 @@ class Component extends DCLogic {
       if (id === 'ok' && r) this.setState(Object.assign(this.finish(Object.assign({}, r, { events: r.events.concat([{ t: r.t, text: 'Stopped: the window was closed', g: 'stop', cls: 'is-warn' }]) }), 'stop', s), { windowShown: false, appRunning: false }));
       if (id === 'bg' && r) this.setState({ windowShown: false, notifs: [this.bgNotif(MACH[r.mk], r)].concat(s.notifs).slice(0, 3) });
     }
-    if (a.id === 'quit' && id === 'ok') { var rq = liveRun(s); if (rq) this.setState(Object.assign(this.finish(Object.assign({}, rq, { events: rq.events.concat([{ t: rq.t, text: 'Stopped: GST was quit', g: 'stop', cls: 'is-warn' }]) }), 'stop', s), { windowShown: false, appRunning: false })); }
+    if (a.id === 'quit' && id === 'ok') { var rq = liveRun(s); if (rq) this.setState(Object.assign(this.finish(Object.assign({}, rq, { events: rq.events.concat([{ t: rq.t, text: 'Stopped: Cautes was quit', g: 'stop', cls: 'is-warn' }]) }), 'stop', s), { windowShown: false, appRunning: false })); }
     if (a.id === 'rename' && id === 'ok') this.renameSensor(a.target, s.renameValue);
   }
 
@@ -2530,10 +2530,10 @@ class Component extends DCLogic {
   }
   /* looking for the engines only checks a few files: instant */
   checkEngines() { this.toast(anyEngine() ? 'Test engines found' : 'No test engine found'); }
-  /* GST reads the machine once, at start, and every view shares that read; Sensors also waits for the first sample */
+  /* Cautes reads the machine once, at start, and every view shares that read; Sensors also waits for the first sample */
   restartApp() {
     var s = this.state;
-    if (liveRun(s)) { this.note('Stop the test first: starting GST again would end it.'); return; }
+    if (liveRun(s)) { this.note('Stop the test first: starting Cautes again would end it.'); return; }
     this.clearLoads();
     var mode = s.loadMode, now = mode === 'instant';
     /* a new start has no history: the pinned graph shows what is not recorded yet */
@@ -2560,9 +2560,9 @@ class Component extends DCLogic {
       var s2 = this.state; if (!s2.report || !s2.report.saving) return;
       var runs = !!s2.report.runs, name = reportName(), close = { id: 'close', label: 'Close' };
       if (out === 'saved') { this.setState({ report: null }); this.toast('Report saved as ' + name, 'Open Folder', () => this.note('Opens the folder in Files, with the report selected.')); return; }
-      var a = out === 'private' ? { id: 'rep-retry', heading: 'Report Not Saved', body: 'Before saving, GST found a private value in one of the report’s files, so it saved nothing.' + (runs ? ' The last runs are the likeliest place: try again without them.' : ' Please open the issue without the report and mention that its privacy check refused it.') }
-        : out === 'large' ? { id: 'rep-retry', heading: 'Report Too Large', body: 'The report would be 27 MiB, more than the 20 MiB limit, so GST saved nothing.' + (runs ? ' Without the last runs it is much smaller.' : ' Most of it is the sensor recording. Please open the issue without the report and mention its size.') }
-        : { id: 'rep-write', heading: 'Could Not Save the Report', body: 'GST could not write ' + name + ' in the folder you chose: there is no space left on the device.' };
+      var a = out === 'private' ? { id: 'rep-retry', heading: 'Report Not Saved', body: 'Before saving, Cautes found a private value in one of the report’s files, so it saved nothing.' + (runs ? ' The last runs are the likeliest place: try again without them.' : ' Please open the issue without the report and mention that its privacy check refused it.') }
+        : out === 'large' ? { id: 'rep-retry', heading: 'Report Too Large', body: 'The report would be 27 MiB, more than the 20 MiB limit, so Cautes saved nothing.' + (runs ? ' Without the last runs it is much smaller.' : ' Most of it is the sensor recording. Please open the issue without the report and mention its size.') }
+        : { id: 'rep-write', heading: 'Could Not Save the Report', body: 'Cautes could not write ' + name + ' in the folder you chose: there is no space left on the device.' };
       a.responses = a.id === 'rep-write' ? [close, { id: 'again', label: 'Choose Another Folder…', appearance: 'suggested' }] : runs ? [close, { id: 'again', label: 'Try Without the Runs', appearance: 'suggested' }] : [close];
       a.def = a.responses.length > 1 ? 'again' : 'close'; a.close = 'close'; a.runs = runs;
       this.setState({ report: null, alert: a });
@@ -2584,7 +2584,7 @@ class Component extends DCLogic {
     p[s.mk] = l; this.setState({ hidden: h, pins: p });
     if (h[id]) this.toast(was ? 'Sensor hidden and unpinned' : 'Sensor hidden', 'Undo', () => this.toggleHidden(id, was));
   }
-  askRename(id) { var s = this.state, M = MACH[s.mk], sn = M.sensors[id]; DERIV = s.derived[s.mk] || null; this.setState({ renameValue: sensorName(sn, s.renames), alert: { id: 'rename', target: id, heading: 'Rename Sensor', body: sn.special === 'derived' ? 'Derived from ' + derivedText(M, s.renames) + '. The new name is used everywhere in GST. Leave it empty to restore “Derived power”.' : 'The driver calls it “' + (sn.lbl || sn.inp) + '” (' + sn.inp + ' of ' + sn.devTitle.toLowerCase() + '). The new name is used everywhere in GST. Leave it empty to restore the driver’s name.', hasEntry: true, responses: [{ id: 'cancel', label: 'Cancel' }, { id: 'ok', label: 'Rename', appearance: 'suggested' }], def: 'ok', close: 'cancel' } }); }
+  askRename(id) { var s = this.state, M = MACH[s.mk], sn = M.sensors[id]; DERIV = s.derived[s.mk] || null; this.setState({ renameValue: sensorName(sn, s.renames), alert: { id: 'rename', target: id, heading: 'Rename Sensor', body: sn.special === 'derived' ? 'Derived from ' + derivedText(M, s.renames) + '. The new name is used everywhere in Cautes. Leave it empty to restore “Derived power”.' : 'The driver calls it “' + (sn.lbl || sn.inp) + '” (' + sn.inp + ' of ' + sn.devTitle.toLowerCase() + '). The new name is used everywhere in Cautes. Leave it empty to restore the driver’s name.', hasEntry: true, responses: [{ id: 'cancel', label: 'Cancel' }, { id: 'ok', label: 'Rename', appearance: 'suggested' }], def: 'ok', close: 'cancel' } }); }
   onRenameChange(v) { this.setState({ renameValue: v }); }
   onRenameActivate() { this.onAlertResponse('ok'); }
   /* a rename to the driver's own label is no rename */
@@ -2611,10 +2611,10 @@ class Component extends DCLogic {
     var s = this.state, self = this, M = MACH[s.mk];
     UNIT = s.prefs.unit; ENGINE_OK = s.engines; SIM.battery = !!(M.laptop && s.conds.battery); DERIV = s.derived[s.mk] || null;
     var r = s.run && s.run.mk === s.mk ? s.run : null, live = !!(r && r.phase !== 'done'), narrow = s.narrow, nErr = r ? errCount(r) : 0;
-    var vpages = [{ name: 'test', title: 'Test', icon: 'gst-test', needsAttention: live && nErr > 0 && s.view !== 'test' }, { name: 'sensors', title: 'Sensors', icon: 'gst-thermometer' }, { name: 'hardware', title: 'Hardware', icon: 'computer' }, { name: 'history', title: 'History', icon: 'document-open-recent' }];
+    var vpages = [{ name: 'test', title: 'Test', icon: 'cautes-test', needsAttention: live && nErr > 0 && s.view !== 'test' }, { name: 'sensors', title: 'Sensors', icon: 'cautes-thermometer' }, { name: 'hardware', title: 'Hardware', icon: 'computer' }, { name: 'history', title: 'History', icon: 'document-open-recent' }];
     var mainMenu = { type: 'MenuButton', icon: 'open-menu', tooltip: 'Main Menu', primary: true,
       menu: [{ section: [{ label: 'Copy Hardware Information', action: 'win.copyhw', accel: '<Shift><Control>c' }, { label: 'Save Support Report…', action: 'app.report' }] },
-        { section: [{ label: 'Preferences', action: 'app.preferences', accel: '<Control>comma' }, { label: 'Keyboard Shortcuts', action: 'win.shortcuts', accel: '<Control>question' }, { label: 'About GST', action: 'app.about' }] },
+        { section: [{ label: 'Preferences', action: 'app.preferences', accel: '<Control>comma' }, { label: 'Keyboard Shortcuts', action: 'win.shortcuts', accel: '<Control>question' }, { label: 'About Cautes', action: 'app.about' }] },
         { section: [{ label: 'Quit', action: 'app.quit', accel: '<Control>q' }] }],
       actions: { 'win.copyhw': { enabled: !!s.ready.machine, activate: this.copyHw }, 'app.preferences': { activate: function () { self.setState({ prefsOpen: true }); } }, 'win.shortcuts': { activate: function () { self.setState({ shortcutsOpen: true }); } },
         'app.about': { activate: function () { self.setState({ aboutOpen: true }); } }, 'app.report': { activate: function () { self.openReport(); } }, 'app.quit': { activate: this.quit } } };
@@ -2650,12 +2650,12 @@ class Component extends DCLogic {
     /* tray */
     var trayVisible = s.appRunning && s.trayHost;
     /* a shape per verdict: only a failure is drawn with the error cross */
-    var trayIcon = live ? (nErr ? 'gst-error' : 'gst-running') : r ? { pass: 'gst-done', fail: 'gst-error', stop: 'gst-stopped', abort: 'gst-aborted', int: 'gst-interrupted' }[r.verdict] : 'gst-idle';
+    var trayIcon = live ? (nErr ? 'cautes-error' : 'cautes-running') : r ? { pass: 'cautes-done', fail: 'cautes-error', stop: 'cautes-stopped', abort: 'cautes-aborted', int: 'cautes-interrupted' }[r.verdict] : 'cautes-idle';
     var stopping = live && r.phase === 'stopping';
     var status = live ? r.title + ': ' + fmtDurShort(r.t) + (r.sched.total ? ' of ' + fmtDurShort(r.sched.total) : '') + (nErr ? ', ' + plural(nErr, 'error') : ', no errors') : r ? 'Last run: ' + VERDICT[r.verdict].word.toLowerCase() + ', ' + r.title : 'No test running';
     var hot = null;
     if (M.heat) { var cx = clockCtx(s, M, s.clock); hot = 'Hottest: ' + sensorName(M.sensors[M.pkgSensor], s.renames) + ' ' + fmtT(pkgT(M, cx)); }
-    var trayMenu = [{ section: [{ label: s.windowShown ? 'Hide GST' : 'Show GST', action: 'tray.toggle' }] }, { section: [{ label: status, disabled: true }].concat(hot ? [{ label: hot, disabled: true }] : []) }];
+    var trayMenu = [{ section: [{ label: s.windowShown ? 'Hide Cautes' : 'Show Cautes', action: 'tray.toggle' }] }, { section: [{ label: status, disabled: true }].concat(hot ? [{ label: hot, disabled: true }] : []) }];
     if (live) trayMenu.push({ section: [{ label: stopping ? 'Stopping…' : 'Stop Test', action: 'tray.stop', disabled: stopping }] });
     else {
       /* a start the machine cannot run, or cannot run yet, is insensitive */
@@ -2666,7 +2666,7 @@ class Component extends DCLogic {
     trayMenu.push({ section: [{ label: 'Quit', action: 'tray.quit' }] });
     var trayActions = { 'tray.toggle': { activate: function () { if (self.state.windowShown) self.closeWindow(); else self.showWindow(); } }, 'tray.stop': { activate: function () { self.setState({ windowShown: true }); self.askStop(); } },
       'tray.start': { activate: function (t) { self.setState({ windowShown: true }); if (String(t).indexOf('seq:') === 0) self.askStartSeq(String(t).slice(4)); else self.askStart({ test: t, cfg: {} }); } }, 'tray.quit': { activate: this.quit } };
-    var trayNote = !s.appRunning ? 'GST is not running.' : !s.trayHost ? 'No tray on this desktop: GST shows no icon here.' : !s.bgAllowed ? 'The tray icon shows, but closing the window during a test asks first: background running is not allowed.' : 'Click the GST icon for its menu. Its shape follows the state: idle, running, an error, and the verdict of the last run (passed, failed, stopped, aborted, interrupted).';
+    var trayNote = !s.appRunning ? 'Cautes is not running.' : !s.trayHost ? 'No tray on this desktop: Cautes shows no icon here.' : !s.bgAllowed ? 'The tray icon shows, but closing the window during a test asks first: background running is not allowed.' : 'Click the Cautes icon for its menu. Its shape follows the state: idle, running, an error, and the verdict of the last run (passed, failed, stopped, aborted, interrupted).';
     var notifs = s.notifs.map(function (n) {
       return { title: n.title, body: n.body, acts: n.acts.map(function (a) { return { label: a === 'show' ? 'Show' : 'Stop Test', disabled: a === 'stop' && stopping, onClick: function () { self.setState({ notifs: self.state.notifs.filter(function (x) { return x.id !== n.id; }), windowShown: true, appRunning: true, view: 'test', nav: ['main'] }); if (a === 'stop') self.askStop(); } }; }),
         onDismiss: function () { self.setState({ notifs: self.state.notifs.filter(function (x) { return x.id !== n.id; }) }); } };
@@ -2680,9 +2680,9 @@ class Component extends DCLogic {
     return {
       yes: true, no: false, theme: s.theme, narrow: narrow, rootCls: 'gs-root' + (narrow ? ' gs-narrow' : ''), clampCls: 'gs-view is-clamp' + (narrow ? ' gs-narrow' : ''), appIcon: APP_ICON,
       winW: winW, winH: winH, windowVisible: !hidden, windowHidden: hidden, hiddenStyle: { width: winW + 'px', height: winH + 'px' },
-      hiddenTitle: s.appRunning ? (live ? 'GST Is Testing in the Background' : 'GST Is Running in the Background') : 'GST Is Not Running',
+      hiddenTitle: s.appRunning ? (live ? 'Cautes Is Testing in the Background' : 'Cautes Is Running in the Background') : 'Cautes Is Not Running',
       hiddenDesc: s.appRunning ? (live ? r.title + ', ' + fmtDurShort(r.t) + (nErr ? ', ' + plural(nErr, 'error') : ', no errors so far') + '. The window is closed; the test goes on, and suspend and screen idle stay blocked.' : 'The window is closed.') : 'Launch it to see the window.',
-      hiddenAction: s.appRunning ? 'Show GST' : 'Launch GST', showWindow: this.showWindow, onKey: this.onKey,
+      hiddenAction: s.appRunning ? 'Show Cautes' : 'Launch Cautes', showWindow: this.showWindow, onKey: this.onKey,
       nav: s.nav, onNav: this.onNav, mainTop: mainTop, mainBottom: mainBottom,
       vTest: s.view === 'test', vSensors: s.view === 'sensors', vHardware: s.view === 'hardware', vHistory: s.view === 'history',
       showChooser: !r, showRun: !!r, rv: rv, ch: chooser,
@@ -2695,7 +2695,7 @@ class Component extends DCLogic {
       alertOpen: !!s.alert, alert: a, alertHasList: !!(a.list && a.list.length), alertHasNote: !!(s.alert && s.alert.note), alertNote: s.alert && s.alert.note ? s.alert.note : '', alertList: a.list || [], alertHasEntry: !!a.hasEntry, renameValue: s.renameValue || '', onRenameChange: this.onRenameChange, onRenameActivate: this.onRenameActivate, onAlertResponse: this.onAlertResponse,
       exportOpen: !!exRun, exportText: exText, exportTitle: exRun ? 'Share “' + exRun.title + '”' : 'Share', exportHost: s.prefs.exportHost, exportSerial: s.prefs.exportSerial, exportHostName: M.board.host,
       onExportHost: function (v) { self.setPref({ exportHost: v }); }, onExportSerial: function (v) { self.setPref({ exportSerial: v }); },
-      onExportCopy: function () { self.copy(exText, 'Result copied as text'); }, onExportJson: function () { self.setState({ exportId: null }); self.toast('Saved as gst-result-' + (exRun ? new Date(exRun.startedAt).toISOString().slice(0, 10) : '') + '.json'); },
+      onExportCopy: function () { self.copy(exText, 'Result copied as text'); }, onExportJson: function () { self.setState({ exportId: null }); self.toast('Saved as cautes-result-' + (exRun ? new Date(exRun.startedAt).toISOString().slice(0, 10) : '') + '.json'); },
       closeExport: function () { self.setState({ exportId: null }); },
       dlgTop: [{ type: 'HeaderBar' }],
       prefsOpen: s.prefsOpen, closePrefs: function () { self.setState({ prefsOpen: false }); }, prefs: s.prefs,
@@ -2704,7 +2704,7 @@ class Component extends DCLogic {
       pLimitOn: !!L.on, pLimitHasValue: M.limit == null && !!M.heat, pLimitDisabled: !M.heat, onLimitOn: function (v) { self.setLimit({ on: v }); }, onLimitValue: function (v) { self.setLimit({ value: fromSpin(v), on: true }); },
       onStopBattery: function (v) { self.setPref({ stopOnBattery: v }); }, errItems: ['Continue, to find every failing core', 'Stop at the first error'], errSel: s.prefs.onError === 'stop' ? 1 : 0, onErr: function (i) { self.setPref({ onError: i ? 'stop' : 'continue' }); },
       closeItems: ['Keep testing in the background', 'Ask', 'Stop the test'], closeSel: ['background', 'ask', 'stop'].indexOf(s.prefs.closeAction), onCloseAction: function (i) { self.setPref({ closeAction: ['background', 'ask', 'stop'][i] }); },
-      closeSub: s.trayHost && s.bgAllowed ? 'GST stays reachable through its icon in the top bar.' : 'Not available on this desktop: ' + (!s.trayHost ? 'it has no tray.' : 'background running is not allowed.') + ' GST asks instead.',
+      closeSub: s.trayHost && s.bgAllowed ? 'Cautes stays reachable through its icon in the top bar.' : 'Not available on this desktop: ' + (!s.trayHost ? 'it has no tray.' : 'background running is not allowed.') + ' Cautes asks instead.',
       onNotifEnd: function (v) { self.setPref({ notifEnd: v }); }, onNotifError: function (v) { self.setPref({ notifError: v }); }, onNotifSafety: function (v) { self.setPref({ notifSafety: v }); },
       keepItems: ['Forever', 'For a year', 'For 3 months', 'For a month'], keepSel: ['forever', 'year', 'months', 'month'].indexOf(s.prefs.keep), onKeep: function (i) { self.setPref({ keep: ['forever', 'year', 'months', 'month'][i] }); },
       onResetSensors: this.resetSensorPrefs,
@@ -2717,12 +2717,12 @@ class Component extends DCLogic {
       onEngMlucas: function (v) { self.onEngine('mlucas', v); }, onEngDcdiag: function (v) { self.onEngine('dcdiag', v); }, onEngMem: function (v) { self.onEngine('mem', v); },
       reviewDerived: !!DERIV, reviewDerivedSub: canDerive(M) ? 'Off: power reads “Not measured”. On: ' + (M.powerPair ? inputName(M.sensors[M.powerPair.curr], s.renames) + ' × ' + inputName(M.sensors[M.powerPair.volt], s.renames) : 'the first current and voltage') : 'Not available. ' + noDeriveWhy(M, s.renames),
       reviewDerivedDisabled: !canDerive(M), onReviewDerived: this.onReviewDerived,
-      ackSections: [{ name: 'Test Engines', people: ['Mlucas 21.0.2, development snapshot de5f779, by Ernst W. Mayer, with changes by the GST project https://github.com/primesearch/Mlucas', 'OpenDCDiag, snapshot f428e9a, by Intel Corporation and contributors https://github.com/opendcdiag/opendcdiag'] }],
-      legalSections: [{ title: 'Mlucas, with changes by the GST project', copyright: '© Ernst W. Mayer', licenseType: 'GPL-2.0-or-later' }, { title: 'OpenDCDiag', copyright: '© Intel Corporation', licenseType: 'Apache-2.0' }],
-      shortcutsOpen: s.shortcutsOpen, closeShortcuts: function () { self.setState({ shortcutsOpen: false }); }, aboutOpen: s.aboutOpen, debugInfo: debugInfoText(M), onSaveDebugInfo: function () { self.toast('Saved as gst-debug-info.txt'); }, rep: buildReport(s, M, self), reportOpen: !!s.report, repItems: [{ label: 'Saved' }, { label: 'Private value found' }, { label: 'Larger than 20 MiB' }, { label: 'Could not be written' }, { label: 'File chooser cancelled' }], repSel: ['saved', 'private', 'large', 'write', 'cancel'].indexOf(s.reportOutcome), onRepOutcome: function (i) { self.setState({ reportOutcome: ['saved', 'private', 'large', 'write', 'cancel'][i] }); }, startFails: !!s.startFails, onStartFails: function (v) { self.setState({ startFails: v }); }, closeAbout: function () { self.setState({ aboutOpen: false }); },
+      ackSections: [{ name: 'Test Engines', people: ['Mlucas 21.0.2, development snapshot de5f779, by Ernst W. Mayer, with changes by the Cautes project https://github.com/primesearch/Mlucas', 'OpenDCDiag, snapshot f428e9a, by Intel Corporation and contributors https://github.com/opendcdiag/opendcdiag'] }],
+      legalSections: [{ title: 'Mlucas, with changes by the Cautes project', copyright: '© Ernst W. Mayer', licenseType: 'GPL-2.0-or-later' }, { title: 'OpenDCDiag', copyright: '© Intel Corporation', licenseType: 'Apache-2.0' }],
+      shortcutsOpen: s.shortcutsOpen, closeShortcuts: function () { self.setState({ shortcutsOpen: false }); }, aboutOpen: s.aboutOpen, debugInfo: debugInfoText(M), onSaveDebugInfo: function () { self.toast('Saved as cautes-debug-info.txt'); }, rep: buildReport(s, M, self), reportOpen: !!s.report, repItems: [{ label: 'Saved' }, { label: 'Private value found' }, { label: 'Larger than 20 MiB' }, { label: 'Could not be written' }, { label: 'File chooser cancelled' }], repSel: ['saved', 'private', 'large', 'write', 'cancel'].indexOf(s.reportOutcome), onRepOutcome: function (i) { self.setState({ reportOutcome: ['saved', 'private', 'large', 'write', 'cancel'][i] }); }, startFails: !!s.startFails, onStartFails: function (v) { self.setState({ startFails: v }); }, closeAbout: function () { self.setState({ aboutOpen: false }); },
       acc: { quick: '<Control>Return', stop: '<Control>period', v1: '<Alt>1', v2: '<Alt>2', v3: '<Alt>3', v4: '<Alt>4', copy: '<Shift><Control>c', prefs: '<Control>comma', keys: '<Control>question', close: '<Control>w', quit: '<Control>q' },
-      releaseNotes: '<p>GST is rewritten from scratch for GNOME, with GTK 4 and libadwaita.</p><ul><li>Every test checks its results and names the core that failed</li><li>Core by core, memory, cooling and diagnostic tests, and sequences of them</li><li>A verdict that says what was tested and for how long</li><li>Sensors with renaming and pinning, and the hardware as copyable text</li><li>Tests keep running in the background, with a tray icon where the desktop has one</li></ul>',
-      developers: ['Roberto Leinardi https://github.com/leinardi'], aboutComments: 'Test whether the processor and the memory work correctly under load, and watch the sensors meanwhile. The processor tests run on Mlucas, with changes by the GST project, and on OpenDCDiag.',
+      releaseNotes: '<p>Cautes is rewritten from scratch for GNOME, with GTK 4 and libadwaita.</p><ul><li>Every test checks its results and names the core that failed</li><li>Core by core, memory, cooling and diagnostic tests, and sequences of them</li><li>A verdict that says what was tested and for how long</li><li>Sensors with renaming and pinning, and the hardware as copyable text</li><li>Tests keep running in the background, with a tray icon where the desktop has one</li></ul>',
+      developers: ['Roberto Leinardi https://github.com/leinardi'], aboutComments: 'Test whether the processor and the memory work correctly under load, and watch the sensors meanwhile. The processor tests run on Mlucas, with changes by the Cautes project, and on OpenDCDiag.',
       hasToast: !!s.toast, toast: s.toast || { title: '' }, onToastAction: this.onToastAction, dismissToast: this.dismissToast,
       /* panel */
       topClock: DAYS[now.getDay()] + ' ' + now.getDate() + ' ' + MONTHS[now.getMonth()] + '  ' + pad(now.getHours()) + ':' + pad(now.getMinutes()),

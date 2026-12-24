@@ -16,8 +16,7 @@
 //! The rename to Cautes is total (docs/architecture.md, "Names"): no tracked file names the old
 //! application ID, resource path, repository, environment variables or command, but where the old
 //! name is the subject: the metainfo's `provides` and `replaces`, the "Names" table, the steps of
-//! the submission and the end-of-life rebase, and the records (the spikes, the prototype, the
-//! research).
+//! the submission and the end-of-life rebase, and the records (the spikes and the research).
 
 use std::fs;
 
@@ -40,7 +39,7 @@ const OLD: &str = concat!(
 );
 
 /// Trees that are a record of the old name, never rewritten.
-const RECORD_TREES: &[&str] = &["spikes/", "art/prototype/", "docs/internal/research/"];
+const RECORD_TREES: &[&str] = &["spikes/", "docs/internal/research/"];
 
 /// Where the old name may appear because it is what the text is about.
 enum Allowed {

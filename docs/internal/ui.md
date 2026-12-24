@@ -16,9 +16,8 @@ What the review settled is recorded under "Interface" in the [research
 index](research/README.md#interface); how the pieces run is in
 [architecture.md](../architecture.md).
 
-The application is renamed Cautes at `1.0.0` ([architecture.md, "Names"](../architecture.md#names)).
-Until M8 makes the change in the application, this document keeps the name Cautes in its strings; M8
-replaces it in both.
+The application was GST until `1.0.0` ([architecture.md, "Names"](../architecture.md#names)). M8
+renamed it here and in the application, and the prototype followed on 2026-12-24.
 
 The parts below were extracted from the prototype's source by one agent per area and checked string
 by string against it by a second; line references such as (Main 1746-1799) point into
@@ -283,7 +282,7 @@ control "Narrow Window" is on. It defines no minimum size and no default size ot
 drawings. The brief asks for a main target of about 1000 to 1400 pixels in width and for a layout
 that stays usable down to about 400 pixels. The content of a view is centred with a maximum width of
 1180 pixels; the test chooser is limited to 920 pixels and the setup and sequence pages to 760
-pixels (an AdwClamp). (Main 2447, 2454; gst.css 33-35; brief 490-491)
+pixels (an AdwClamp). (Main 2447, 2454; cautes.css 33-35; brief 490-491)
 
 The application opens at 1220 by 720 pixels the first time and keeps its size and maximised state
 after that; its minimum is 360 by 294 (settled in M4a). The width is the prototype's, inside the
@@ -623,7 +622,7 @@ Texts that fill the patterns (Main 1167-1190, 1236-1255, 2163, 2175, 2284, 2299-
 
 A toast is an AdwToast in an AdwToastOverlay at the bottom centre of the window. Only one is shown
 at a time: a new toast replaces the current one. It disappears after 5 seconds or when dismissed.
-(Main 481-485, 2182-2184; gst.css 8-9)
+(Main 481-485, 2182-2184; cautes.css 8-9)
 
 The toasts of the application, verbatim:
 
@@ -747,33 +746,33 @@ shortcut it lists works. (Main 458-476, 2491)
 
 The prototype has one narrow layout, shown at 400 pixels of width. It is switched by hand in the
 review controls; the width at which the application changes is not defined. What changes: (Main
-2405-2409, 2453; gst.css as given)
+2405-2409, 2453; cautes.css as given)
 
 - **Header bar and switcher**: the view switcher leaves the header bar, the header bar shows the
   name of the view, and a view switcher bar appears at the bottom.
-- **Every view** (gst.css 36, 301): smaller margins and gaps.
-- **Quick check card** of the chooser (gst.css 57-58): the icon, the text and the button stack in
+- **Every view** (cautes.css 36, 301): smaller margins and gaps.
+- **Quick check card** of the chooser (cautes.css 57-58): the icon, the text and the button stack in
   one column; the text is centred and the button takes the full width.
-- **Card "The Last Test Did Not Finish"** (gst.css 62, 66-67): the icon goes above the body; the
+- **Card "The Last Test Did Not Finish"** (cautes.css 62, 66-67): the icon goes above the body; the
   two-column list of names and values becomes one column, each value under its name.
-- **Verdict card** of a finished run (gst.css 99): the round verdict badge goes above the text.
-- **Run view** (gst.css 111): the two columns, the main one and the side one, become one column.
-- **Cooling result** (gst.css 134): the three limit cards go from a row of three to one column.
-- **Card headers** (gst.css 305-306): the title goes above the controls of the header (toggle
+- **Verdict card** of a finished run (cautes.css 99): the round verdict badge goes above the text.
+- **Run view** (cautes.css 111): the two columns, the main one and the side one, become one column.
+- **Cooling result** (cautes.css 134): the three limit cards go from a row of three to one column.
+- **Card headers** (cautes.css 305-306): the title goes above the controls of the header (toggle
   groups, switches), which take the full width.
-- **Sensor tables** of the Sensors view (gst.css 293-296; Main 104-112, 124-131, 1953): only three
-  columns remain, the sensor, "Now" and the row's buttons. The columns "Minimum", "Average",
+- **Sensor tables** of the Sensors view (cautes.css 293-296; Main 104-112, 124-131, 1953): only
+  three columns remain, the sensor, "Now" and the row's buttons. The columns "Minimum", "Average",
   "Maximum" and "Limit" are hidden. A third line appears under the name: "Min <value> · max <value>"
   and, when the sensor reports a limit, " · limit <value>"; a sensor with no value shows only
   "Limit <value>". The rows of fan inputs that read 0 RPM, when they are shown, get the same line.
-- **History table** (gst.css 297; Main 207-216, 2042-2054): only two columns remain, "Test or
+- **History table** (cautes.css 297; Main 207-216, 2042-2054): only two columns remain, "Test or
   Sequence" and "Verdict". The columns "Date", "Duration" and "Errors" and their headers are hidden,
   so the headers sort only by the two that remain; the sort menu of the header bar still offers
   every column. Under the name, the line with the options of the test is replaced by "<date> ·
   <duration> · 1 error", "… · <n> errors" or "… · no errors".
-- **Statistics table** "Sensors During the Run" of a run (gst.css 298; RunView 202-205; Main 1657,
-  1661): the columns "Minimum" and "Average" are hidden; "Sensor" and "Maximum" remain, and a line
-  "Min <minimum> · avg <average>" appears under the name of the sensor.
+- **Statistics table** "Sensors During the Run" of a run (cautes.css 298; RunView 202-205; Main
+  1657, 1661): the columns "Minimum" and "Average" are hidden; "Sensor" and "Maximum" remain, and a
+  line "Min <minimum> · avg <average>" appears under the name of the sensor.
 - **CPU map** (Main 1261-1265, 1501, 1905, 1962, 2018): the boxes of the cores may be narrower (at
   least 64 instead of 76 pixels), so more fit in a row. This holds for the maps of the run view, of
   the Sensors view and of the Hardware view on a machine with fewer than 24 cores. A machine with 24
@@ -1045,7 +1044,7 @@ aborted when it is reached. (Main 2161-2163)
 
 The Test view shows this content only while no run is on display: neither a live run nor a finished
 one that has not been dismissed (Main 2460). The content sits in a column of limited width (an
-AdwClamp of 920 px, wider than the 760 px one of the setup and sequence pages; gst.css 33-35) and
+AdwClamp of 920 px, wider than the 760 px one of the setup and sequence pages; cautes.css 33-35) and
 has, in order: the card for an interrupted run (only when there is one), the quick-check card, the
 group "Tests" and the group "Sequences". (Main 32-69)
 
@@ -1109,7 +1108,7 @@ is its title. (Main 35-48, 1830-1834, 2133-2137)
 The durations in this card use the one duration format of the prototype, described under
 "Estimates and duration formats", for example "17 min 40 s into the run" or "30 min 30 s into the
 run" (Main 632-639). In a narrow window the badge moves above the text and every pair puts its value
-under its label (gst.css 62, 66-67).
+under its label (cautes.css 62, 66-67).
 
 Dates use the pattern "Today HH:MM", "Yesterday HH:MM", otherwise "Ddd D Mon HH:MM", for example
 "Wed 25 Nov 13:51" (Main 668-674).
@@ -1139,7 +1138,7 @@ card with the accessible label "Quick check". (Main 49-57, 1826-1829)
 5. A pill button in the suggested style, "Start Quick Check". It is disabled while a test runs.
 
 In a narrow window the card stacks its parts vertically, centres the text and stretches the button
-(gst.css 57-58).
+(cautes.css 57-58).
 
 Activating the button starts the sequence Quick Check as described under "Warnings before a
 start": at once when no warning applies, otherwise after the start dialog with the heading "Start
@@ -1684,7 +1683,7 @@ Reordering by dragging: the whole row can be dragged, not only the handle, and t
 from assistive technology; while a row is dragged it is dimmed; the row under the pointer shows a
 line in the accent colour at its top edge while the pointer is in its upper half, and at its bottom
 edge in its lower half; dropping moves the step to that place. "Move Up" and "Move Down" do the same
-from the keyboard. (Main 329, 1924-1932, 2230-2236; gst.css 282-284)
+from the keyboard. (Main 329, 1924-1932, 2230-2236; cautes.css 282-284)
 
 Deleting, from the page or from the row's menu, asks in an AdwAlertDialog: heading "Delete
 “{name}”?", body "The sequence is removed. Results of runs that used it stay in the history.",
@@ -1768,7 +1767,7 @@ put the title above their switch; the three limit cards stack; the graph is draw
 width, with lower temperature and clock panels; the statistics table becomes two columns, "Sensor"
 and "Maximum", and each row adds a dimmed line "Min {minimum} · avg {average}" under the device's
 title, for example "Min 52.0 °C · avg 89.6 °C". (RunView 94-220; Main 1392, 1397, 1612, 1657, 1661;
-gst.css 81-84, 99, 110-111, 134, 293-298, 305)
+cautes.css 81-84, 99, 110-111, 134, 293-298, 305)
 
 Formats used throughout: a duration has one style, rounded to the nearest unit shown: "H h MM min"
 from an hour up (rounded to the minute, minutes left out when 0), "M min SS s" (seconds with two
@@ -2004,7 +2003,7 @@ tooltip "2 rounds, 3 min per core". State, first match wins:
 - otherwise ring (waiting).
 
 The current step of a live run keeps its accent outline also when it has an error. (RunView 67-71;
-Main 1463-1472; gst.css 87-97)
+Main 1463-1472; cautes.css 87-97)
 
 ### CPU map card
 
@@ -2106,7 +2105,7 @@ ago", in the Memory test "CPU 0 · Core 0, first thread · Running · 4.31 GHz".
 | part | "No errors before the stop" | no shape, plain cell |
 | idle | no word | no shape, neutral fill |
 
-(Main 612-622; gst.css 180-188, 304)
+(Main 612-622; cautes.css 180-188, 304)
 
 Which state a CPU has (Main 1118-1145):
 
@@ -2141,7 +2140,7 @@ cell's tooltip, also its accessible label, after the clock: "CPU 0 · Core 0, fi
 · 4.31 GHz · 45.2 °C" (settled in M4b: the small form has no header to show it). The core boxes
 fill their group in a grid of equal columns: at least 76 px wide normally, 64 px in a narrow window,
 and in the small variant 22 px for cores with two threads or 18 px for cores with one. (Main
-1261-1265, 1275; gst.css 189-194)
+1261-1265, 1275; cautes.css 189-194)
 
 ### Memory card
 
@@ -2150,7 +2149,7 @@ While preparing it shows "Taken {x} of {y}" (for example "Taken 15.0 GiB of 30.0
 GtkProgressBar (accessible label "Memory taken so far"). Then six values in two columns, each a
 dimmed label, a value and a dimmed line. A value that cannot exist yet is drawn as a placeholder
 (the style .gs-placeholder: dimmed text of normal weight that says why), not like a value. (RunView
-103-113; Main 1561-1581; gst.css 114-118, 271-273) On a finished run (settled in M6b) a value its
+103-113; Main 1561-1581; cautes.css 114-118, 271-273) On a finished run (settled in M6b) a value its
 record does not hold reads "Not recorded for this run" as a placeholder, without a line, instead of
 the words of a live run ("Not started: taking the memory", "0 GiB moved so far").
 
@@ -2177,7 +2176,7 @@ the words of a live run ("Not started: taking the memory", "0 GiB moved so far")
 
 Heading "Package" while live, "Package During the Run" when done. A value that cannot be read is
 drawn as a placeholder (the style .gs-placeholder: dimmed text of normal weight that says why), not
-like a value. (RunView 116-136; Main 1509-1560; gst.css 271-273)
+like a value. (RunView 116-136; Main 1509-1560; cautes.css 271-273)
 
 **Temperature.** Label "Temperature", then the value in large type and a caption. Live: the current
 value and "{sensor name}, now" (for example "Tctl, now"). Done: the highest value and "{sensor
@@ -2528,7 +2527,7 @@ the first error", shows no cooling result. (RunView 73-92; Main 1582-1599, 991, 
    The one that applies has an accent outline and tint, a check before its title, and the tag "This
    machine", or "This machine · inferred" when the limit was concluded from behaviour and not
    reported. The tag is drawn small, bold, in the accent colour and in capitals by its style; the
-   text itself is as written here. (gst.css 135-139)
+   text itself is as written here. (cautes.css 135-139)
 3. A paragraph for this machine. A: "The processor sits at 90.2 °C and lowers its clock to stay
    there. Better cooling would make it faster." B: "The clock dropped at once to stay within the
    configured 45 W limit. The temperature settled at 72.0 °C, well below its limit of 100 °C.
@@ -2771,7 +2770,7 @@ header bar, so it appears in the Sensors and Hardware views (and in History).
   never
   in the look of a value. In a property row only the value is dimmed.
 
-(Main 628-659; gst.css 271-275)
+(Main 628-659; cautes.css 271-275)
 
 ### Sensors view
 
@@ -2992,7 +2991,7 @@ sensor is not shown. Each group has the title of its device as accessible label.
   a sensor without a value the line is empty, or, when it has a limit, only "Limit {limit}"; its
   "Minimum", "Average" and "Maximum" stay empty, the "Now" cell saying why.
 
-(Main 105-117, 1938-1958; gst.css 255-256, 272-273, 289-296)
+(Main 105-117, 1938-1958; cautes.css 255-256, 272-273, 289-296)
 
 #### Fans at zero
 
@@ -3253,7 +3252,7 @@ the group "Modules" (or one note when the firmware describes no slots), group "M
 button "Copy as Text". Until the machine and its engines are read, the view is the status page
 "Reading the Hardware" ("Loading").
 
-(Main 146-197, 2004-2041; gst.css 274-275)
+(Main 146-197, 2004-2041; cautes.css 274-275)
 
 #### Group "Processor"
 
@@ -3315,7 +3314,7 @@ Anatomy of the map (custom element; a grid of cells, or a GtkGridView per group)
   group"; "Core 1, preference 226"; "CPU 16 · Core 0, second thread"; on E "CPU 0 · Core 0". The
   cells carry no value here, so the small form adds nothing to their tooltips.
 
-(Main 152-155, 1261-1283, 2018; CpuMap.dc.html 26-54; gst.css 160-198)
+(Main 152-155, 1261-1283, 2018; CpuMap.dc.html 26-54; cautes.css 160-198)
 
 #### Group "Instruction Sets"
 
@@ -3381,7 +3380,7 @@ When the firmware describes no slots (E) the card and the group "Modules" are re
 note with the icon dialog-information: "The firmware of this virtual machine describes no memory
 modules."
 
-(Main 168-172, 188-190, 2021-2023; gst.css 260-267)
+(Main 168-172, 188-190, 2021-2023; cautes.css 260-267)
 
 #### Group "Modules", SPD data and the serial number switch
 
@@ -3666,7 +3665,7 @@ and in estimates, is the same function (Main 630-642):
 
 **Verdicts.** A verdict is a word, a shape and a colour, drawn as a pill (a 12 px glyph and the word
 on a tinted rounded rectangle) and, on a result, as a round badge with the glyph alone (Main
-612-626, gst.css 70-76, 100-105):
+612-626, cautes.css 70-76, 100-105):
 
 | Verdict | Word | Shape | Colour |
 | --- | --- | --- | --- |
@@ -3730,10 +3729,10 @@ this machine, kept <period>.", where the period follows Preferences › Data ›
 #### Table
 
 A card holding a table with the accessible label "Runs"; the notes name GtkColumnView for it. Its
-rows keep the ends of every table of the application (gst.css 243-256): 14 pixels at both ends, 12
-between columns, rows at least 46 pixels high and the header row 36; so do "Sensors During the Run"
-and the Sensors view's table (settled after M6b).
-Columns, in order (Main 206-219, 2053-2054, gst.css 291):
+rows keep the ends of every table of the application (cautes.css 243-256): 14 pixels at both ends,
+12 between columns, rows at least 46 pixels high and the header row 36; so do "Sensors During the
+Run" and the Sensors view's table (settled after M6b).
+Columns, in order (Main 206-219, 2053-2054, cautes.css 291):
 
 | Column | Header | Content |
 | --- | --- | --- |
@@ -3748,7 +3747,7 @@ example "Core by Core, Mon 30 Nov 19:49, Failed". Activating it opens the result
 selection, no row menu and no per-row button. In a wide window the columns are 150 px, the remaining
 width, 120 px, 150 px and 70 px wide; the header "Errors" is end-aligned like its values, the Date,
 Duration and Errors cells use tabular numerals, and the title and the caption under it are cut with
-an ellipsis when they do not fit. (gst.css 42, 51, 247-253, 291)
+an ellipsis when they do not fit. (cautes.css 42, 51, 247-253, 291)
 
 #### Sorting
 
@@ -3778,7 +3777,7 @@ In a narrow window the table has two columns: the run and its verdict. The Date,
 columns and their headers are hidden, as is the caption under the title. Instead, a dimmed line
 under the title reads "<date> · <duration> · <n> error" / "<n> errors" / "no errors", for example
 "Mon 30 Nov 19:49 · 1 h 36 min · 1 error". Only the headers "Test or Sequence" and "Verdict" remain
-to sort by in the table; the sort menu offers every column. (Main 212-216, 2054, gst.css 293-297)
+to sort by in the table; the sort menu offers every column. (Main 212-216, 2054, cautes.css 293-297)
 
 #### Seeded runs in the prototype
 
@@ -3850,7 +3849,7 @@ ends, with these differences and result-only parts (RunView 50-65, 198-218; Main
   and the two inputs for the derived power. The values are end-aligned and monospace. In a narrow
   window the table has two columns, "Sensor" and "Maximum": the "Minimum" and "Average" columns and
   their headers are hidden, and a second dimmed line under the name reads "Min <minimum> · avg
-  <average>", for example "Min 51.9 °C · avg 72.0 °C". (Main 1649-1663; RunView 202-205; gst.css
+  <average>", for example "Min 51.9 °C · avg 72.0 °C". (Main 1649-1663; RunView 202-205; cautes.css
   292-298)
 - "Parameters" (AdwPreferencesGroup of property rows): one row per step, titled "<test title>" or
   "<n> · <test title>" in a sequence, with the value "<parameters>. Run by <engine>." (the
@@ -3971,8 +3970,8 @@ Content in order:
 1. A dimmed paragraph: "Text that reads well when pasted into a forum or a support request. No
    serial numbers and no host name unless you add them."
 2. The text preview: a framed, read-only, monospace view (GtkTextView) that wraps long lines and
-   scrolls beyond a fixed height (300 px in the prototype; gst.css 286). It changes at once when a
-   switch below changes.
+   scrolls beyond a fixed height (300 px in the prototype; cautes.css 286). It changes at once when
+   a switch below changes.
 3. A boxed list with two AdwSwitchRows, in the same order as in Preferences: "Include Serial
    Numbers" with the subtitle "Of the memory modules"; and "Include the Host Name", with the host
    name as subtitle ("threadripper" on A, "xps" on B, "t460" on C, "render01" on D, "fedora-vm" on

@@ -1,6 +1,6 @@
-/* The application's own pieces, from art/prototype/gst.css, in libadwaita's named colours so that
- * the dark style and high contrast follow (rule 8). libadwaita loads this file by itself from the
- * resource base path. */
+/* The application's own pieces, from art/prototype/cautes.css, in libadwaita's named colours so
+ * that the dark style and high contrast follow (rule 8). libadwaita loads this file by itself from
+ * the resource base path. */
 
 /* The dimmed text of placeholders, empty slots and idle cells: the text colour at libadwaita's
  * dim opacity (55 %), which libadwaita has as an opacity only. */
@@ -171,7 +171,7 @@
   color: var(--dimmed-fg-color);
 }
 
-/* The CPU map of a run (.gs-map, gst.css 180 to 194, 304): the states of its cells, and the core
+/* The CPU map of a run (.gs-map, cautes.css 180 to 194, 304): the states of its cells, and the core
  * boxes in equal columns, smaller in a narrow window and in the small form. */
 .run-map .cpu-core {
   min-width: 76px;
@@ -246,7 +246,7 @@
   padding: 18px;
 }
 
-/* The cards of a run (gst.css 114 to 118, 271 to 273): their padding, a value that cannot be
+/* The cards of a run (cautes.css 114 to 118, 271 to 273): their padding, a value that cannot be
  * read shown as a placeholder (.gs-placeholder), and the package card's temperature bar with the
  * mark of its limit. */
 .run-card {
@@ -344,7 +344,7 @@ temperature-bar.warning {
 }
 
 /* A step being dragged is dimmed; the row under the pointer shows where it lands, by a line in the
- * accent colour at its top or bottom edge (gst.css 282 to 284). */
+ * accent colour at its top or bottom edge (cautes.css 282 to 284). */
 row.dragging {
   opacity: 0.5;
 }
@@ -357,7 +357,7 @@ row.drop-below {
   box-shadow: inset 0 -2px var(--accent-color);
 }
 
-/* The run view (gst.css, "run header, steps, verdict"): the run header card, the state pill, the
+/* The run view (cautes.css, "run header, steps, verdict"): the run header card, the state pill, the
  * verdict card with its badge, and the pills of the steps strip. */
 .run-header {
   padding: 18px 20px;
@@ -477,9 +477,9 @@ row.drop-below {
   color: inherit;
 }
 
-/* The cooling result card (gst.css 135-139): three limit cards, the one that applies outlined and
- * tinted in the accent colour with its tag small, bold and in capitals; a "Power" not measured is a
- * placeholder. */
+/* The cooling result card (cautes.css 135-139): three limit cards, the one that applies outlined
+ * and tinted in the accent colour with its tag small, bold and in capitals; a "Power" not measured
+ * is a placeholder. */
 .limit-card {
   padding: 12px;
   border-radius: 12px;
@@ -507,7 +507,7 @@ row.property.placeholder-value label.subtitle {
   color: var(--dimmed-fg-color);
 }
 
-/* The tables (gst.css 243-256): 14 pixels at both ends of a row, inside the first and the last
+/* The tables (cautes.css 243-256): 14 pixels at both ends of a row, inside the first and the last
  * cell so the columns keep their widths, 12 between columns (libadwaita's 6 on each side of a
  * cell), rows at least 46 pixels high and the header row 36. The Sensors view's table, a boxed
  * list, keeps the same ends below. */
@@ -535,7 +535,7 @@ columnview.padded-table > listview > row {
 }
 
 /* The Sensors view: its cards, a pinned row's faint accent tint and a hidden row shown dimmed
- * (gst.css 255-256, 289-296). */
+ * (cautes.css 255-256, 289-296). */
 .sensors-card {
   padding: 18px;
 }
@@ -562,7 +562,7 @@ columnview.padded-table > listview > row {
   font-weight: bold;
 }
 
-/* The Hardware view's slots (gst.css 260-267): a filled slot tinted in the accent colour with a
+/* The Hardware view's slots (cautes.css 260-267): a filled slot tinted in the accent colour with a
  * solid outline, an empty one dashed and dimmed, the contacts a striped strip; smaller tiles with
  * more than 8 slots. */
 /* The flow box's child of a tile shows nothing of its own: no padding, no focus ring, and no
