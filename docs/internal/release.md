@@ -1,8 +1,11 @@
 # Releases
 
 How a version of Cautes is chosen, written, built, published and listed on Flathub, taken over from
-GX52's pipeline in M5 of the [roadmap](roadmap.md). The short version, the commands only, is
-[RELEASING.md](../../RELEASING.md).
+GX52's pipeline in M5 of the [roadmap](roadmap.md). The scripts, the make targets and the workflows
+that do the work are now shared between the two ([shared-code.md](shared-code.md)), and
+`build-aux/release.conf` tells them which application this is: its ID, its module, its repository,
+the Flathub branch, and the versions before and at the first stable release. The short version, the
+commands only, is [RELEASING.md](../../RELEASING.md).
 
 ## What a release produces
 
@@ -23,7 +26,7 @@ GX52's pipeline in M5 of the [roadmap](roadmap.md). The short version, the comma
 
 ## One version source
 
-The version is the root package's `[package] version` in `Cargo.toml`. `scripts/release-bump.sh`
+The version is the root package's `[package] version` in `Cargo.toml`. `scripts/app-release-bump.sh`
 (`make release-bump VERSION=X.Y.Z`) writes it into exactly four files: that line, the `cautes` entry
 of `Cargo.lock`, the `version:` of the `project()` call in `meson.build` and a new top
 `<release>` of the metainfo. It refuses a tree with uncommitted changes to tracked files, checks
@@ -45,16 +48,14 @@ svu from the Conventional Commits since the last tag.
 
 ## Release notes
 
-The `<release>` the bump writes lists, oldest first, the `feat` and `fix` subjects since the
-newest `vX.Y.Z` tag (type, scope and `!` removed, the first letter capitalised), then the
-`Release-Note:` trailers of every commit since that tag, as written; with nothing that ships it
-says "Maintenance release". The first release of the rewrite and the first stable one (the first
-of major 1 or higher, which replaces 0.7.x on Flathub stable) get a fixed description instead,
-what a user of 0.7.x must know: the application is rewritten; the tests and their engines changed
-(Mlucas, OpenDCDiag and Cautes's own memory test) and stress-ng is gone; nothing is carried over
-from 0.7; aarch64 is new; the permissions are fewer. A `<release>` of the rewrite whose tag does not
-exist (merged, never published) is removed by the next bump; the legacy entries, every version
-below 0.8, always stay.
+The `<release>` the bump writes lists, oldest first, the `feat` and `fix` subjects since the newest
+`vX.Y.Z` tag (type, scope and `!` removed, the first letter capitalised), then the `Release-Note:`
+trailers of every commit since that tag, as written; with nothing that ships it says "Maintenance
+release". The first release of the rewrite and the first stable one had a fixed description instead,
+what a user of 0.7.x must know. It is in the metainfo, and the script no longer carries it. A
+`<release>` of the rewrite whose tag does not exist (merged, never published) is removed by the next
+bump; the legacy entries, every version up to `LEGACY_FLOOR` (0.7.7) in `build-aux/release.conf`,
+always stay.
 
 ## The listing
 
@@ -128,18 +129,17 @@ image a committed PNG and no other PNG in the directory.
 
 ## The workflows
 
-Four workflows of `.github/workflows/`, taken from GX52 with the trunk `main` and the reusable
-workflows of `leinardi/gh-reusable-workflows` pinned to v1.8.0:
+Two workflows here, and the ones of `leinardi/gh-reusable-workflows` they call, pinned to v1.9.0:
 
 - `release.yaml`, dispatched: the policy (a real run only from the trunk), then version-bump-pr,
   which resolves the version, runs `make release-bump` and opens the bump pull request
   `release/vX.Y.Z` against the trunk. A dry run, from any branch, stops before it pushes and runs
-  the gate and the Flathub check on the bumped tree instead.
+  the gate, the Flathub check and the collection of the assets on the bumped tree instead.
 - `release-publish.yaml`, on the push that merges the bump pull request: release-on-merge decides
   that the push is that merge and that CI passed on it, then the gate and the Flathub check run, the
   three assets are merged into one artifact and checked, and simple-tag-and-release creates the tag
   `vX.Y.Z` by publishing the release with them; a `0.x` release is a pre-release.
-- `release-gate.yaml` and `flathub-check.yaml`, called by both.
+- `flatpak-release-gate`, `flathub-check` and `flatpak-release-assets` (shared), called by both.
 
 The reusable workflows use the default branch when they are given none, and the trunk `main` is the
 default branch, so no call names a `base_branch`. Before the cutover of M8 the default branch was
@@ -160,44 +160,46 @@ schedules. The meta-test still pins the inputs that were mirrored there: `releas
 
 ## The gate
 
-`release-gate.yaml` builds the stable manifest the way Flathub does, on x86_64 and aarch64, in the
-container and on the runners of `ci.yaml`'s flatpak job: offline, from a `cargo-sources.json`
-generated from the tree's own `Cargo.lock`, with the engine modules. It builds a copy of the
-manifest whose `cautes` module has `run-tests` on, `-Dengine_selftest=true` and
-`-Dcargo_tests=false` in its `config-opts`, and `--env=CAUTES_ENGINE_SELFTEST_STRICT=1` in the test
-arguments, as the Devel manifest has them; the first two modules are file names, so the filter
-matches the `cautes` module among the object entries only. `run-tests` alone would not register the
-self-test, so the job reads meson's `testlog.json` in the kept build directory and fails unless it
-holds exactly one `cautes:engine-selftest` and one `cautes:engine-report`, passed, and no
-`cautes:cargo-test`. `engine-report` is the one test of the `engine` crate that needs the engines:
-the bundled Mlucas started by the guard, its report read from the FIFO and parsed. The rest of
-`cargo test` is left out because `release-on-merge` has already waited for `ci.yaml` on the same
-commit, whose `sdk-checks` job runs it on both architectures, and its release-profile build took 559
-s of the gate's 23 minutes on x86_64 in `1.0.1`. The build is uncached: a module restored from the
-cache is not built again and its tests would not run. Then `flatpak-builder-lint` checks the
-manifest and the exported repository. Off the trunk (a dry run of a branch), the metainfo's
-screenshot URLs are pointed at the commit, so its own screenshots are mirrored.
+The shared `flatpak-release-gate` builds the stable manifest the way Flathub does, on x86_64 and
+aarch64, in the container and on the runners of `ci.yaml`'s flatpak job: offline, from a
+`cargo-sources.json` generated from the tree's own `Cargo.lock`, with the engine modules. It builds
+a copy of the manifest whose `cautes` module has `run-tests` on, and which holds what the two
+workflows pass: `-Dengine_selftest=true` and `-Dcargo_tests=false` in its `config-opts`, and
+`--env=CAUTES_ENGINE_SELFTEST_STRICT=1` in the test arguments, as the Devel manifest has them.
+`run-tests` alone would not register the self-test, so the gate then runs
+`scripts/check-engine-tests.sh` (`verify_command`), which reads meson's `testlog.json` in the kept
+build directory and fails unless it holds exactly one `cautes:engine-selftest` and one
+`cautes:engine-report`, passed, and no `cautes:cargo-test`. `engine-report` is the one test of the
+`engine` crate that needs the engines: the bundled Mlucas started by the guard, its report read from
+the FIFO and parsed. The rest of `cargo test` is left out because `release-on-merge` has already
+waited for `ci.yaml` on the same commit, whose `sdk-checks` job runs it on both architectures, and
+its release-profile build took 559 s of the gate's 23 minutes on x86_64 in `1.0.1`. The build is
+uncached (`restore_cache` stays off): a module restored from the cache is not built again and its
+tests would not run. Then `flatpak-builder-lint` checks the manifest and the exported repository.
+Off the trunk (a dry run of a branch), the metainfo's screenshot URLs are pointed at the commit, so
+its own screenshots are mirrored. Next to the builds, the gate's `audit` job runs `make rust-deny`
+over both Cargo workspaces, the RustSec advisories included.
 
-The timeouts come from the first dry run (`0.99.0`, 2026-12-09). It measured the gate at 19 min
-28 s on x86_64 and 11 min 19 s on aarch64, of which `cautes:cargo-test` took 366 s and 307 s and
+The timeouts come from the first dry run (`0.99.0`, 2026-12-09). It measured the gate at 19 min 28 s
+on x86_64 and 11 min 19 s on aarch64, of which `cautes:cargo-test` took 366 s and 307 s and
 `cautes:engine-selftest` 55 s and 23 s; the Flathub check's clean builds took 13 min 35 s and 5 min
-10 s, and the whole run 21 minutes. So the gate's job has 60 minutes and the clean build 45, about
-three times the slower architecture. release-on-merge waits up to 90 minutes for CI on the merge
-commit (`ci_timeout_minutes`): the bump changes `Cargo.lock`, so the flatpak jobs of `ci.yaml` build
-without their cache there, within their own 75 minutes.
+10 s, and the whole run 21 minutes. Both jobs have 60 minutes. release-on-merge waits up to 90
+minutes for CI on the merge commit (`ci_timeout_minutes`): the bump changes `Cargo.lock`, so the
+flatpak jobs of `ci.yaml` build without their cache there, within their own 75 minutes.
 
 ## The Flathub check
 
-`flathub-check.yaml` writes the payload of the Flathub repository with
-`scripts/flathub-manifest.sh`, lints its manifest, prints its difference from `master` of the
-Flathub repository, and packs it into `flathub-payload.tar`, a
-reproducible tar. Then, on x86_64 and aarch64, it unpacks the payload into a clean directory, with
-no checkout of Cautes, and builds it there with `flatpak-builder`, as Flathub's builder would. The
-tag does not exist yet, and flatpak-builder fetches a named tag even when a commit is given, so the
-build uses a test copy of the manifest whose app source is a git source without a tag: the merge
-commit on GitHub in a release, and in a dry run a temporary repository holding exactly the bumped
-tree as one commit. A jq check proves that the copy differs from the payload's manifest only in that
-source, and that the published manifest names both the tag and the commit.
+The shared `flathub-check` writes the payload of the Flathub repository with
+`scripts/flathub-manifest.sh`, lints its manifest, prints its difference from the Flathub branch,
+and packs it into `flathub-payload.tar`, a reproducible tar.
+
+A dry run also builds the payload (`build_payload: true`): on x86_64 and aarch64, it unpacks it into
+a clean directory, with no checkout of Cautes, and builds it there with `flatpak-builder`, as
+Flathub's builder would. The tag does not exist yet, and flatpak-builder fetches a named tag even
+when a commit is given, so the build uses a test copy of the manifest whose app source is a git
+source without a tag, a temporary repository holding exactly the bumped tree as one commit. The gate
+builds the checkout, so only this build proves that the payload is complete. **The publish run
+leaves it out** (`build_payload: false`), so a dry run is made before every release.
 
 An unreachable Flathub repository fails the check. The exception was the first submission: while
 `build-aux/flathub/first-submission` was committed, the Flathub repository did not exist yet ([The
@@ -229,8 +231,8 @@ the manifest and `cargo-sources.json` at the top and everything else under `modu
 `patches/`. It reads the manifest out of the archive to check the tag and the commit, follows its
 references through the same jq filter, and wants the archive's files to be exactly those. It
 extracts into a fresh temporary directory, checks the tree there once more, and only then touches
-the clone. The `flathub_manifest` and `flathub_release` meta-tests drive both scripts, the
-refusals included.
+the clone. make-common tests both scripts, the refusals
+included, and the `release_conf` meta-test runs the first on the real manifest and modules.
 
 ## The Flathub pull requests
 
@@ -245,18 +247,20 @@ after a release's merge is the released one.
 | Target | Does |
 | --- | --- |
 | `make flathub-pr [FLATHUB_BASE=beta]` | the pull request of `VERSION` into `master` (or `beta`, once the repository has one, or each of `"beta master"`), from `cautes/vX.Y.Z-<branch>`; `make release` runs it |
+| `make flathub-promote` | the same into `master`, for `1.0.0` or later: a release tested on `beta` goes to stable |
 | `make flathub-merge [FLATHUB_BASE=beta]` | waits for Flathub's test build of the open `cautes/*` pull request (`flathub/build` passed on its head commit, no check failed), prints the test build's install command, merges that commit on confirmation |
+| `make flathub-beta` | once, should a beta be wanted: creates `beta` from the passed test build of `cautes/vX.Y.Z-master`, and closes that pull request |
 
-A `flathub-pr` branch is one commit on the base whose tree is exactly the release: the files of
-its payload, and `flathub.json` and `README.md` from `build-aux/flathub/`. Everything else goes,
-so a runtime bump or a finish-args change reaches Flathub the same way as a new tag. Its body links
-the release and carries `build-aux/flathub/permissions.md`, which explains each permission to
-Flathub's reviewers and lists the ones `0.7.x` had that are gone. A re-run rebuilds the branch from
-the base and force-pushes it with a lease, and updates the title and body of its open pull request
-instead of opening a second one; a release the base already has changes nothing and pushes nothing.
-The script never pushes to a Flathub branch itself: what lands there is a merged pull request. It
-serves the releases after the first, which was a new submission, made by hand ([The submission of
-1.0.0](#the-submission-of-100)).
+A `flathub-pr` branch is one commit on the base whose tree is exactly the release: the files of its
+payload, `flathub.json` and `README.md` from `build-aux/flathub/`, and the base's own `.github/`, if
+it has one. Everything else goes, so a runtime bump or a finish-args change reaches Flathub the same
+way as a new tag. Its body links the release and carries `build-aux/flathub/permissions.md`, which
+explains each permission to Flathub's reviewers and lists the ones `0.7.x` had that are gone. A
+re-run rebuilds the branch from the base and force-pushes it with a lease, and updates the title and
+body of its open pull request instead of opening a second one; a release the base already has
+changes nothing and pushes nothing. The script never pushes to `master`: what lands there is a
+merged pull request. It pushes `beta` only to create it. It serves the releases after the first,
+which was a new submission, made by hand ([The submission of 1.0.0](#the-submission-of-100)).
 
 `flathub.json` keeps `disable-external-data-checker`: Flathub's own checker would otherwise open
 pull requests of its own. It has no `only-arches`, so Flathub builds both `x86_64` and
@@ -337,7 +341,7 @@ one is wanted, is that repository's own `beta` branch.
 ## How to release
 
 ```bash
-make release-dry-run [VERSION=X.Y.Z]   # optional: the dry run of the current branch
+make release-dry-run [VERSION=X.Y.Z]   # first: the dry run, the only build of the payload
 make release [VERSION=X.Y.Z]           # master (FLATHUB_BASE=beta or "beta master" once beta exists)
 make flathub-merge                     # after Flathub's test build of the master PR
 ```
@@ -381,9 +385,9 @@ as a dry run dispatched meanwhile.
    push to the branch or use "Update branch".
 3. **The merge push runs `release-publish.yaml`:** release-on-merge checks that the push is the
    merge of exactly that one bump commit and waits for CI on the merge commit (up to 90 minutes),
-   the gate builds and tests the merge commit and the Flathub check writes, lints and builds the
-   payload, then simple-tag-and-release creates the tag by publishing the release with its three
-   assets. `make release` waits for it; a failed or cancelled run is offered one re-run.
+   the gate builds and tests the merge commit and the Flathub check writes and lints the payload,
+   then simple-tag-and-release creates the tag by publishing the release with its three assets.
+   `make release` waits for it; a failed or cancelled run is offered one re-run.
 4. **The Flathub pull request** into each `FLATHUB_BASE` branch is opened, or updated if one is
    open ([The Flathub pull requests](#the-flathub-pull-requests)).
 5. **`make flathub-merge`** waits for Flathub's bot to build the open pull request: its
@@ -402,14 +406,16 @@ pending run per group; dispatch it again if that was the real run.
 
 ## Dry runs
 
-`dry_run` is the default of `release.yaml`, and a dry run may run from any ref:
-`make release-dry-run [VERSION=X.Y.Z]` dispatches it on the current branch, which has to be
-pushed. The policy job and version-bump-pr run exactly as in a real run: the version is resolved
-(`svu` included after `1.0.0`, so "nothing to bump" fails the same way), the bump command runs,
-and its patch is uploaded; nothing is pushed or opened. Then the gate runs on the dispatched commit
-with the patch applied, and the Flathub check on that same patched tree: its manifest and the
-`Cargo.lock` behind `cargo-sources.json` come from the bumped tree, and the manifest names the
-dispatched commit (no tag exists for it). The summary lists the version and both results.
+`dry_run` is the default of `release.yaml`, and a dry run may run from any ref: `make
+release-dry-run [VERSION=X.Y.Z]` dispatches it on the current branch, which has to be pushed. The
+policy job and version-bump-pr run exactly as in a real run: the version is resolved (`svu` included
+after `1.0.0`, so "nothing to bump" fails the same way), the bump command runs, and its patch is
+uploaded; nothing is pushed or opened. Then the gate runs on the dispatched commit with the patch
+applied, and the Flathub check on that same patched tree: its manifest and the `Cargo.lock` behind
+`cargo-sources.json` come from the bumped tree, the manifest names the dispatched commit (no tag
+exists for it), and the payload is built. Then the assets are collected and their list checked, as
+in the publish run, so a dry run covers everything up to the tag. The summary lists the version and
+the three results, and fails unless all passed.
 
 The diff of a dry run is against `master` of the Flathub repository ([The Flathub
 check](#the-flathub-check)).
@@ -429,7 +435,7 @@ exists and fails with "needs a human" on anything that disagrees with it. By han
 | The bump pull request's CI | PR open, nothing released | `make release` does not wait for it; decline the merge, fix on the trunk, and run it again: the PR is refreshed onto the new trunk |
 | `release-publish.yaml` cancelled while pending | Bump merged, nothing tagged | A third push of a version file replaced it in release-on-merge's group: "Re-run all jobs" on it |
 | `release-publish.yaml` decide | Bump merged, nothing tagged | A transient failure (API, CI timeout): re-run. A refusal (not the one bump commit): revert the change and dispatch a release |
-| The gate | Bump merged, **no tag** | A transient failure (runner, network): re-run. If the code is wrong, fix it on the trunk and release the next patch version; the next bump drops the never-published `<release>` entry |
+| The gate | Bump merged, **no tag** | A transient failure (runner, network): re-run. A new advisory: ignore it with a reason or update the crate, as for wrong code. If the code is wrong, fix it on the trunk and release the next patch version; the next bump drops the never-published `<release>` entry |
 | The Flathub check | Bump merged, **no tag** | As the gate: re-run a transient failure, release the next patch version for a wrong manifest or payload |
 | publish (tag, release, assets) | Gate and check passed | Re-run; a draft or a published release is finished, never replaced |
 | The Flathub pull request | GitHub release exists | `make release` again (or `make flathub-pr`): the branch is rebuilt and its open pull request updated, not duplicated |

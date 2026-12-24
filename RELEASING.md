@@ -11,7 +11,7 @@ up to date.
 ## A release
 
 ```bash
-make release-dry-run [VERSION=X.Y.Z]  # optional: the dry run of the current branch
+make release-dry-run [VERSION=X.Y.Z]  # first: the dry run of the current branch
 make release [VERSION=X.Y.Z]          # dispatch, bump PR, [y/N] merge, publish, Flathub master PR
 make flathub-merge                    # once Flathub's test build passed: prints its install command, [y/N] merge
 ```
@@ -21,6 +21,11 @@ the last release, and `make release` reads it back from the bump pull request it
 the diff before you confirm the merge. A beta, when one is wanted, is the Flathub repository's own
 `beta` branch: `FLATHUB_BASE=beta` (or `'beta master'`) on `make release` and `make flathub-merge`.
 A `0.x` release never goes to `master`.
+
+**Make the dry run before every release.** It is the only build of what Flathub receives, the
+release's `flathub-payload.tar`, before the tag: the publish run only lints it. It also reads the
+security advisories (`make audit-deps` alone does so faster): one published meanwhile would fail the
+gate only after the merge, and the next release would need another version.
 
 ## When something fails
 

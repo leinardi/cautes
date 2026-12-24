@@ -65,7 +65,7 @@ Rules the compiler enforces through these boundaries:
   [Starting and ending processes](#starting-and-ending-processes)), and the `unsafe_items`
   meta-test keeps the exceptions in `ramtest` and that one function.
 
-The version is the root package's, set by the release workflow (`scripts/release-bump.sh`) in
+The version is the root package's, set by the release workflow (`make release-bump`) in
 `Cargo.toml`, `Cargo.lock`, `meson.build` and a `<release>` of the metainfo. The other members
 keep `0.0.0`: none is published, and the version shown for `cautes-ramtest` (the setup page, a
 run's result) is the application's, the worker being built with it.
