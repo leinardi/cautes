@@ -581,7 +581,7 @@ fn dialog_ready(
                 _ => Subtitle::Reachable,
             };
             check(
-                preferences.close_subtitle() == background_words::subtitle(subtitle),
+                preferences.background_subtitle() == background_words::subtitle(subtitle),
                 "Preferences tells what closing the window does on the shot's desktop",
             )?;
             check(

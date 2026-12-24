@@ -30,7 +30,7 @@ use gtk::{
 
 use super::{Application, Withdraw};
 use crate::{
-    background::{self, AttemptId, Background, Desktop, Effect, Response, Situation},
+    background::{self, AttemptId, Background, Desktop, Effect, OnClose, Response, Situation},
     config,
     inhibit::{self, Inhibition, Inhibitor},
     portal,
@@ -52,7 +52,7 @@ pub(crate) enum QuitIntent {
     /// It stays.
     #[default]
     Stay,
-    /// It quits once the run has ended: "Stop Test and Close", "Stop and Quit", "Stop the test".
+    /// It quits once the run has ended: "Stop Test and Close", "Stop and Quit".
     AfterEnd,
     /// It is quitting: a window closed now closes for good.
     Now,
@@ -195,7 +195,7 @@ impl Application {
     /// The moment of a close attempt.
     fn situation(&self) -> Situation {
         Situation {
-            preference: settings::close_preference(self.settings()),
+            on_close: settings::on_close(self.settings()),
             tray: self.tray_available(),
             run: self.live_token(),
         }
@@ -208,8 +208,8 @@ impl Application {
             .find_map(|window| window.downcast::<Window>().ok())
     }
 
-    /// The window is being closed (its close button, Ctrl+W, "Hide Cautes"): `Proceed` closes it for
-    /// good and Cautes quits, `Stop` keeps it, to hide it or to ask.
+    /// The window is being closed (its close button, Ctrl+W): `Proceed` closes it for good and
+    /// Cautes quits, `Stop` keeps it, to hide it or to ask.
     pub(crate) fn close_window(&self) -> glib::Propagation {
         let imp = self.imp();
         if imp.quit_intent.get() == QuitIntent::Now {
@@ -227,6 +227,23 @@ impl Application {
         }
         self.apply(effects);
         glib::Propagation::Stop
+    }
+
+    /// "Hide Cautes": hides the window as a close does with "Run in the Background" on, whatever
+    /// the switch says. No close of the window is under way here, so a quit decided at once is
+    /// applied like every other effect: there is no `Proceed` to return.
+    pub(crate) fn hide_where_allowed(&self) {
+        let imp = self.imp();
+        if imp.quit_intent.get() == QuitIntent::Now {
+            return;
+        }
+        let situation = Situation {
+            on_close: OnClose::Hide,
+            ..self.situation()
+        };
+        let known = self.known_background();
+        let effects = imp.closer.borrow_mut().close(situation, known);
+        self.apply(effects);
     }
 
     /// Does what the close attempts decided.
@@ -537,13 +554,99 @@ impl Application {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{background::Attempts, run::RunToken};
+    use crate::{
+        background::{AskBody, Attempts},
+        portal::fake::{BOTH, with_fake},
+        run::RunToken,
+    };
+
+    /// "Keep Testing in the Background" chosen in the alert of a new close in `now`, its request
+    /// sent to `portal` after `previous` and answered: the attempt, its request and what the
+    /// reply leads to.
+    async fn keep_testing(
+        attempts: &mut Attempts,
+        portal: &portal::Portal,
+        previous: Option<&portal::Request>,
+        now: Situation,
+    ) -> (AttemptId, portal::Request, Vec<Effect>) {
+        let effects = attempts.close(now, Background::Unasked);
+        let [
+            Effect::ShowAlert {
+                attempt,
+                body: AskBody::Choose,
+                offer_background: true,
+            },
+        ] = effects[..]
+        else {
+            panic!("an alert that offers the background, and no request: {effects:?}");
+        };
+        assert_eq!(
+            attempts.respond(attempt, Response::KeepTesting, now),
+            [Effect::Request(attempt)]
+        );
+        let request = portal.request_background("test", portal::BACKGROUND_DEADLINE, previous);
+        let reply = reply_of(request.answer().await).expect("answered, not withdrawn");
+        let effects = attempts.reply(attempt, reply, now);
+        (attempt, request, effects)
+    }
+
+    #[test]
+    fn a_refusal_then_a_grant_hides_at_the_next_close() {
+        with_fake(BOTH, |portal, fake| async move {
+            let mut attempts = Attempts::default();
+            let now = Situation {
+                on_close: OnClose::Quit,
+                tray: true,
+                run: Some(RunToken::for_tests(1)),
+            };
+            // The permission is "no": the window stays, asked again without the background.
+            fake.state().respond = Some(1);
+            let (first, refused, effects) = keep_testing(&mut attempts, &portal, None, now).await;
+            assert_eq!(
+                effects,
+                [Effect::ShowAlert {
+                    attempt: first,
+                    body: AskBody::NotAllowed,
+                    offer_background: false,
+                }]
+            );
+            assert_eq!(attempts.cached(), Background::Denied);
+            assert_eq!(fake.state().calls, 1, "one close asks once");
+            attempts.respond(first, Response::KeepWindowOpen, now);
+
+            // Granted in the desktop's settings meanwhile, in the same process.
+            fake.state().respond = Some(0);
+            let (_, _, effects) = keep_testing(&mut attempts, &portal, Some(&refused), now).await;
+            assert_eq!(effects, [Effect::Hide]);
+            assert_eq!(
+                attempts.cached(),
+                Background::Allowed,
+                "the subtitle follows"
+            );
+            assert_eq!(fake.state().calls, 2);
+
+            // Refused again, "Hide Cautes" with no run quits.
+            fake.state().respond = Some(1);
+            let idle = Situation {
+                on_close: OnClose::Hide,
+                run: None,
+                ..now
+            };
+            let effects = attempts.close(idle, Background::Unasked);
+            let [Effect::Request(third)] = effects[..] else {
+                panic!("a request alone: {effects:?}");
+            };
+            let request = portal.request_background("test", portal::BACKGROUND_DEADLINE, None);
+            let reply = reply_of(request.answer().await).expect("answered, not withdrawn");
+            assert_eq!(attempts.reply(third, reply, idle), [Effect::Quit]);
+        });
+    }
 
     #[test]
     fn a_withdrawal_leaves_the_cached_reply_alone() {
         let mut attempts = Attempts::default();
         let now = Situation {
-            preference: background::ClosePreference::KeepTesting,
+            on_close: OnClose::Hide,
             tray: true,
             run: Some(RunToken::for_tests(1)),
         };

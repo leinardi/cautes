@@ -433,11 +433,11 @@ impl Application {
             .is_some_and(gtk::prelude::WidgetExt::is_visible);
         match action {
             TrayAction::ToggleWindow => match window {
-                // "Hide Cautes" does what closing the window does (rule 55), the dialogs closed
-                // first: with one open, closing the window would close only that dialog.
+                // "Hide Cautes" hides whatever "Run in the Background" says (rule 55), the dialogs
+                // closed first: a hidden window must not come back with one.
                 Some(window) if window_shown => {
                     close_dialogs(&window);
-                    window.close();
+                    self.hide_where_allowed();
                 }
                 Some(_) | None => {
                     self.show_window_for_tray(activation_token);

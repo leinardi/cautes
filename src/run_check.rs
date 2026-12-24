@@ -39,7 +39,7 @@ use gtk::{gio, glib};
 
 use crate::{
     application::Application,
-    background::ClosePreference,
+    background::OnClose,
     machine_source::MachineSource,
     notify::{self, Kind},
     paths::Paths,
@@ -141,8 +141,11 @@ impl Check {
         }
     }
 
-    fn prefer(&self, preference: ClosePreference) {
-        settings::set_close_preference(&self.settings, preference).expect("writable");
+    /// Sets "Run in the Background" for the closes that follow.
+    fn prefer(&self, on_close: OnClose) {
+        self.settings
+            .set_boolean(settings::RUN_IN_BACKGROUND, on_close == OnClose::Hide)
+            .expect("writable");
     }
 
     fn start(&self) {
@@ -223,15 +226,16 @@ fn a_real_session_starts_stops_and_ends_only_after_it_returned() {
     a_failed_run_notifies(&check);
     names_that_are_not_runs(&check);
     notifications_follow_their_run(&check);
+    a_run_that_ends_hidden_leaves_cautes_in_the_tray(&check);
 }
 
-/// "Keep testing in the background" with a tray hides at once (unsandboxed, nothing is asked) and
-/// "Show Cautes" brings back the same window on the live run; "Ask" asks, and its "Keep Testing in
+/// "Run in the Background" with a tray hides at once (unsandboxed, nothing is asked) and "Show
+/// Cautes" brings back the same window on the live run; with the switch off a close asks, and its "Keep Testing in
 /// the Background" hides.
 fn closing_hides_or_asks(check: &Check, window: &Window) {
     let (app, run) = (&check.app, &check.run);
     app.set_tray_available(true);
-    check.prefer(ClosePreference::KeepTesting);
+    check.prefer(OnClose::Hide);
     check.start();
     window.close();
     assert!(!window.is_visible(), "hidden, not asked");
@@ -241,7 +245,7 @@ fn closing_hides_or_asks(check: &Check, window: &Window) {
     run.stop(StopRequest::User);
     ended(run, "2");
 
-    check.prefer(ClosePreference::Ask);
+    check.prefer(OnClose::Quit);
     check.start();
     window.close();
     assert!(window.is_visible());
@@ -260,7 +264,7 @@ fn closing_hides_or_asks(check: &Check, window: &Window) {
 fn stopping_to_close_quits_and_reopens(check: &Check, window: &Window) {
     let (app, run) = (&check.app, &check.run);
     app.set_tray_available(false);
-    check.prefer(ClosePreference::KeepTesting);
+    check.prefer(OnClose::Hide);
     check.start();
     window.close();
     let alert = window.close_alert().expect("A Test Is Running");
@@ -280,16 +284,16 @@ fn stopping_to_close_quits_and_reopens(check: &Check, window: &Window) {
     });
 }
 
-/// "Stop the test" asks nothing; during Starting, before the recorder exists, the record is still
-/// the one the next start shows. A start refused after it quits and leaves the key alone.
+/// "Stop Test and Close" during Starting, before the recorder exists: the record is still the one
+/// the next start shows. A start refused after it quits and leaves the key alone.
 fn stopping_while_starting_and_a_refused_start(check: &Check) {
     let (app, run) = (&check.app, &check.run);
     let window = app.main_window().expect("the window of the launch");
-    check.prefer(ClosePreference::Stop);
+    check.prefer(OnClose::Quit);
     check.start_starting();
     assert_eq!(run.lifecycle(), Lifecycle::Starting);
     window.close();
-    assert!(window.close_alert().is_none(), "no question");
+    answer(&window.close_alert().expect("A Test Is Running"), "stop");
     ended(run, "5");
     assert!(app.windows().is_empty(), "Cautes quit");
     assert_eq!(settings::shown_run(&check.settings), saved_name(run));
@@ -300,16 +304,37 @@ fn stopping_while_starting_and_a_refused_start(check: &Check) {
     let held = ActiveRun::acquire(&check.runtime).expect("the lock, so the start is refused");
     check.start_starting();
     window.close();
+    answer(&window.close_alert().expect("A Test Is Running"), "stop");
     ended(run, "6");
     drop(held);
     assert!(app.windows().is_empty(), "Cautes quit");
     assert_eq!(settings::shown_run(&check.settings), before);
 }
 
+/// "Hide Cautes" with the switch off during a run that then ends: Cautes stays, its window hidden, and
+/// the next close quits.
+fn a_run_that_ends_hidden_leaves_cautes_in_the_tray(check: &Check) {
+    let (app, run) = (&check.app, &check.run);
+    let window = check.relaunch();
+    app.set_tray_available(true);
+    check.prefer(OnClose::Quit);
+    check.start();
+    app.hide_where_allowed();
+    assert!(!window.is_visible(), "hidden, whatever the switch says");
+    run.stop(StopRequest::User);
+    ended(run, "while hidden");
+    assert!(app.main_window().is_some(), "Cautes stays");
+    assert!(!window.is_visible());
+    app.show_window(crate::application::Withdraw::KeepsTesting);
+    assert!(window.is_visible());
+    window.close();
+    assert!(app.windows().is_empty(), "Cautes quit");
+}
+
 /// Quit with the window hidden: shown, then asked; "Stop and Quit" logs a quit.
 fn quitting_while_hidden(check: &Check) {
     let (app, run) = (&check.app, &check.run);
-    check.prefer(ClosePreference::KeepTesting);
+    check.prefer(OnClose::Hide);
     app.set_tray_available(true);
     let window = check.relaunch();
     check.start();
@@ -329,13 +354,13 @@ fn quitting_while_hidden(check: &Check) {
     check.lock_free();
 }
 
-/// "Ask" with a tray, then "Stop Test and Close" on a run that found an error: Failed, not Stopped,
+/// The switch off with a tray, then "Stop Test and Close" on a run that found an error: Failed, not Stopped,
 /// logged as a closed window, and the result of the next start.
 fn stopping_a_failed_run_to_close(check: &Check) {
     let (app, run) = (&check.app, &check.run);
     let window = check.relaunch();
     app.set_tray_available(true);
-    check.prefer(ClosePreference::Ask);
+    check.prefer(OnClose::Quit);
     let failing = Paths {
         libexec: failing_libexec(&check.paths.libexec, check.root.path()),
         ..check.paths.clone()
@@ -428,7 +453,7 @@ fn notifications_follow_their_run(check: &Check) {
     let (app, run) = (&check.app, &check.run);
     let window = &check.relaunch();
     app.set_tray_available(true);
-    check.prefer(ClosePreference::KeepTesting);
+    check.prefer(OnClose::Hide);
     check.start();
     window.close();
     assert!(!window.is_visible());
@@ -516,7 +541,7 @@ fn a_failed_run_notifies(check: &Check) {
     let (app, run) = (&check.app, &check.run);
     let window = check.relaunch();
     app.set_tray_available(true);
-    check.prefer(ClosePreference::KeepTesting);
+    check.prefer(OnClose::Hide);
     let failing = Paths {
         libexec: failing_libexec(&check.paths.libexec, check.root.path()),
         ..check.paths.clone()

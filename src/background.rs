@@ -49,16 +49,15 @@ pub(crate) struct Desktop {
     pub(crate) background: Background,
 }
 
-/// "Closing the Window During a Test".
+/// What closing the window is to do, from "Run in the Background"; "Hide Cautes" in the tray hides
+/// whatever that says.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub(crate) enum ClosePreference {
-    /// "Keep testing in the background", the default.
+pub(crate) enum OnClose {
+    /// Quit, and ask first during a run: the switch is off, the default.
     #[default]
-    KeepTesting,
-    /// "Ask".
-    Ask,
-    /// "Stop the test".
-    Stop,
+    Quit,
+    /// Hide where the desktop allows it: the switch is on.
+    Hide,
 }
 
 /// Whether a run is live (preparing, running or stopping) when the window is closed.
@@ -94,8 +93,6 @@ pub(crate) enum Close {
     HideIdle,
     /// Cautes quits.
     Quit,
-    /// The run stops as "the window was closed", then Cautes quits once it has ended.
-    StopAndQuit,
     /// The alert "A Test Is Running", with "Keep Testing in the Background" or without.
     Ask {
         /// Its body.
@@ -109,20 +106,13 @@ pub(crate) enum Close {
     Wait,
 }
 
-/// What a close does with `preference` on `desktop` (the background being the close attempt's
-/// reply so far) while a run is `run`: ui.md's rules in their order, and a sandboxed Cautes hiding
-/// only on a grant.
-pub(crate) const fn close(preference: ClosePreference, desktop: Desktop, run: Run) -> Close {
-    match run {
-        Run::Live => match preference {
-            ClosePreference::Stop => Close::StopAndQuit,
-            ClosePreference::Ask if desktop.tray => Close::Ask {
-                body: AskBody::Choose,
-                offer_background: true,
-            },
-            ClosePreference::Ask | ClosePreference::KeepTesting => keep_testing(desktop),
-        },
-        Run::Idle => {
+/// What a close does with `on_close` on `desktop` (the background being the close attempt's reply
+/// so far) while a run is `run`: ui.md's rules in their order, and a sandboxed Cautes hiding only
+/// on a grant.
+pub(crate) const fn close(on_close: OnClose, desktop: Desktop, run: Run) -> Close {
+    match (run, on_close) {
+        (Run::Idle, OnClose::Quit) => Close::Quit,
+        (Run::Idle, OnClose::Hide) => {
             if !desktop.tray {
                 return Close::Quit;
             }
@@ -133,14 +123,30 @@ pub(crate) const fn close(preference: ClosePreference, desktop: Desktop, run: Ru
                 Background::Denied | Background::Failed => Close::Quit,
             }
         }
+        (Run::Live, OnClose::Quit) => ask_first(desktop),
+        (Run::Live, OnClose::Hide) => keep_testing(desktop),
     }
 }
 
-/// What keeping a live run in the background comes to on `desktop`: the preference "Keep testing
-/// in the background", and "Keep Testing in the Background" chosen in the alert.
+/// The alert of a close during a run that is not to hide by itself: it offers the background unless
+/// `desktop` is known to refuse it. Nothing is requested before the user chooses.
+const fn ask_first(desktop: Desktop) -> Close {
+    let refuses = matches!(desktop.background, Background::Denied | Background::Failed);
+    if desktop.tray && !refuses {
+        return Close::Ask {
+            body: AskBody::Choose,
+            offer_background: true,
+        };
+    }
+    // Names what is missing: with no tray or after a refusal it requests nothing.
+    keep_testing(desktop)
+}
+
+/// What keeping a live run in the background comes to on `desktop`: "Run in the Background" on,
+/// "Hide Cautes", and "Keep Testing in the Background" chosen in the alert.
 const fn keep_testing(desktop: Desktop) -> Close {
     if !desktop.tray {
-        // With neither a tray nor the right, the alert names the missing right (ui.md 4195).
+        // With neither a tray nor the right, the alert names the missing right (ui.md).
         return refused(match desktop.background {
             Background::Denied => AskBody::NotAllowed,
             Background::Unasked
@@ -184,19 +190,19 @@ pub(crate) const fn quit(run: Run) -> Quit {
     }
 }
 
-/// The subtitle of "Closing the Window During a Test" (ui.md 4174 to 4178).
+/// The subtitle of "Run in the Background" (ui.md, "The preference that controls it").
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Subtitle {
     /// Cautes stays reachable through its icon.
     Reachable,
-    /// The desktop has no tray: Cautes asks.
+    /// The desktop has no tray: Cautes quits, and asks first during a run.
     NoTray,
-    /// Background running is not allowed: Cautes asks.
+    /// The desktop's last reply was a refusal, which may be out of date: the next close asks again.
     NotAllowed,
 }
 
 /// The subtitle on `desktop`, its background the last reply: before any reply it reads as
-/// allowed, and with neither a tray nor the right it names the tray (ui.md 4195).
+/// allowed, and with neither a tray nor the right it names the tray (ui.md).
 pub(crate) const fn subtitle(desktop: Desktop) -> Subtitle {
     if !desktop.tray {
         return Subtitle::NoTray;
@@ -241,7 +247,8 @@ pub(crate) enum Effect {
     HideIdle,
     /// [`Close::Quit`].
     Quit,
-    /// [`Close::StopAndQuit`].
+    /// "Stop Test and Close": the run stops as "the window was closed", then Cautes quits once it
+    /// has ended.
     StopAndQuit,
     /// Open the alert "A Test Is Running" of the attempt, or update the one open in place.
     ShowAlert {
@@ -259,8 +266,8 @@ pub(crate) enum Effect {
 /// The moment of a close attempt, as the application sees it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct Situation {
-    /// "Closing the Window During a Test".
-    pub(crate) preference: ClosePreference,
+    /// What the close is to do.
+    pub(crate) on_close: OnClose,
     /// Whether a tray shows Cautes's icon now.
     pub(crate) tray: bool,
     /// The live run, if any.
@@ -283,7 +290,7 @@ struct Attempt {
     id: AttemptId,
     /// The live run it is bound to, if any.
     run: Option<RunToken>,
-    preference: ClosePreference,
+    on_close: OnClose,
     /// Its reply so far.
     reply: Background,
     /// Whether it sent its one request.
@@ -326,7 +333,7 @@ impl Attempts {
         self.current = Some(Attempt {
             id,
             run: situation.run,
-            preference: situation.preference,
+            on_close: situation.on_close,
             reply: known,
             requested: false,
             alert: None,
@@ -367,7 +374,7 @@ impl Attempts {
                     offer_background,
                 } => (body, offer_background),
                 Close::Request | Close::Wait => (body, offer),
-                Close::HideIdle | Close::Quit | Close::StopAndQuit => (body, false),
+                Close::HideIdle | Close::Quit => (body, false),
             };
             if (new_body, new_offer) == (body, offer) {
                 return Vec::new();
@@ -441,7 +448,7 @@ impl Attempts {
                 // same alert again.
                 current.consented = true;
                 current.alert = None;
-                current.preference = ClosePreference::KeepTesting;
+                current.on_close = OnClose::Hide;
                 self.decide(situation)
             }
         }
@@ -484,11 +491,11 @@ impl Attempts {
             background: current.reply,
         };
         let run = situation.run();
-        let mut decided = close(current.preference, desktop, run);
+        let mut decided = close(current.on_close, desktop, run);
         // Each attempt sends at most one request: a second would be another prompt.
         if decided == Close::Request && current.requested {
             decided = close(
-                current.preference,
+                current.on_close,
                 Desktop {
                     background: Background::Failed,
                     ..desktop
@@ -530,10 +537,6 @@ impl Attempts {
             Close::Quit => {
                 self.current = None;
                 vec![Effect::Quit]
-            }
-            Close::StopAndQuit => {
-                self.current = None;
-                vec![Effect::StopAndQuit]
             }
         }
     }

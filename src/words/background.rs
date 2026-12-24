@@ -79,17 +79,17 @@ pub(crate) fn stop_and_quit() -> String {
     gettextrs::gettext("Stop and Quit")
 }
 
-/// The subtitle of "Closing the Window During a Test".
+/// The subtitle of "Run in the Background".
 pub(crate) fn subtitle(subtitle: Subtitle) -> String {
     match subtitle {
-        Subtitle::Reachable => {
-            gettextrs::gettext("Cautes stays reachable through its icon in the top bar.")
-        }
+        Subtitle::Reachable => gettextrs::gettext(
+            "Closing the window hides Cautes in the top bar instead of quitting. When off, Cautes asks during a test.",
+        ),
         Subtitle::NoTray => gettextrs::gettext(
-            "Not available on this desktop: it has no tray. Cautes asks instead.",
+            "Not available on this desktop: it has no tray. Closing the window quits Cautes, which asks first during a test.",
         ),
         Subtitle::NotAllowed => gettextrs::gettext(
-            "Not available on this desktop: background running is not allowed. Cautes asks instead.",
+            "This desktop did not allow it when Cautes last asked. Cautes asks again the next time its window is about to hide.",
         ),
     }
 }
@@ -109,7 +109,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_bodies_of_the_alert_are_ui_mds() {
+    fn the_bodies_of_the_alert_and_the_subtitles_are_ui_mds() {
         assert_eq!(
             running_body(AskBody::Choose),
             "Closing the window ends the test unless Cautes keeps it running in the background."
@@ -124,7 +124,15 @@ mod tests {
         );
         assert_eq!(
             subtitle(Subtitle::Reachable),
-            "Cautes stays reachable through its icon in the top bar."
+            "Closing the window hides Cautes in the top bar instead of quitting. When off, Cautes asks during a test."
+        );
+        assert_eq!(
+            subtitle(Subtitle::NoTray),
+            "Not available on this desktop: it has no tray. Closing the window quits Cautes, which asks first during a test."
+        );
+        assert_eq!(
+            subtitle(Subtitle::NotAllowed),
+            "This desktop did not allow it when Cautes last asked. Cautes asks again the next time its window is about to hide."
         );
     }
 }
