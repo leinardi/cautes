@@ -67,7 +67,7 @@ make meson-run     # meson devenv -C _build ./src/cautes: run uninstalled
 make meson-install # meson install -C _build
 make demo-check    # the demo's actions on the real window, on a private headless weston
 
-make flatpak-build # Devel Flatpak into _flatpak/repo via org.flatpak.Builder (meson test: engine self-test)
+make flatpak-build # Devel Flatpak into _flatpak/repo via org.flatpak.Builder (meson test: engine tests)
 make flatpak-install  # the same without meson test (FLATPAK_TESTS=1 runs it), installed for the user
 make flatpak-bundle   # _flatpak/com.leinardi.Cautes.Devel.flatpak
 make smoke-test    # flatpak-bundle, then launch it on a headless weston: window mapped, app.quit, exit 0
@@ -178,8 +178,8 @@ Run before considering an edit done. `make check` applies to every row.
 | a `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml`, `deny.toml` | `make verify`, `make rust-deny` (network) |
 | `**/*.blp`, `meson.build`, `meson.options`, `src/meson.build`, `data/**`, `po/**` | `make meson-test`, `cargo test --locked -p meta --test translations`, `make check` (blueprint and meson format hooks); `make meson-run` when the change is visible |
 | `meson.build`, `data/com.leinardi.Cautes.metainfo.xml.in.in` (the version) | `cargo test --locked -p meta --test version` |
-| `build-aux/*.json`, `build-aux/modules/**`, `build-aux/patches/**` | `make flatpak-lint-manifest`, `make flatpak-build` (engine self-test, strict), `make smoke-test`, `make flatpak-build-stable` |
-| `tests/engine-selftest.sh`, `tests/meson.build` | `make flatpak-build` (it runs only there) |
+| `build-aux/*.json`, `build-aux/modules/**`, `build-aux/patches/**` | `make flatpak-lint-manifest`, `make flatpak-build` (engine tests, strict), `make smoke-test`, `make flatpak-build-stable` |
+| `tests/engine-selftest.sh`, `tests/engine-report.sh`, `tests/meson.build` | `make flatpak-build` (it runs only there) |
 | `scripts/smoke-test.sh` | `make smoke-test`; once a release is published, `scripts/smoke-test.sh --stable X.Y.Z` |
 | `scripts/demo-check.sh`, `src/demo/**`, `src/application.rs`, `src/window.rs` | `make demo-check` |
 | `scripts/demo-capture.sh`, `src/demo/capture/**`, a view or card the manifest shows | `make demo-capture`, twice: the shots byte-identical |

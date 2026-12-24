@@ -19,7 +19,7 @@
 //! Every CI gate is required: each job of ci.yaml that is a gate rather than an annotation is
 //! needed by `ci-result`, the one required check, and `pre-commit-all` skips only the hooks that
 //! needed jobs run instead. The cargo-test hook is split between two jobs, and together they test
-//! every workspace member.
+//! every workspace member; the packages that ship are tested on every architecture that ships.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -35,6 +35,8 @@ const FLATPAK_JOB: &str = "flatpak";
 /// The jobs that share the cargo-test hook: sdk-checks tests the packages that need the GNOME SDK,
 /// meta the meta-tests, which read the git checkout.
 const CARGO_TEST_JOBS: [&str; 2] = [SDK_JOB, META_JOB];
+/// The runners of the architectures Cautes ships for, x86-64 and aarch64: sdk-checks runs on both.
+const SHIPPED_RUNNERS: [&str; 2] = ["ubuntu-26.04", "ubuntu-26.04-arm"];
 
 /// For each hook `pre-commit-all` may skip, the ci.yaml jobs that run it instead. A skip is only
 /// safe when every one of those jobs exists and `ci-result` needs it.
@@ -91,7 +93,7 @@ const ANNOTATE_ONLY_JOBS: [&str; 5] = [
 ];
 
 /// One job of the workflow: the jobs it needs, the `SKIP` value of each of its steps, the shell
-/// its steps run and the actions they use.
+/// its steps run, the actions they use and the runners of its matrix.
 #[derive(Debug, Default)]
 struct Job {
     needs: Vec<String>,
@@ -101,6 +103,8 @@ struct Job {
     runs: Vec<String>,
     /// The actions the steps use, without their `@ref`.
     uses: Vec<String>,
+    /// The `runner` of each entry of its matrix, when it runs on `matrix.runner`.
+    runners: BTreeSet<String>,
 }
 
 /// The part of ci.yaml these checks read, by job name.
@@ -147,6 +151,15 @@ fn parse_ci(content: &str) -> BTreeMap<String, Job> {
                 .filter_map(|step| step.get("uses")?.as_str()?.split('@').next())
                 .map(str::to_owned)
                 .collect();
+            let runners = (job.get("runs-on").and_then(Value::as_str)
+                == Some("${{ matrix.runner }}"))
+            .then(|| job["strategy"]["matrix"]["include"].as_sequence())
+            .flatten()
+            .into_iter()
+            .flatten()
+            .filter_map(|entry| entry["runner"].as_str())
+            .map(str::to_owned)
+            .collect();
             let condition = job.get("if").and_then(Value::as_str).map(str::to_owned);
             Some((
                 name.as_str()?.to_owned(),
@@ -156,6 +169,7 @@ fn parse_ci(content: &str) -> BTreeMap<String, Job> {
                     skips,
                     runs,
                     uses,
+                    runners,
                 },
             ))
         })
@@ -303,6 +317,19 @@ fn cargo_test_split_problems(
     problems
 }
 
+/// Each runner of `SHIPPED_RUNNERS` that sdk-checks, which tests the packages that ship, does not
+/// run on.
+fn architecture_problems(jobs: &BTreeMap<String, Job>) -> Vec<String> {
+    let Some(job) = jobs.get(SDK_JOB) else {
+        return vec![format!("the CI workflow has no {SDK_JOB} job")];
+    };
+    SHIPPED_RUNNERS
+        .iter()
+        .filter(|runner| !job.runners.contains(**runner))
+        .map(|runner| format!("the {SDK_JOB} job does not run on {runner}"))
+        .collect()
+}
+
 /// The package names of the workspace members.
 fn workspace_packages() -> BTreeSet<String> {
     let parse = |relative: &str| -> toml::Table {
@@ -406,6 +433,26 @@ fn cargo_test_jobs_cover_the_workspace() {
     );
     let problems = cargo_test_split_problems(&parse_ci(&repo::read(CI_WORKFLOW)), &members);
     assert!(problems.is_empty(), "{}", problems.join("\n"));
+}
+
+/// The packages that ship are tested on every architecture that ships; without the aarch64 entry of
+/// the matrix, or without the matrix, the check fails.
+#[test]
+fn shipped_packages_are_tested_on_every_architecture() {
+    let workflow = repo::read(CI_WORKFLOW);
+    let problems = architecture_problems(&parse_ci(&workflow));
+    assert!(problems.is_empty(), "{}", problems.join("\n"));
+
+    let broken = workflow.replace("runner: ubuntu-26.04-arm", "runner: ubuntu-26.04");
+    let problems = architecture_problems(&parse_ci(&broken));
+    assert!(
+        problems.len() == 1 && problems[0].contains("ubuntu-26.04-arm"),
+        "{problems:#?}"
+    );
+    let problems = architecture_problems(&parse_ci(
+        "jobs:\n  sdk-checks:\n    runs-on: ubuntu-26.04\n    steps: []\n",
+    ));
+    assert_eq!(problems.len(), SHIPPED_RUNNERS.len(), "{problems:#?}");
 }
 
 /// The negative control of the three checks above.

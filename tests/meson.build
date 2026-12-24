@@ -13,4 +13,17 @@ if get_option('engine_selftest')
         timeout: 1800,
         is_parallel: false,
     )
+
+    # The bundled Mlucas through the application's own guard, report FIFO and parser. cargo_tests is
+    # off in the builds that have the engines, and CI's sdk-checks has none, so this one test of the
+    # engine crate is run here (strict by the same variable).
+    test(
+        'engine-report',
+        find_program('engine-report.sh'),
+        args: [cargo, 'test', cargo_options, '-p', 'engine'],
+        env: cargo_vars,
+        # Mostly the build of the test binary.
+        timeout: 1800,
+        is_parallel: false,
+    )
 endif

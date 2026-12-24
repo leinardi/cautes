@@ -97,9 +97,11 @@ jobs:
       # Flathub runs the tests of the app module; the stable manifest leaves them off for a plain
       # local build, so the gate builds a copy that turns them on, with the engine self-test, which
       # meson registers only with engine_selftest, strict as in the Devel manifest: an engine that
-      # cannot run fails it rather than skipping. cargo_tests is off, as in the Devel manifest: CI has run
-      # cargo test on the commit gated, and its release-profile build would be most of the gate's time. The first modules are file names (strings), so
-      # only the object entries are matched by name.
+      # cannot run fails it rather than skipping. engine_selftest also registers the test of the
+      # bundled Mlucas through the guard and the report FIFO. cargo_tests is off, as in the Devel
+      # manifest: CI has run cargo test on the commit gated, on both architectures, and its
+      # release-profile build would be most of the gate's time. The first modules are file names
+      # (strings), so only the object entries are matched by name.
       - name: Write the gate manifest
         run: |
           set -euo pipefail
@@ -132,9 +134,10 @@ jobs:
           keep-build-dirs: true
 
       # meson test passing is not enough: without engine_selftest it would pass with no self-test
-      # at all. Its log must hold exactly one cautes:engine-selftest (meson names a test by its
-      # project), passed, and no cautes:cargo-test, which cargo_tests=false leaves out.
-      - name: Check that the engine self-test ran and passed
+      # at all. Its log must hold exactly one cautes:engine-selftest and one
+      # cautes:engine-report (meson names a test by its project), passed, and no cautes:cargo-test,
+      # which cargo_tests=false leaves out.
+      - name: Check that the engine tests ran and passed
         run: |
           set -euo pipefail
           mapfile -t logs < <(find .flatpak-builder/build -path '.flatpak-builder/build/cautes-*/*/meson-logs/testlog.json' -print)
@@ -143,9 +146,10 @@ jobs:
             exit 1
           fi
           jq -s -e '([.[] | select(.name == "cautes:engine-selftest")] | length == 1 and .[0].result == "OK")
+                    and ([.[] | select(.name == "cautes:engine-report")] | length == 1 and .[0].result == "OK")
                     and ([.[] | select(.name == "cautes:cargo-test")] | length == 0)' \
             "${logs[0]}" >/dev/null || {
-            echo "The engine self-test did not run or did not pass, or cargo-test ran:" >&2
+            echo "An engine test did not run or did not pass, or cargo-test ran:" >&2
             jq -s -c '.[] | {name, result}' "${logs[0]}" >&2
             exit 1
           }

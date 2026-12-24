@@ -540,6 +540,10 @@ fn guard_problems(workflows: &Workflows) -> Vec<String> {
             r#"select(.name == "cautes:engine-selftest")] | length == 1 and .[0].result == "OK""#,
             "check that the engine self-test ran and passed",
         ),
+        (
+            r#"select(.name == "cautes:engine-report")] | length == 1 and .[0].result == "OK""#,
+            "check that the bundled Mlucas was tested through the report FIFO",
+        ),
     ] {
         if !gate_runs.contains(part) {
             problems.push(format!("the gate does not {what}"));
@@ -947,9 +951,9 @@ fn guard_breaks() -> Vec<Break> {
             gate_steps("Point the screenshots"),
         ),
         (
-            "the gate without the self-test check",
+            "the gate without the check of the engine tests",
             vec!["gate", "jobs", "build", "steps"],
-            gate_steps("Check that the engine self-test"),
+            gate_steps("Check that the engine tests"),
         ),
         (
             "the gate from the cache",

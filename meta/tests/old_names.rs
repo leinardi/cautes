@@ -55,7 +55,6 @@ const ALLOWED: &[Allowed] = &[
     Allowed::Section("docs/getting-started.md", "## Coming from GST"),
     Allowed::Section("docs/internal/release.md", "## The submission of 1.0.0"),
     Allowed::Section("docs/internal/roadmap.md", "## M8: `1.0.0`"),
-    Allowed::Section("RELEASING.md", "## `1.0.0`, the first release (once)"),
     Allowed::Line(
         "data/com.leinardi.Cautes.metainfo.xml.in.in",
         "<id>com.leinardi.gst</id>",

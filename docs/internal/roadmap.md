@@ -1450,8 +1450,23 @@ directory to the new ID and left a symlink under the old one. The 77 files 0.7.7
 unchanged, and Cautes listed no runs. The headless 0.7.7 wrote its files and then crashed loading an
 icon, probably because the private bus has no Flatpak portal; that does not touch the move.
 
-Of the gate below, no machine was switched off during a test: an accepted gap. What stands in for it
-is the `flatpak kill` during Core by Core recorded in M7.5's Result, which left the run Interrupted.
+The gate below, item by item:
+
+- The demo shows every state of the brief, in 748 shots that two runs of `make demo-capture` gave
+  byte-identical. That someone looked through all of them is not recorded: the maintainer looked at
+  the application by hand, on the Devel Flatpak, on Flathub's test build and on the published one.
+- No machine was switched off during a test: a gap the maintainer accepted on 2026-12-24. What
+  stands in for it is the `flatpak kill` during Core by Core in M7.5's Result, which left the run
+  Interrupted.
+- The upstream reports were checked against the pins in task 5, and the Mlucas pin moved once more
+  after `1.0.1`, to `0149b46` (#30), with the radix sweep passed on both architectures
+  ([run 50616860327](https://github.com/leinardi/cautes/actions/runs/50616860327); its failed job is
+  the capture of the runner's sensors, fixed in #31).
+- The published `1.0.1` installs `share/licenses/com.leinardi.Cautes/{cautes,mlucas,opendcdiag}`,
+  and the About dialog has a legal section for each engine.
+- Flathub's review left nothing open for `1.0.1`. It asked for conditional permissions, then to keep
+  the current ones while Flathub settles how: `--share-if=ipc:!has-wayland` beside
+  `fallback-x11` is the plan, once `flatpak-builder-lint` accepts it.
 
 ### Gate for `1.0.0`
 

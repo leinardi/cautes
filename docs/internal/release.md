@@ -168,13 +168,15 @@ manifest whose `cautes` module has `run-tests` on, `-Dengine_selftest=true` and
 arguments, as the Devel manifest has them; the first two modules are file names, so the filter
 matches the `cautes` module among the object entries only. `run-tests` alone would not register the
 self-test, so the job reads meson's `testlog.json` in the kept build directory and fails unless it
-holds exactly one `cautes:engine-selftest`, passed, and no `cautes:cargo-test`. `cargo test` is left
-out because `release-on-merge` has already waited for `ci.yaml` on the same commit, whose
-`sdk-checks` job runs it, and its release-profile build took 559 s of the gate's 23 minutes on
-x86_64 in `1.0.1`. The build is uncached: a module restored from the cache is not built again and
-its tests would not run. Then `flatpak-builder-lint` checks the manifest and the exported
-repository. Off the trunk (a dry run of a branch), the metainfo's screenshot URLs are pointed at the
-commit, so its own screenshots are mirrored.
+holds exactly one `cautes:engine-selftest` and one `cautes:engine-report`, passed, and no
+`cautes:cargo-test`. `engine-report` is the one test of the `engine` crate that needs the engines:
+the bundled Mlucas started by the guard, its report read from the FIFO and parsed. The rest of
+`cargo test` is left out because `release-on-merge` has already waited for `ci.yaml` on the same
+commit, whose `sdk-checks` job runs it on both architectures, and its release-profile build took 559
+s of the gate's 23 minutes on x86_64 in `1.0.1`. The build is uncached: a module restored from the
+cache is not built again and its tests would not run. Then `flatpak-builder-lint` checks the
+manifest and the exported repository. Off the trunk (a dry run of a branch), the metainfo's
+screenshot URLs are pointed at the commit, so its own screenshots are mirrored.
 
 The timeouts come from the first dry run (`0.99.0`, 2026-12-09). It measured the gate at 19 min
 28 s on x86_64 and 11 min 19 s on aarch64, of which `cautes:cargo-test` took 366 s and 307 s and

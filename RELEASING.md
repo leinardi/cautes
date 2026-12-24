@@ -8,25 +8,7 @@ key on GitHub (the Flathub branches are pushed over SSH; `FLATHUB_URL=https://..
 setup-git` works too), plus `jq`, `curl` and GNU `tar`. Run everything from the trunk, `main`,
 up to date.
 
-## `1.0.0`, the first release (once)
-
-The application is renamed Cautes, `com.leinardi.Cautes`, so `1.0.0` goes to Flathub as a new
-application and `com.leinardi.gst` is then rebased onto it: the steps are in
-[docs/internal/release.md, "The submission of
-1.0.0"](docs/internal/release.md#the-submission-of-100):
-
-```bash
-make release VERSION=1.0.0 FLATHUB=none   # dispatch, bump PR, [y/N] merge, publish; nothing on Flathub
-```
-
-then the submission by hand. Once Flathub published it, the publication checkpoint:
-
-```bash
-gh workflow run stable-check.yaml -f version=1.0.0   # x86-64 and aarch64 runners
-scripts/smoke-test.sh --stable 1.0.0                 # the development machine
-```
-
-## A release (after `1.0.0`)
+## A release
 
 ```bash
 make release-dry-run [VERSION=X.Y.Z]  # optional: the dry run of the current branch
