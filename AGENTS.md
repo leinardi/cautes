@@ -36,14 +36,14 @@ both with the engine modules (`build-aux/modules/`, Mlucas with the patches in
 `.github/workflows/ci.yaml`: pre-commit on every file, the meta-tests, cargo-deny, the Devel Flatpak
 with `meson test` and the smoke test on x86-64 and aarch64, the stable build, and the checks that
 need the GNOME SDK; its `ci-result` job is the one required check. It allows two skipped jobs only:
-the advisory audit, on a change that touches no dependency input (`.github/ci-changes.rules`), a push
-or a dispatch; and `conventional-commits`, on a push or a dispatch. Releases use the pipeline shared
-with GX52 ([shared-code.md](docs/internal/shared-code.md)): `release.yaml` opens the bump pull request,
-`release-publish.yaml` tags and publishes its merge after the shared gate (`flatpak-release-gate`,
-with `scripts/check-engine-tests.sh`) and the shared Flathub check (`flathub-check`, the payload of
-`scripts/flathub-manifest.sh`), and `make release` (`scripts/release.sh`) drives it all with the
-maintainer's `gh` login; the Flathub pull requests are the maintainer's
-(`scripts/flathub-release.sh`). All of it reads the application's names from
+the advisory audit, on a change that touches no dependency input (`.github/ci-changes.rules`), a
+push or a dispatch; and `conventional-commits`, on a push or a dispatch. Releases use the pipeline
+shared with GX52 ([shared-code.md](docs/internal/shared-code.md)): `release.yaml` opens the bump
+pull request, `release-publish.yaml` tags and publishes its merge after the shared gate
+(`flatpak-release-gate`, with `scripts/check-engine-tests.sh`) and the shared Flathub check
+(`flathub-check`, the payload of `scripts/flathub-manifest.sh`), and `make release`
+(`scripts/release.sh`) drives it all with the maintainer's `gh` login; the Flathub pull requests are
+the maintainer's (`scripts/flathub-release.sh`). All of it reads the application's names from
 `build-aux/release.conf`. The first release was a new submission to Flathub, made by hand. The
 commands are in [`RELEASING.md`](RELEASING.md), the rest in
 [`docs/internal/release.md`](docs/internal/release.md).
