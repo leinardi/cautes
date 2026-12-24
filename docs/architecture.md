@@ -1649,26 +1649,28 @@ As GX52, with what a test adds:
   an error or a failed response: its success is what makes the `Close` necessary).
 - **Closing the window** (`src/background.rs`, pure, and `src/application/background.rs`): the
   window hides rather than being destroyed, so "Show Cautes" returns to the same Test view, sensor
-  feed and open result; its state is saved at every hide. With no run it hides and a hold keeps
-  Cautes in the tray where there is a tray and the right to run in the background, and Cautes quits
-  otherwise. During a run the preference decides, as ui.md orders it: "Stop the test" stops; with
-  no tray, or "Ask", the alert "A Test Is Running" asks; "Keep testing in the background" hides on a
-  grant. The background right is one of `Unasked`, `Pending`, `Allowed`, `Denied`, `Failed`
-  and `Unsupported`. An unsandboxed Cautes is `Unsupported`, since the portal watches only
-  sandboxed apps, and hides without asking; so does a portal without the Background interface.
-  A sandboxed Cautes hides only on the `Allowed` of the close attempt itself: the permission can be
-  "ask", which prompts on every request, so a request is sent only when the window is about to
-  hide, once per close attempt, never at start-up or at a run's start, with `autostart` off. The
-  last reply feeds only Preferences' subtitle. Each close is an attempt bound to its run; a newer
-  close, "Keep Window Open", the alert closed, a quit, the run's end and the window shown again
-  cancel it, and its open request is withdrawn. A request waits for the one before it to be over,
-  so at most one prompt is ever open, and a prompt still open at Cautes's 120 s deadline is
-  withdrawn and counts as `Failed`. "Keep testing in the background" waits up to 2 s for the
-  reply with the window shown, then asks with the "still asking" body; a reply that comes while
-  the alert is open updates it in place, and never hides the window by itself. Every hide checks
-  the tray at that moment: gone, the window stays and the no-tray alert opens, or Cautes quits with
-  no run. A right revoked while the window is hidden is the portal's to act on: if it ends Cautes,
-  the run is found as interrupted at the next start, as any killed run.
+  feed and open result; its state is saved at every hide. "Run in the Background", off by default,
+  decides (`OnClose`). Off, a close with no run quits and requests nothing, and during a run the
+  alert "A Test Is Running" asks, before any request. On, a close with no run hides and a hold keeps
+  Cautes in the tray where there is a tray and the right to run in the background, and quits
+  otherwise; during a run it hides on a grant, and asks with no tray or no right. A run that ends
+  while the window is hidden leaves Cautes in the tray, its hidden window keeping it alive, whatever
+  the switch says. The background right is one of `Unasked`, `Pending`, `Allowed`, `Denied`,
+  `Failed` and `Unsupported`. An unsandboxed Cautes is `Unsupported`, since the portal watches only
+  sandboxed apps, and hides without asking; so does a portal without the Background interface. A
+  sandboxed Cautes hides only on the `Allowed` of the close attempt itself: the permission can be
+  "ask", which prompts on every request, so a request is sent only when the window is about to hide,
+  once per close attempt, never at start-up or at a run's start, with `autostart` off. The last
+  reply feeds only Preferences' subtitle. Each close is an attempt bound to its run; a newer close,
+  "Keep Window Open", the alert closed, a quit, the run's end and the window shown again cancel it,
+  and its open request is withdrawn. A request waits for the one before it to be over, so at most
+  one prompt is ever open, and a prompt still open at Cautes's 120 s deadline is withdrawn and
+  counts as `Failed`. With the switch on a close waits up to 2 s for the reply with the window
+  shown, then asks with the "still asking" body; a reply that comes while the alert is open updates
+  it in place, and never hides the window by itself. Every hide checks the tray at that moment:
+  gone, the window stays and the no-tray alert opens, or Cautes quits with no run. A right revoked
+  while the window is hidden is the portal's to act on: if it ends Cautes, the run is found as
+  interrupted at the next start, as any killed run.
 - **Tray**: `ksni`, a model behind a mutex, the menu rebuilt on request (`src/tray.rs`): show or
   hide first, then the state of the run and the package temperature, both disabled, then "Stop
   Test", "Stopping…" or the submenu "Start" of the built-in starts, then Quit. The model is pure
@@ -1680,7 +1682,9 @@ As GX52, with what a test adds:
   (`src/tray/lifecycle.rs`) and the end of a click's launch over `gtk_shell1`
   (`src/tray/launch.rs`). Whether a host shows the icon is what the close decisions read as "a
   tray"; a host lost while the window is hidden shows the window. "Hide Cautes" closes the window's
-  dialogs, then closes it as its close button does (ui.md, rule 55). The demo starts no tray: its
+  dialogs, then starts a close attempt as if "Run in the Background" were on
+  (`Application::hide_where_allowed`; ui.md, rule 55). It does not go through the window's
+  `close-request`, so it applies a quit decided at once itself. The demo starts no tray: its
   tray is the model, published while its switch "Tray Available" is on.
 - **Notifications** (`src/notify.rs`): `gio::Notification` for the end of a run, the first error, a
   safety stop, and every time the window hides while the test goes on. Each kind has one stable
@@ -2063,32 +2067,30 @@ GSETTINGS_BACKEND=memory meson devenv -C _build ./src/cautes demo --machine d --
   a run the machine froze in stops writing at its moment, without a result.
 - **The review controls** are the properties of one object (`demo::controls::Demo`), each with a
   property action `app.demo-<property>`, in a "Demo" section at the top of the primary menu:
-  machine, state, the simulation's speed (1×, 10×, 60×, 600×), the four "Before the Start"
-  switches, "Window and Desktop" ("Tray Available" and "Background Running Allowed", both on by
-  default, with "Close the Window", `app.demo-close-window`, the close button while the window is
-  shown), "Narrow Window" (400 × 820, the wide window 1220 × 856) and the style; what the panel
-  injects into the running test and its safety stops and freeze are the application's action
-  `app.demo-simulate` (`demo::simulate`), each checked against the run of the shown machine and
-  refused with the panel's line of ui.md, shown as a toast.
-  The demo spawns no tray and asks no portal: "Tray Available" is whether the desktop shows a tray,
-  whose model is published but served to no host, "Background Running Allowed" answers every close
-  attempt, and the notifications go to the recording. Since no host shows the icon and the demo is
-  not the single instance, a second launch cannot reach a hidden window either: outside the capture
-  and the checks, which click the tray through the code, a hidden window is shown again after 5 s
-  with a toast that says why.
-  Choosing a state or a machine resets the base of ui.md (the window shown on the Test view's main
-  page, no close attempt and no notification left, the switches off but the desktop's on, no card
-  dismissed, the close preference and the temperature stop at their defaults) and writes the
-  machine's
-  history again off the main thread, the last choice winning: the jobs run one at a time, and one
-  that is no longer the last stops before it touches the files. A run that plays goes first: the
-  demo lets it go at once (its record left without a result) and waits until its session returned;
-  its record's writer (`WriterDone`) goes to a slot the reseed drains under its lock, waiting for
-  each writer to exit, even past the save bound, before it removes the directory, whichever choice
-  took the writer. Choices made meanwhile collapse to the last, and a start in the Test view is a
-  choice too: it takes a ticket, is prepared under the same lock, and plays only if no later choice
-  was made. States 6 to 13 and 16 to 19 then play the state's run; 16 and 17 close the window once
-  the run stands at its moment, state 16 with a tray (hidden, "Cautes Keeps Testing"), state 17 with
+  machine, state, the simulation's speed (1×, 10×, 60×, 600×), the four "Before the Start" switches,
+  "Window and Desktop" ("Tray Available" and "Background Running Allowed", both on by default, with
+  "Close the Window", `app.demo-close-window`, the close button while the window is shown), "Narrow
+  Window" (400 × 820, the wide window 1220 × 856) and the style; what the panel injects into the
+  running test and its safety stops and freeze are the application's action `app.demo-simulate`
+  (`demo::simulate`), each checked against the run of the shown machine and refused with the panel's
+  line of ui.md, shown as a toast. The demo spawns no tray and asks no portal: "Tray Available" is
+  whether the desktop shows a tray, whose model is published but served to no host, "Background
+  Running Allowed" answers every close attempt, and the notifications go to the recording. Since no
+  host shows the icon and the demo is not the single instance, a second launch cannot reach a hidden
+  window either: outside the capture and the checks, which click the tray through the code, a hidden
+  window is shown again after 5 s with a toast that says why. Choosing a state or a machine resets
+  the base of ui.md (the window shown on the Test view's main page, no close attempt and no
+  notification left, the switches off but the desktop's on, no card dismissed, "Run in the
+  Background" and the temperature stop at their defaults) and writes the machine's history again off
+  the main thread, the last choice winning: the jobs run one at a time, and one that is no longer
+  the last stops before it touches the files. A run that plays goes first: the demo lets it go at
+  once (its record left without a result) and waits until its session returned; its record's writer
+  (`WriterDone`) goes to a slot the reseed drains under its lock, waiting for each writer to exit,
+  even past the save bound, before it removes the directory, whichever choice took the writer.
+  Choices made meanwhile collapse to the last, and a start in the Test view is a choice too: it
+  takes a ticket, is prepared under the same lock, and plays only if no later choice was made.
+  States 6 to 13 and 16 to 19 then play the state's run; once the run stands at its moment, 16 hides
+  the window as "Hide Cautes" does, with a tray ("Cautes Keeps Testing"), and 17 closes it with
   "Tray Available" off (the alert "A Test Is Running"). "Freeze the Machine" also shows the window
   and removes the notifications. The switches a state turns on are not simulations in the run let
   go.
@@ -2121,11 +2123,13 @@ GSETTINGS_BACKEND=memory meson devenv -C _build ./src/cautes demo --machine d --
   pages of M6b on A as `--result` and `--dialog` do: Core by Core's page with its share dialog and
   "Delete This Result?", the alert of "Clear History…", About's "Troubleshooting", and state 13's
   run through "Open Result". Another (`demo::check::desktop`) follows the desktop: Preferences'
-  subtitle with the switches, an idle close into the tray, state 16's notification and tray model,
+  subtitle with the switches, an idle window hidden by a close and by "Hide Cautes", state 16's
+  notification and tray model,
   the tray's "Show Cautes", "Hide Cautes" and "Stop Test", "Stop Test" from the notification and
-  "Stopping…", Quit while hidden, a close with "Ask" and with neither a tray nor the right,
-  a freeze while hidden, state 17, and the preference "Stop the test" ending the run and the
-  window.
+  "Stopping…", Quit while hidden, a close with "Run in the Background" off and on, with a tray,
+  without one and without the right, a freeze while hidden, state 17, "Stop Test and Close" ending
+  the run and the window, and an idle Cautes quitting on a close and on a "Hide Cautes" that the
+  desktop denies.
 - **The capture** `cautes demo --capture <dir>` (`src/demo/capture/`, taken over from GX52's
   screenshot mode) takes the shots of one manifest, a table in the code that lists each state with
   the machines it applies to; checking it rejects a machine the state never shows on (state 14 is
@@ -2185,8 +2189,8 @@ GSETTINGS_BACKEND=memory meson devenv -C _build ./src/cautes demo --machine d --
   state 17 on every machine, ready once its run stands at its moment and the alert of a desktop
   with no tray shows its two responses; `quit-running` ("Quit and Stop the Test?") over state 7 on
   A; and Preferences on A with the scenarios `no-tray` and `background-denied`, each ready once
-  the subtitle of "Closing the Window During a Test" is the desktop's. `--dialog close-running`
-  ("A Test Is Running" with the preference "Ask": its body and three responses) and `quit-running`
+  the subtitle of "Run in the Background" is the desktop's. `--dialog close-running`
+  ("A Test Is Running" with that switch off: its body and three responses) and `quit-running`
   open by hand over the live run of state 6, 7 or 8, and the arguments refuse them over any other
   state; `close-running` has no shot, being outside the plan's table of M7, which captures that
   alert as state 17's.
@@ -2322,10 +2326,16 @@ Left open on purpose, each settled by the first task that needs it:
   17), so the first-error notification says that the test continues and offers "Stop Test"; only
   "Stop at the first error" gives "The test stops." without "Stop Test" (ui.md, "Still differs from
   the decisions").
-- **"Hide Cautes" is a close** (M7). ui.md's rule 55 said that "Hide Cautes" never stops a test,
-  while its tray menu says that it does exactly what closing the window does; M7's plan took the
-  menu's reading, so one path decides every hide, and rule 55 now says so. With the preference "Stop
-  the test", "Hide Cautes" during a run stops it and quits.
+- **Closing the window quits** (decided by the maintainer on 2026-12-24, after 1.0.1). An idle
+  Cautes used to stay in the tray wherever the desktop allowed it, and no preference turned that
+  off. "Run in the Background", off by default, replaces the choice "Closing the Window During a
+  Test", and its value "Stop the test", which ended a run without a question, is retired: the
+  alert's "Stop Test and Close" does the same. The key is new (`run-in-background`) and an earlier
+  choice is not carried over, since "Keep testing in the background" was the default.
+- **"Hide Cautes" hides** (same decision). In M7 it was a close, so with "Stop the test" it stopped
+  the run. With closing now quitting by default, a menu item called "Hide" that quit an idle Cautes
+  would be wrong, so it hides whatever the switch says and falls back to what a close does only
+  where the desktop does not allow it.
 - **An alert closed unanswered is asked again** (M7). "Hide Cautes" closes every dialog without an
   answer, and libadwaita does not end `choose` for an alert closed that way, so "Stop the Test?"
   and "Quit and Stop the Test?" are asked again when the one stored is no longer on screen, and only
@@ -2333,8 +2343,8 @@ Left open on purpose, each settled by the first task that needs it:
 - **The demo's desktop** (M7). The demo runs in a private D-Bus session that activates nothing, so
   it spawns no `ksni` and asks no portal: two switches of "Window and Desktop" stand for the tray
   host and the background right, the tray is the published model and the notifications the
-  recording. States 16 and 17 close the window themselves once their run stands at its moment, so
-  "Cautes Keeps Testing" offers "Stop Test" as ui.md shows it.
+  recording. Once their run stands at its moment, state 16 hides the window as "Hide Cautes" does
+  and state 17 closes it, so "Cautes Keeps Testing" offers "Stop Test" as ui.md shows it.
 
 [gx52-reference]: https://github.com/leinardi/cautes/blob/main/docs/internal/research/02-gx52-reference.md
 [research]: https://github.com/leinardi/cautes/blob/main/docs/internal/research/README.md

@@ -40,8 +40,8 @@ it ran.
   Undervolt Check, or your own.
 - **Sensors, Hardware and History:** the machine's sensors, its processor and memory modules, and
   every past run with its result.
-- **Runs in the background:** a tray icon and notifications, and a question before a running test
-  is closed.
+- **Can run in the background:** a tray icon and notifications, and a question before a running
+  test is closed.
 - **Command line:** run a test or a sequence, read the sensors, the hardware and the history, and
   save a support report.
 
