@@ -473,7 +473,7 @@ a{color:var(--accent-color)}a:hover{color:var(--accent-color)}
               <x-import component-from-global-scope="Adw.ComboRow" title="When an Error Is Found" items="{{errItems}}" selected="{{errSel}}" on-select="{{onErr}}"></x-import>
             </x-import>
             <x-import component-from-global-scope="Adw.PreferencesGroup" title="Background">
-              <x-import component-from-global-scope="Adw.ComboRow" title="Closing the Window During a Test" subtitle="{{closeSub}}" items="{{closeItems}}" selected="{{closeSel}}" on-select="{{onCloseAction}}"></x-import>
+              <x-import component-from-global-scope="Adw.SwitchRow" title="Run in the Background" subtitle="{{runBgSub}}" active="{{runBg}}" on-toggle="{{onRunBg}}"></x-import>
             </x-import>
             <x-import component-from-global-scope="Adw.PreferencesGroup" title="Notifications">
               <x-import component-from-global-scope="Adw.SwitchRow" title="End of a Run" subtitle="With its verdict" active="{{prefs.notifEnd}}" on-toggle="{{onNotifEnd}}"></x-import>
@@ -2217,7 +2217,7 @@ var PRESETS = [
 ];
 function basePrefs() {
   return { unit: 'C', limit: { A: { on: false, value: null }, B: { on: true, value: null }, C: { on: true, value: null }, D: { on: false, value: null }, E: { on: false, value: null } },
-    stopOnBattery: true, onError: 'continue', closeAction: 'background', notifEnd: true, notifError: true, notifSafety: true, keep: 'forever', exportSerial: false, exportHost: false };
+    stopOnBattery: true, onError: 'continue', runInBackground: false, notifEnd: true, notifError: true, notifSafety: true, keep: 'forever', exportSerial: false, exportHost: false };
 }
 
 class Component extends DCLogic {
@@ -2480,15 +2480,15 @@ class Component extends DCLogic {
     return { id: 'close', heading: 'A Test Is Running', body: why, responses: resp, def: 'cancel', close: 'cancel' };
   }
   closeWindow() {
-    var s = this.state, r = liveRun(s);
+    var s = this.state, r = liveRun(s), canBg = s.trayHost && s.bgAllowed, bg = canBg && s.prefs.runInBackground;
     if (!s.windowShown) return;
-    if (!r) { this.setState({ windowShown: false, appRunning: s.trayHost && s.bgAllowed ? s.appRunning : false, alert: null }); return; }
-    var canBg = s.trayHost && s.bgAllowed;
-    if (s.prefs.closeAction === 'stop') { this.setState(Object.assign(this.finish(Object.assign({}, r, { events: r.events.concat([{ t: r.t, text: 'Stopped: the window was closed', g: 'stop', cls: 'is-warn' }]) }), 'stop', s), { windowShown: false, appRunning: false })); return; }
-    if (!canBg || s.prefs.closeAction === 'ask') { this.setState({ alert: this.closeAlert(canBg, canBg) }); return; }
-    /* sent whenever the window hides during a run, whatever the notification switches */
-    this.setState({ windowShown: false, notifs: [this.bgNotif(MACH[r.mk], r)].concat(s.notifs).slice(0, 3) });
+    if (!bg && r) { this.setState({ alert: this.closeAlert(canBg, canBg) }); return; }
+    if (!bg) { this.setState({ windowShown: false, appRunning: false, alert: null }); return; }
+    this.hideWindow();
   }
+  /* the window hides and Cautes stays in the tray, whatever the preference says; during a run the notification
+     is sent whatever the notification switches say */
+  hideWindow() { var s = this.state, r = liveRun(s); this.setState({ windowShown: false, alert: null, notifs: r ? [this.bgNotif(MACH[r.mk], r)].concat(s.notifs).slice(0, 3) : s.notifs }); }
   showWindow() { this.setState({ windowShown: true, appRunning: true }); }
   quit() { var s = this.state; if (liveRun(s)) { this.setState({ windowShown: true, alert: { id: 'quit', heading: 'Quit and Stop the Test?', body: 'The run ends as stopped, which is not a pass.', responses: [{ id: 'cancel', label: 'Cancel' }, { id: 'ok', label: 'Stop and Quit', appearance: 'destructive' }], def: 'cancel', close: 'cancel' } }); return; } this.setState({ windowShown: false, appRunning: false }); }
   onAlertResponse(id) {
@@ -2504,7 +2504,7 @@ class Component extends DCLogic {
     if (a.id === 'close') {
       var r = liveRun(s);
       if (id === 'ok' && r) this.setState(Object.assign(this.finish(Object.assign({}, r, { events: r.events.concat([{ t: r.t, text: 'Stopped: the window was closed', g: 'stop', cls: 'is-warn' }]) }), 'stop', s), { windowShown: false, appRunning: false }));
-      if (id === 'bg' && r) this.setState({ windowShown: false, notifs: [this.bgNotif(MACH[r.mk], r)].concat(s.notifs).slice(0, 3) });
+      if (id === 'bg' && r) this.hideWindow();
     }
     if (a.id === 'quit' && id === 'ok') { var rq = liveRun(s); if (rq) this.setState(Object.assign(this.finish(Object.assign({}, rq, { events: rq.events.concat([{ t: rq.t, text: 'Stopped: Cautes was quit', g: 'stop', cls: 'is-warn' }]) }), 'stop', s), { windowShown: false, appRunning: false })); }
     if (a.id === 'rename' && id === 'ok') this.renameSensor(a.target, s.renameValue);
@@ -2664,9 +2664,9 @@ class Component extends DCLogic {
       trayMenu.push({ section: [{ label: 'Start', disabled: !s.ready.machine || !anyEngine(), submenu: [{ section: trayStarts.map(function (x) { return { label: x[0], action: 'tray.start', target: x[1], disabled: noStart(x[1]) }; }) }] }] });
     }
     trayMenu.push({ section: [{ label: 'Quit', action: 'tray.quit' }] });
-    var trayActions = { 'tray.toggle': { activate: function () { if (self.state.windowShown) self.closeWindow(); else self.showWindow(); } }, 'tray.stop': { activate: function () { self.setState({ windowShown: true }); self.askStop(); } },
+    var trayActions = { 'tray.toggle': { activate: function () { var x = self.state; if (!x.windowShown) self.showWindow(); else if (x.trayHost && x.bgAllowed) self.hideWindow(); else self.closeWindow(); } }, 'tray.stop': { activate: function () { self.setState({ windowShown: true }); self.askStop(); } },
       'tray.start': { activate: function (t) { self.setState({ windowShown: true }); if (String(t).indexOf('seq:') === 0) self.askStartSeq(String(t).slice(4)); else self.askStart({ test: t, cfg: {} }); } }, 'tray.quit': { activate: this.quit } };
-    var trayNote = !s.appRunning ? 'Cautes is not running.' : !s.trayHost ? 'No tray on this desktop: Cautes shows no icon here.' : !s.bgAllowed ? 'The tray icon shows, but closing the window during a test asks first: background running is not allowed.' : 'Click the Cautes icon for its menu. Its shape follows the state: idle, running, an error, and the verdict of the last run (passed, failed, stopped, aborted, interrupted).';
+    var trayNote = !s.appRunning ? 'Cautes is not running.' : !s.trayHost ? 'No tray on this desktop: Cautes shows no icon here.' : !s.bgAllowed ? 'The tray icon shows, but Cautes can’t stay in the background: closing the window quits it, and asks first during a test.' : 'Click the Cautes icon for its menu. Its shape follows the state: idle, running, an error, and the verdict of the last run (passed, failed, stopped, aborted, interrupted).';
     var notifs = s.notifs.map(function (n) {
       return { title: n.title, body: n.body, acts: n.acts.map(function (a) { return { label: a === 'show' ? 'Show' : 'Stop Test', disabled: a === 'stop' && stopping, onClick: function () { self.setState({ notifs: self.state.notifs.filter(function (x) { return x.id !== n.id; }), windowShown: true, appRunning: true, view: 'test', nav: ['main'] }); if (a === 'stop') self.askStop(); } }; }),
         onDismiss: function () { self.setState({ notifs: self.state.notifs.filter(function (x) { return x.id !== n.id; }) }); } };
@@ -2703,8 +2703,8 @@ class Component extends DCLogic {
       pLimitTitle: M.limit != null ? 'Stop at the Processor’s Limit' : 'Stop Above a Temperature', pLimitSub: limitSub(M), pLimit: limitSpin(L.value != null ? L.value : 95),
       pLimitOn: !!L.on, pLimitHasValue: M.limit == null && !!M.heat, pLimitDisabled: !M.heat, onLimitOn: function (v) { self.setLimit({ on: v }); }, onLimitValue: function (v) { self.setLimit({ value: fromSpin(v), on: true }); },
       onStopBattery: function (v) { self.setPref({ stopOnBattery: v }); }, errItems: ['Continue, to find every failing core', 'Stop at the first error'], errSel: s.prefs.onError === 'stop' ? 1 : 0, onErr: function (i) { self.setPref({ onError: i ? 'stop' : 'continue' }); },
-      closeItems: ['Keep testing in the background', 'Ask', 'Stop the test'], closeSel: ['background', 'ask', 'stop'].indexOf(s.prefs.closeAction), onCloseAction: function (i) { self.setPref({ closeAction: ['background', 'ask', 'stop'][i] }); },
-      closeSub: s.trayHost && s.bgAllowed ? 'Cautes stays reachable through its icon in the top bar.' : 'Not available on this desktop: ' + (!s.trayHost ? 'it has no tray.' : 'background running is not allowed.') + ' Cautes asks instead.',
+      runBg: !!s.prefs.runInBackground, onRunBg: function (v) { self.setPref({ runInBackground: v }); },
+      runBgSub: !s.trayHost ? 'Not available on this desktop: it has no tray. Closing the window quits Cautes, which asks first during a test.' : !s.bgAllowed ? 'This desktop did not allow it when Cautes last asked. Cautes asks again the next time its window is about to hide.' : 'Closing the window hides Cautes in the top bar instead of quitting. When off, Cautes asks during a test.',
       onNotifEnd: function (v) { self.setPref({ notifEnd: v }); }, onNotifError: function (v) { self.setPref({ notifError: v }); }, onNotifSafety: function (v) { self.setPref({ notifSafety: v }); },
       keepItems: ['Forever', 'For a year', 'For 3 months', 'For a month'], keepSel: ['forever', 'year', 'months', 'month'].indexOf(s.prefs.keep), onKeep: function (i) { self.setPref({ keep: ['forever', 'year', 'months', 'month'][i] }); },
       onResetSensors: this.resetSensorPrefs,
