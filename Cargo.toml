@@ -69,7 +69,7 @@ disallowed_methods = "deny"
 
 [package]
 name = "cautes"
-# Set by the release workflow (scripts/release-bump.sh); the members keep 0.0.0.
+# Set by the release workflow (make release-bump); the members keep 0.0.0.
 version = "1.0.1"
 description = "Stress-test the processor and the memory, and watch the machine meanwhile"
 edition.workspace = true

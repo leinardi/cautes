@@ -98,10 +98,10 @@ fn calls(root: &Path, directory: &Path) -> Vec<(String, usize, String)> {
 
 #[test]
 fn only_the_hardware_view_model_and_the_record_expose_a_private_value() {
-    let root = repo::path("");
+    let root = repo().path("");
     let found: Vec<(String, usize, String)> = SOURCES
         .iter()
-        .flat_map(|sources| calls(&root, &repo::path(sources)))
+        .flat_map(|sources| calls(&root, &repo().path(sources)))
         .collect();
     for allowed in [ALLOWED[0], ENGINE_FILE] {
         assert!(

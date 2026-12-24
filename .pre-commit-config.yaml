@@ -8,8 +8,8 @@
 default_install_hook_types: [pre-commit, commit-msg]
 
 # Outside the rewrite's rules: the spikes (kept as the record) and the exported interface
-# prototype. scripts/check-license-headers.sh lists files itself and carries the same list
-# (EXCLUDED_PREFIXES, EXCLUDED_PATHS): change both together.
+# prototype. The licence header hook lists files itself, so .license-headers.conf exempts the same
+# ones: change both together.
 exclude: |
   (?x)^(
     spikes/|
@@ -73,6 +73,12 @@ repos:
         name: shellcheck (json output)
         args: ["-f", "json", "-x"]
         stages: [manual]
+  # Every governed source file carries the licence header .license-headers.conf asks for. The hook
+  # reads the whole tree on every commit and skips make-common's own files.
+  - repo: https://github.com/leinardi/make-common
+    rev: v1.22.0
+    hooks:
+      - id: check-license-headers
   - repo: local
     hooks:
       - id: prettier-yaml
@@ -82,17 +88,6 @@ repos:
         additional_dependencies: ["prettier@3.9.9"]
         files: \.(yml|yaml)$
         args: ["--write"]
-      # Every source file carries the GPL-3.0-or-later header (scripts/check-license-headers.sh
-      # says which files are governed). Reads the whole tree, so it always runs; pinned to one
-      # stage because always_run makes a hook eligible at every installed stage, and commit-msg is
-      # one of them.
-      - id: check-license-headers
-        name: license headers
-        entry: scripts/check-license-headers.sh
-        language: system
-        pass_filenames: false
-        always_run: true
-        stages: [pre-commit]
   # The two Rust workspaces: the application's and, in the -meta hooks, the meta-tests'. Every
   # command is workspace-wide, so every member is held to the same lints, and --locked, so each
   # Cargo.lock is what gets tested. The toolchain comes from rust-toolchain.toml.
@@ -135,18 +130,19 @@ repos:
         files: '(\.rs$|(^|/)Cargo\.(toml|lock)$|^rust-toolchain\.toml$)'
         exclude: ^meta/
       # On every Rust source and manifest, not only meta's, and on the other files the meta-tests
-      # read: the hook configuration, the scripts, the Makefile and its fragments, and .github.
+      # read: the hook, licence header and release configurations, the scripts, the Makefile and its
+      # fragments, and .github.
       - id: cargo-test-meta
         name: cargo test (meta)
         entry: cargo test --manifest-path meta/Cargo.toml --workspace --locked
         language: system
         pass_filenames: false
         require_serial: true
-        files: '(\.rs$|(^|/)Cargo\.(toml|lock)$|^rust-toolchain\.toml$|^\.pre-commit-config\.yaml$|^scripts/|^Makefile$|^\.mk/|^\.github/)'
+        files: '(\.rs$|(^|/)Cargo\.(toml|lock)$|^rust-toolchain\.toml$|^\.pre-commit-config\.yaml$|^\.license-headers\.conf$|^build-aux/release\.conf$|^scripts/|^Makefile$|^\.mk/|^\.github/)'
       # Every relative link and fragment in the tracked Markdown resolves (meta/tests/docs.rs).
       # Offline and GTK-free, so CI can run it on a bare runner. Always runs: renaming a heading
       # or deleting a file breaks links in Markdown nobody touched. Pinned to the pre-commit stage
-      # for the same reason as the whole-tree hooks above.
+      # because always_run makes a hook eligible at every installed stage, commit-msg included.
       - id: docs-links
         name: docs links
         entry: cargo test --manifest-path meta/Cargo.toml --locked --test docs

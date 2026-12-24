@@ -20,9 +20,9 @@
 
 use std::fs;
 
-use meta::{excluded, repo};
+use meta::{document, excluded, repo};
 use regex::Regex;
-use serde_yaml_ng::Value;
+use repo_meta::yaml::pre_commit_hooks;
 
 /// The old names, as they would appear in a file that missed the rename. The repository
 /// `gitlab.com/leinardi/gst`, which keeps the `0.7.x` tags the rebase rebuilds from, is not one.
@@ -121,7 +121,8 @@ fn problems(path: &str, text: &str, allowed: &[Allowed]) -> Vec<String> {
 
 #[test]
 fn no_old_name_is_left() {
-    let files: Vec<String> = repo::tracked(&[])
+    let files: Vec<String> = repo()
+        .tracked(&[])
         .into_iter()
         .filter(|file| !RECORD_TREES.iter().any(|tree| file.starts_with(tree)))
         .collect();
@@ -133,7 +134,7 @@ fn no_old_name_is_left() {
     let mut found = Vec::new();
     for file in &files {
         // Images and other binary files are not text a rename reaches.
-        let Ok(text) = fs::read_to_string(repo::path(file)) else {
+        let Ok(text) = fs::read_to_string(repo().path(file)) else {
             continue;
         };
         found.extend(problems(file, &text, ALLOWED));
@@ -177,17 +178,13 @@ com.leinardi.gst again
 /// manifests must still reach both after the rename gave them a capital letter.
 #[test]
 fn the_manifest_lint_hook_reaches_both_manifests() {
-    let config: Value = serde_yaml_ng::from_str(&repo::read(excluded::PRE_COMMIT_CONFIG))
-        .unwrap_or_else(|error| panic!("{}: {error}", excluded::PRE_COMMIT_CONFIG));
-    let hooks = config["repos"]
-        .as_sequence()
-        .into_iter()
-        .flatten()
-        .filter_map(|entry| entry["hooks"].as_sequence())
-        .flatten();
+    let file = excluded::PRE_COMMIT_CONFIG;
+    let hooks =
+        pre_commit_hooks(file, &document(file)).unwrap_or_else(|problem| panic!("{problem}"));
     let patterns: Vec<&str> = hooks
-        .filter(|hook| hook["id"].as_str() == Some("flatpak-builder-lint"))
-        .filter_map(|hook| hook["files"].as_str())
+        .iter()
+        .filter(|(id, _)| id == "flatpak-builder-lint")
+        .filter_map(|(_, hook)| hook.get("files")?.as_str())
         .collect();
     assert_eq!(
         patterns.len(),
@@ -199,7 +196,7 @@ fn the_manifest_lint_hook_reaches_both_manifests() {
         "build-aux/com.leinardi.Cautes.json",
         "build-aux/com.leinardi.Cautes.Devel.json",
     ] {
-        assert!(repo::path(manifest).is_file(), "{manifest} is missing");
+        assert!(repo().path(manifest).is_file(), "{manifest} is missing");
         assert!(files.is_match(manifest), "the hook skips {manifest}");
     }
 }

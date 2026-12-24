@@ -1,51 +1,78 @@
 #
-# Copyright 2026 Roberto Leinardi.
+# MIT License
 #
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU General Public License as published by
-# the Free Software Foundation, either version 3 of the License, or
-# (at your option) any later version.
+# Copyright (c) 2026 Roberto Leinardi
 #
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-# GNU General Public License for more details.
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
 #
-# You should have received a copy of the GNU General Public License
-# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+# The above copyright notice and this permission notice shall be included in all
+# copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
 #
 
-ifndef MK_LOCAL_FLATPAK_INCLUDED
-MK_LOCAL_FLATPAK_INCLUDED := 1
+ifndef MK_COMMON_FLATPAK_INCLUDED
+MK_COMMON_FLATPAK_INCLUDED := 1
 
-# Local snippet (NOT part of make-common): the Flatpak builds. Every builder and linter call goes
-# through the org.flatpak.Builder Flatpak (flatpak-builder and flatpak-builder-lint at Flathub's
-# versions), which needs --disable-rofiles-fuse. Both manifests build the engine modules first
-# (build-aux/modules/). The Devel manifest builds com.leinardi.Cautes.Devel from the checkout with the
-# network allowed during the build (cargo fetches the crates) and runs meson test, the engine
-# self-test included; the stable manifest is the offline, Flathub-style build, whose crates come
-# from the generated build-aux/cargo-sources.json. With --ccache the Devel build keeps cargo's home
-# and target directory in .flatpak-builder/ccache, so a rebuild compiles the workspace crates only
-# (src/meson.build).
+# The Flatpak builds of a Rust application. Every builder and linter call goes through the
+# org.flatpak.Builder Flatpak (flatpak-builder and flatpak-builder-lint at Flathub's versions), which
+# needs --disable-rofiles-fuse. It expects two manifests: build-aux/APP_ID.Devel.json builds from the
+# checkout with the network allowed during the build (cargo fetches the crates) and runs the tests;
+# build-aux/APP_ID.json is the offline, Flathub-style build, whose crates come from the generated
+# build-aux/cargo-sources.json. With --ccache the Devel build can keep cargo's home and target
+# directory in .flatpak-builder/ccache, so a rebuild compiles the workspace crates only.
+
+# The application: APP_ID, MODULE and the rest of build-aux/release.conf (plain KEY=value lines; the
+# README, "The release configuration"). Without the file only the targets that need a key fail.
+# A FLATHUB_BASE from the environment wins over the file's, as one on the command line does.
+ifeq ($(origin FLATHUB_BASE),environment)
+override FLATHUB_BASE := $(FLATHUB_BASE)
+endif
+# make would take what the scripts refuse (a key set twice, or one that does not exist), so the scripts'
+# own reader checks the file first, and without that script make does not read it at all.
+ifneq ($(wildcard $(REPO_ROOT)/build-aux/release.conf),)
+ifeq ($(wildcard $(REPO_ROOT)/scripts/release-conf.sh),)
+MK_RELEASE_CONF_UNCHECKED := 1
+else
+ifeq ($(origin MK_RELEASE_CONF_PROBLEM),undefined)
+MK_RELEASE_CONF_PROBLEM := $(shell bash "$(REPO_ROOT)/scripts/release-conf.sh" 2>&1 >/dev/null)
+endif
+ifneq ($(MK_RELEASE_CONF_PROBLEM),)
+$(error $(MK_RELEASE_CONF_PROBLEM))
+endif
+include $(REPO_ROOT)/build-aux/release.conf
+endif
+endif
+release_conf = $(if $(MK_RELEASE_CONF_UNCHECKED),$(error add release-conf.sh to MK_COMMON_SCRIPTS: it checks build-aux/release.conf))$(or $($(1)),$(error build-aux/release.conf does not set $(1)))
 
 FLATPAK ?= flatpak
 FLATPAK_BUILDER ?= $(FLATPAK) run org.flatpak.Builder
 FLATPAK_BUILDER_LINT ?= $(FLATPAK) run --command=flatpak-builder-lint org.flatpak.Builder
 UV ?= uv
 # The installation flatpak-builder installs the build dependencies into and reads them from. CI
-# passes --system: its container ships the GNOME SDK in the system installation, which a --user
-# build does not see.
+# passes --system: its container ships the SDK in the system installation, which a --user build does
+# not see.
 FLATPAK_INSTALLATION ?= --user
 
-FLATPAK_DEVEL_ID := com.leinardi.Cautes.Devel
-FLATPAK_STABLE_ID := com.leinardi.Cautes
-FLATPAK_DEVEL_MANIFEST := build-aux/$(FLATPAK_DEVEL_ID).json
-FLATPAK_STABLE_MANIFEST := build-aux/$(FLATPAK_STABLE_ID).json
-FLATPAK_MANIFESTS := $(FLATPAK_STABLE_MANIFEST) $(FLATPAK_DEVEL_MANIFEST)
-FLATPAK_ARCH ?= $(shell uname -m)
+FLATPAK_STABLE_ID = $(call release_conf,APP_ID)
+FLATPAK_DEVEL_ID = $(FLATPAK_STABLE_ID).Devel
+FLATPAK_STABLE_MANIFEST = build-aux/$(FLATPAK_STABLE_ID).json
+FLATPAK_DEVEL_MANIFEST = build-aux/$(FLATPAK_DEVEL_ID).json
+FLATPAK_MANIFESTS = $(FLATPAK_STABLE_MANIFEST) $(FLATPAK_DEVEL_MANIFEST)
 FLATPAK_DIR ?= _flatpak
 FLATPAK_REPO := $(FLATPAK_DIR)/repo
-FLATPAK_BUNDLE := $(FLATPAK_DIR)/$(FLATPAK_DEVEL_ID).flatpak
+FLATPAK_BUNDLE = $(FLATPAK_DIR)/$(FLATPAK_DEVEL_ID).flatpak
 FLATPAK_BUILDER_ARGS := $(FLATPAK_INSTALLATION) --force-clean --disable-rofiles-fuse --ccache \
     --install-deps-from=flathub --repo=$(FLATPAK_REPO)
 
@@ -58,21 +85,19 @@ CARGO_GENERATOR_URL := https://raw.githubusercontent.com/flatpak/flatpak-builder
 CARGO_GENERATOR := $(FLATPAK_DIR)/tools/flatpak-cargo-generator-$(CARGO_GENERATOR_COMMIT).py
 
 .PHONY: flatpak-build
-flatpak-build: ## Build the Devel Flatpak into _flatpak/repo (runs meson test inside the SDK)
+flatpak-build: ## Build the Devel Flatpak into _flatpak/repo (runs its tests inside the SDK)
 	$(FLATPAK_BUILDER) $(FLATPAK_BUILDER_ARGS) $(FLATPAK_DIR)/build $(FLATPAK_DEVEL_MANIFEST)
 
-# An install for trying the application skips meson test: its engine tests guard the engine modules,
-# whose changes go through flatpak-build, and cargo test is make verify's.
-# FLATPAK_TESTS=1 runs them here too.
+# An install for trying the application skips the tests, which flatpak-build runs.
 FLATPAK_TESTS ?= 0
 FLATPAK_INSTALL_TEST_ARGS := $(if $(filter 1,$(FLATPAK_TESTS)),,--disable-tests)
 
 .PHONY: flatpak-install
-flatpak-install: ## Build the Devel Flatpak and install it for the user, without meson test (FLATPAK_TESTS=1 runs it)
+flatpak-install: ## Build the Devel Flatpak and install it for the user, without its tests (FLATPAK_TESTS=1 runs them)
 	$(FLATPAK_BUILDER) $(FLATPAK_BUILDER_ARGS) $(FLATPAK_INSTALL_TEST_ARGS) --install $(FLATPAK_DIR)/build $(FLATPAK_DEVEL_MANIFEST)
 
 .PHONY: flatpak-bundle
-flatpak-bundle: flatpak-build ## Export the Devel build as a single-file bundle, _flatpak/com.leinardi.Cautes.Devel.flatpak
+flatpak-bundle: flatpak-build ## Export the Devel build as a single-file bundle in _flatpak
 	$(FLATPAK) build-bundle $(FLATPAK_REPO) $(FLATPAK_BUNDLE) $(FLATPAK_DEVEL_ID)
 
 # The stable manifest lists cargo-sources.json, so the linter needs it to read that manifest.
@@ -86,67 +111,24 @@ flatpak-lint-manifest: $(CARGO_SOURCES) ## Lint the stable and Devel manifests w
 # The repository check wants the metainfo screenshots mirrored, which a local Devel build does not
 # do, so locally it may still report them.
 .PHONY: flatpak-lint-repo
-flatpak-lint-repo: ## Lint the repository flatpak-build exported (a release gate; locally the screenshots may be reported unmirrored)
+flatpak-lint-repo: ## Lint the repository flatpak-build exported (locally the screenshots may be reported unmirrored)
 	@test -d $(FLATPAK_REPO) || { echo "$(FLATPAK_REPO) does not exist; run make flatpak-build first" >&2; exit 1; }
 	$(FLATPAK_BUILDER_LINT) repo $(FLATPAK_REPO)
 
-# The launch smoke test of the bundle just built (scripts/smoke-test.sh): a fresh user installation,
-# a headless weston, the window mapped, app.quit, exit status 0.
-.PHONY: smoke-test
-smoke-test: flatpak-bundle ## Launch the Devel bundle on a headless weston, wait for the window, quit it (exit 0)
-	scripts/smoke-test.sh $(FLATPAK_BUNDLE)
-
-# The demo's capture with the installed Devel Flatpak (scripts/demo-capture.sh): every shot of the
-# manifest on a private headless weston, into _demo/captures/.
-DEMO_CAPTURE_DIR ?= _demo/captures
-
-.PHONY: demo-capture
-demo-capture: flatpak-install ## Capture the demo's shots with the installed Devel Flatpak into _demo/captures (needs weston)
-	scripts/demo-capture.sh $(DEMO_CAPTURE_DIR)
-
-# Every test kind through the harness of the bundle just built (scripts/harness-check.sh): a fresh
-# user installation, each kind for HARNESS_SECONDS, its record replayed to the same verdict.
-HARNESS_SECONDS ?= 20
-
-.PHONY: harness-check
-harness-check: flatpak-bundle ## Run every test kind through the Devel bundle's harness and replay each record
-	scripts/harness-check.sh $(FLATPAK_BUNDLE) $(HARNESS_SECONDS)
-
-# Every radix set of every FFT length Cautes runs, on the bundle's Mlucas build (scripts/radix-sweep.sh):
-# a sweep and a two-pass loop per length; RADIX_SWEEP_OPTIONS=--coverage adds All Cores at sizes
-# Medium and Large for two rotations each. The logs and the summary go to RADIX_SWEEP_DIR.
-RADIX_SWEEP_BUILD ?= $(if $(filter aarch64,$(shell uname -m)),asimd,avx2)
-RADIX_SWEEP_DIR ?= _radix-sweep
-RADIX_SWEEP_OPTIONS ?=
-
-.PHONY: radix-sweep
-radix-sweep: flatpak-bundle ## Run every Mlucas radix set of every FFT length Cautes uses on the Devel bundle
-	scripts/radix-sweep.sh $(FLATPAK_BUNDLE) $(RADIX_SWEEP_BUILD) $(RADIX_SWEEP_DIR) $(RADIX_SWEEP_OPTIONS)
-
-# The fault-injection campaign of spike 5 through the supervisor (scripts/campaign/): first the
-# comparison proved on the fake engine built from this tree, then the trials on the bundle just
-# built, each judged by the supervisor and by the reference classifier, which must agree.
-.PHONY: campaign-prove
-campaign-prove: ## Prove the campaign's comparison on the fake engine through cautes harness trial
-	scripts/campaign/prove.sh
-
-.PHONY: campaign
-campaign: flatpak-bundle campaign-prove ## Run the fault-injection campaign through the Devel bundle's trial mode
-	scripts/campaign/campaign.sh $(FLATPAK_BUNDLE)
-
-# The stable build gate: the Flathub-style manifest from a clean state directory, so nothing comes
-# from a cache. Its build phase has no network (only flatpak-builder's download phase fetches
-# sources), so it proves cargo-sources.json is enough for an offline build; then the binary, the
-# engines and their licences are checked in its /app.
+# The Flathub-style build from a clean state directory, so nothing comes from a cache. Its build
+# phase has no network (only flatpak-builder's download phase fetches sources), so it proves
+# cargo-sources.json is enough for an offline build. FLATPAK_STABLE_CHECK, a command of the
+# repository's own, then checks the build directory it is given.
 FLATPAK_STABLE_STATE := $(FLATPAK_DIR)/stable-state
 FLATPAK_STABLE_BUILD := $(FLATPAK_DIR)/stable-build
+FLATPAK_STABLE_CHECK ?=
 
 .PHONY: flatpak-build-stable
-flatpak-build-stable: $(CARGO_SOURCES) ## Build the stable manifest offline from a clean state, then check its binaries and licences
+flatpak-build-stable: $(CARGO_SOURCES) ## Build the stable manifest offline from a clean state, then run FLATPAK_STABLE_CHECK on it
 	rm -rf $(FLATPAK_STABLE_STATE)
 	$(FLATPAK_BUILDER) $(FLATPAK_INSTALLATION) --force-clean --disable-rofiles-fuse --install-deps-from=flathub \
 	    --state-dir=$(FLATPAK_STABLE_STATE) $(FLATPAK_STABLE_BUILD) $(FLATPAK_STABLE_MANIFEST)
-	scripts/check-flatpak-app.sh $(FLATPAK_STABLE_BUILD) $(FLATPAK_STABLE_ID) $(FLATPAK_ARCH)
+	$(if $(FLATPAK_STABLE_CHECK),$(FLATPAK_STABLE_CHECK) $(FLATPAK_STABLE_BUILD))
 
 $(CARGO_GENERATOR):
 	mkdir -p $(@D)
@@ -160,4 +142,4 @@ $(CARGO_SOURCES): Cargo.lock $(CARGO_GENERATOR)
 .PHONY: cargo-sources
 cargo-sources: $(CARGO_SOURCES) ## Regenerate build-aux/cargo-sources.json from Cargo.lock (network required)
 
-endif  # MK_LOCAL_FLATPAK_INCLUDED
+endif  # MK_COMMON_FLATPAK_INCLUDED

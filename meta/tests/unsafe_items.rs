@@ -168,11 +168,12 @@ fn allowed_item(path: &str, attribute: &str, rest: &str) -> bool {
 /// The Rust sources of the workspace, tracked or new, outside the paths the hooks skip.
 fn sources() -> Vec<(String, String)> {
     let skipped = excluded::pattern();
-    repo::tracked_or_new(&["*.rs"])
+    repo()
+        .tracked_or_new(&["*.rs"])
         .into_iter()
-        .filter(|path| !skipped.is_match(path) && repo::path(path).exists())
+        .filter(|path| !skipped.is_match(path) && repo().path(path).exists())
         .map(|path| {
-            let text = repo::read(&path);
+            let text = repo().read(&path);
             (path, text)
         })
         .collect()
@@ -247,7 +248,7 @@ fn an_exception_outside_ramtest_is_refused() {
 /// nowhere else.
 #[test]
 fn only_set_locale_lifts_unsafe_code_in_the_application() {
-    let main = repo::read(ALLOWED_ITEM.0);
+    let main = repo().read(ALLOWED_ITEM.0);
     assert!(
         main.contains(ALLOWED_ITEM.1),
         "{} has no {}: the exception is vacuous",

@@ -96,7 +96,7 @@ fn problems(metainfo: &str) -> Vec<String> {
 
 #[test]
 fn the_listing_follows_flathub_s_quality_guidelines() {
-    let problems = problems(&repo::read(METAINFO));
+    let problems = problems(&repo().read(METAINFO));
     assert!(problems.is_empty(), "{METAINFO}:\n{}", problems.join("\n"));
 }
 
