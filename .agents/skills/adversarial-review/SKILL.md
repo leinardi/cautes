@@ -75,7 +75,7 @@ generic reviewers miss. Read `AGENTS.md` and `docs/architecture.md` for the full
 - **No GTK below the application.** `machine`, `engine` and `ramtest` depend on no GLib, GTK or
   libadwaita crate and run their tests without a display. `machine` starts no process and writes
   nothing; it only reads, below the root directory it is given.
-- **`unsafe` stays where it is allowed.** `unsafe_code` is denied for the workspace. `ramtest`
+- **`unsafe` stays where it is allowed.** `unsafe_code` is denied in both workspaces. `ramtest`
   uses it on the items that need it, each with a `// SAFETY:` argument and an
   `#[expect(unsafe_code, reason = "...")]`, and no other member does (`engine` starts and ends
   processes through safe APIs; the `unsafe_items` meta-test checks it). `unsafe` anywhere else, or
