@@ -35,13 +35,15 @@ both with the engine modules (`build-aux/modules/`, Mlucas with the patches in
 `build-aux/patches/mlucas/`, OpenDCDiag on x86-64), which install into `/app/libexec`. CI is
 `.github/workflows/ci.yaml`: pre-commit on every file, the meta-tests, cargo-deny, the Devel Flatpak
 with `meson test` and the smoke test on x86-64 and aarch64, the stable build, and the checks that
-need the GNOME SDK; its `ci-result` job is the one required check. Releases use the pipeline shared
-with GX52 ([shared-code.md](docs/internal/shared-code.md)): `release.yaml` opens the bump pull
-request, `release-publish.yaml` tags and publishes its merge after the shared gate
-(`flatpak-release-gate`, with `scripts/check-engine-tests.sh`) and the shared Flathub check
-(`flathub-check`, the payload of `scripts/flathub-manifest.sh`), and `make release`
-(`scripts/release.sh`) drives it all with the maintainer's `gh` login; the Flathub pull requests are
-the maintainer's (`scripts/flathub-release.sh`). All of it reads the application's names from
+need the GNOME SDK; its `ci-result` job is the one required check. Only the advisory audit is ever
+skipped, on a change that touches no dependency input (`.github/ci-changes.rules`), a push or a
+dispatch. Releases use the pipeline shared with GX52
+([shared-code.md](docs/internal/shared-code.md)): `release.yaml` opens the bump pull request,
+`release-publish.yaml` tags and publishes its merge after the shared gate (`flatpak-release-gate`,
+with `scripts/check-engine-tests.sh`) and the shared Flathub check (`flathub-check`, the payload of
+`scripts/flathub-manifest.sh`), and `make release` (`scripts/release.sh`) drives it all with the
+maintainer's `gh` login; the Flathub pull requests are the maintainer's
+(`scripts/flathub-release.sh`). All of it reads the application's names from
 `build-aux/release.conf`. The first release was a new submission to Flathub, made by hand. The
 commands are in [`RELEASING.md`](RELEASING.md), the rest in
 [`docs/internal/release.md`](docs/internal/release.md).
@@ -59,6 +61,7 @@ make rust-fmt      # cargo fmt --all
 make rust-fmt-check  # cargo fmt --all --check
 make rust-doc      # cargo doc --workspace --all-features --no-deps --locked, warnings as errors
 make rust-deny     # cargo deny --workspace check (network required)
+make rust-deny-offline  # the same without the advisories, offline (after fetching both locks)
 make audit-deps    # cargo deny --workspace check advisories (network required)
 make verify        # verify-rust and meson-test: every check a change has to pass
 make check         # pre-commit on all files: the authoritative local gate
@@ -203,7 +206,8 @@ Run before considering an edit done. `make check` applies to every row.
 | `.license-headers.conf` | `pre-commit run check-license-headers --all-files --verbose`, `cargo test --manifest-path meta/Cargo.toml --locked --test exclusion_lists` |
 | `scripts/check-engine-tests.sh` | `cargo test --manifest-path meta/Cargo.toml --locked --test engine_tests`, and `make release-dry-run` once pushed |
 | `.pre-commit-config.yaml`, `Makefile`, `.mk/**` | `make check`, `cargo test --manifest-path meta/Cargo.toml --locked` (vacuous flags, whole-tree hooks), `make help` |
-| `.github/**` | `make check` (actionlint, yamllint, prettier), `cargo test --manifest-path meta/Cargo.toml --locked --test vacuous_flags --test ci_gates --test toolchain` |
+| `.github/ci-changes.rules`, a new top-level path | `cargo test --manifest-path meta/Cargo.toml --locked --test ci_wiring`; a `none` rule must be for a path `make rust-deny` does not read |
+| `.github/**` | `make check` (actionlint, yamllint, prettier), `cargo test --manifest-path meta/Cargo.toml --locked --test vacuous_flags --test ci_gates --test ci_wiring --test toolchain` |
 | `.github/workflows/release*.yaml`, `.github/workflows/stable-check.yaml` | the `.github/**` row, `cargo test --manifest-path meta/Cargo.toml --locked --test release_workflows`, and `make release-dry-run` once pushed |
 | `build-aux/release.conf`, a `make mk-common-update` | `cargo test --manifest-path meta/Cargo.toml --locked --test release_conf --test version`, `make help`, `make release-bump VERSION=X.Y.Z` on a scratch clone |
 | `build-aux/flathub/**` | `make check`; it reaches Flathub with the next release's pull request |
