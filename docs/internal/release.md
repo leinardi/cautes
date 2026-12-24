@@ -151,16 +151,12 @@ negative control.
 ## Stubs on master
 
 GitHub dispatches a workflow only when the default branch has a file of that name, and then runs the
-file of the ref it is given. Since the cutover of M8 (2026-12-17) `main` is the default branch and
-holds the real workflows, and the stubs went with `master`. Until then, when `rust-rewrite` becomes
-`main` and the default branch, `master` (the legacy application) carries, besides the stubs of
-`scheduled-scan.yaml` and `pre-commit-warmup.yaml`, a stub of `release.yaml` with the same inputs
-(`version`, a string, empty by default; `dry_run`, a boolean, `true` by default) and one of
-`ci.yaml` with its input `radix-sweep` (a boolean, `false` by default), which version-bump-pr
-dispatches on the bump branch. A stub's job only fails, saying to dispatch with the branch of a dry
-run. The meta-test cannot read `master`; it checks that the inputs on the trunk are the ones listed
-here. `master` is deleted at the cutover, and with it the stubs: from then on the default branch is
-the trunk, whose own files GitHub dispatches and schedules.
+file of the ref it is given. Until the cutover of M8 (2026-12-17) the default branch was `master`,
+the legacy application, so it carried stubs of the workflows with their inputs. `master` is deleted
+and the stubs with it: the default branch is the trunk `main`, whose own files GitHub dispatches and
+schedules. The meta-test still pins the inputs that were mirrored there: `release.yaml`'s `version`
+(a string, empty by default) and `dry_run` (a boolean, `true` by default), and `ci.yaml`'s
+`radix-sweep` (a boolean, `false` by default), which version-bump-pr dispatches on the bump branch.
 
 ## The gate
 
@@ -201,12 +197,12 @@ commit on GitHub in a release, and in a dry run a temporary repository holding e
 tree as one commit. A jq check proves that the copy differs from the payload's manifest only in that
 source, and that the published manifest names both the tag and the commit.
 
-While `build-aux/flathub/first-submission` is committed, the Flathub repository does not exist yet
-([The submission of 1.0.0](#the-submission-of-100)): only the difference is skipped, with a
-notice, and the payload is still written, linted and built on both architectures. Without the
-marker an unreachable repository fails the check. It is a file and not an input because the
-publish run that release-on-merge starts carries no input. The marker is deleted in the first
-change after `flathub/com.leinardi.Cautes` exists.
+An unreachable Flathub repository fails the check. The exception was the first submission: while
+`build-aux/flathub/first-submission` was committed, the Flathub repository did not exist yet ([The
+submission of 1.0.0](#the-submission-of-100)), and only the difference was skipped, with a notice.
+The marker was deleted once `flathub/com.leinardi.Cautes` existed (2026-12-23); the workflow and the
+scripts still know it. It is a file and not an input because the publish run that release-on-merge
+starts carries no input.
 
 ## The Flathub payload
 
@@ -246,7 +242,7 @@ after a release's merge is the released one.
 
 | Target | Does |
 | --- | --- |
-| `make flathub-pr [FLATHUB_BASE=beta]` | the pull request of `VERSION` into `master` (or `beta`, once the repository has one, or each of `"beta master"`), from `cautes/vX.Y.Z-<branch>`; `make release` runs it; refused while `build-aux/flathub/first-submission` is committed |
+| `make flathub-pr [FLATHUB_BASE=beta]` | the pull request of `VERSION` into `master` (or `beta`, once the repository has one, or each of `"beta master"`), from `cautes/vX.Y.Z-<branch>`; `make release` runs it |
 | `make flathub-merge [FLATHUB_BASE=beta]` | waits for Flathub's test build of the open `cautes/*` pull request (`flathub/build` passed on its head commit, no check failed), prints the test build's install command, merges that commit on confirmation |
 
 A `flathub-pr` branch is one commit on the base whose tree is exactly the release: the files of
@@ -257,7 +253,7 @@ Flathub's reviewers and lists the ones `0.7.x` had that are gone. A re-run rebui
 the base and force-pushes it with a lease, and updates the title and body of its open pull request
 instead of opening a second one; a release the base already has changes nothing and pushes nothing.
 The script never pushes to a Flathub branch itself: what lands there is a merged pull request. It
-serves the releases after the first; `1.0.0` is a new submission, made by hand ([The submission of
+serves the releases after the first, which was a new submission, made by hand ([The submission of
 1.0.0](#the-submission-of-100)).
 
 `flathub.json` keeps `disable-external-data-checker`: Flathub's own checker would otherwise open
@@ -274,9 +270,14 @@ then rebased onto it. Flathub agreed to this in
 condition that the submission asks only for the rewrite's permissions. No beta was published under
 the old ID: the beta path of M5 was retired on 2026-12-16 and removed in M8. The scripts, the
 workflows and the meta-tests name `flathub/com.leinardi.Cautes`, the repository the submission
-creates; until it exists, `build-aux/flathub/first-submission` keeps the Flathub check from
-diffing against it and `make flathub-pr` from running. The steps are
-the maintainer's, following Flathub's
+creates; until it existed, `build-aux/flathub/first-submission` kept the Flathub check from
+diffing against it and `make flathub-pr` from running.
+
+`1.0.0` itself was never tagged: its publication failed before the tag, and `1.0.1` replaced it and
+is what was submitted
+([flathub/flathub#11677](https://github.com/flathub/flathub/pull/11677)). What happened is in
+[roadmap.md, "M8"](roadmap.md#m8-100); the steps below are kept as the record of the plan. They
+were the maintainer's, following Flathub's
 [submission](https://docs.flathub.org/docs/for-app-authors/submission) and
 [renaming](https://docs.flathub.org/docs/for-app-authors/maintenance) guides:
 
@@ -311,11 +312,14 @@ the maintainer's, following Flathub's
    it. A failed or held build stops here: nothing is rebased.
 8. `build-aux/flathub/first-submission` is deleted on `main`, so the next release is diffed
    against `flathub/com.leinardi.Cautes` and its pull request is opened there.
-9. The end-of-life rebase: a pull request on `flathub/com.leinardi.gst`'s `master` that adds
-   only this `flathub.json`, so the old manifest still builds, merged once Flathub's bot built it:
+9. The end-of-life rebase: a pull request on `flathub/com.leinardi.gst`'s `master` that adds only
+   the two `end-of-life` keys to its `flathub.json`, whose `only-arches` stays. Flathub's bot shows
+   the values it read and skips the build of such a change; the old build is republished with them
+   after the merge:
 
    ```json
    {
+     "only-arches": ["x86_64"],
      "end-of-life": "The application has been renamed to com.leinardi.Cautes.",
      "end-of-life-rebase": "com.leinardi.Cautes"
    }
@@ -405,8 +409,7 @@ with the patch applied, and the Flathub check on that same patched tree: its man
 `Cargo.lock` behind `cargo-sources.json` come from the bumped tree, and the manifest names the
 dispatched commit (no tag exists for it). The summary lists the version and both results.
 
-The diff of a dry run is against `master` of the Flathub repository, and is skipped, with a
-notice, while `build-aux/flathub/first-submission` is committed ([The Flathub
+The diff of a dry run is against `master` of the Flathub repository ([The Flathub
 check](#the-flathub-check)).
 
 ## Recovering a failed run
@@ -447,9 +450,8 @@ a version number is never reused for different code.
   requests](#the-flathub-pull-requests)). A fine-grained personal access token cannot write to a
   public repository of an organisation its owner is not a member of, and a classic one's
   `public_repo` scope would reach every public repository the account can write to.
-- **The first release**, `1.0.0`, is a new submission to Flathub, made by hand ([The submission of
-  1.0.0](#the-submission-of-100)); `build-aux/flathub/first-submission` is committed until it is
-  merged.
+- **The first release** was a new submission to Flathub, made by hand ([The submission of
+  1.0.0](#the-submission-of-100)).
 - **Private vulnerability reporting** on `leinardi/cautes`, which [SECURITY.md](../../SECURITY.md)
   links to: enabled, and checked once.
 - **Dependabot** (`.github/dependabot.yml`): from `1.0.0` on, production Cargo dependencies are

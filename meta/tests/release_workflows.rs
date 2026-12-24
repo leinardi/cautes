@@ -1166,7 +1166,7 @@ fn run_diff_step(flathub: &Value, tag: &str, marker: bool) -> Option<DiffRun> {
         if let Some(parent) = file.parent() {
             fs::create_dir_all(parent).unwrap_or_else(|error| panic!("{error}"));
         }
-        fs::write(&file, repo::read(FIRST_SUBMISSION))
+        fs::write(&file, "The first submission is not merged yet.\n")
             .unwrap_or_else(|error| panic!("{}: {error}", file.display()));
     }
     let git = path("bin/git");

@@ -50,7 +50,8 @@ const PREVIOUS: &str = "v1.0.0";
 /// An engine module file of the previous release that the next one no longer has.
 const RETIRED: &str = "modules/retired.json";
 
-/// Committed while the Flathub repository does not exist yet: `pr` refuses while it is there.
+/// Committed while the Flathub repository did not exist yet, until the first submission was merged:
+/// `pr` still refuses while it is there.
 const FIRST_SUBMISSION: &str = "build-aux/flathub/first-submission";
 
 /// A gh that knows `pr list`, `pr create`, `pr edit`, `pr checks`, `pr view` and `pr merge`: each
@@ -439,10 +440,13 @@ impl Setup {
         fs::read_dir(self.outside("gh-state/open")).map_or(0, Iterator::count)
     }
 
-    /// Commits the first-submission marker into the cautes checkout, as the repository has it.
+    /// Writes the first-submission marker into the cautes checkout, as the repository had it until
+    /// the submission was merged.
     fn mark_first_submission(&self) {
-        self.cautes
-            .write(FIRST_SUBMISSION, &repo::read(FIRST_SUBMISSION));
+        self.cautes.write(
+            FIRST_SUBMISSION,
+            "The first submission is not merged yet.\n",
+        );
     }
 }
 

@@ -38,9 +38,8 @@ Releases come from GX52's pipeline: `release.yaml` opens the bump pull request,
 `release-publish.yaml` tags and publishes its merge after the gate (`release-gate.yaml`) and the
 Flathub check (`flathub-check.yaml`, the payload of `scripts/flathub-manifest.sh`), and
 `make release` (`scripts/release.sh`) drives it all with the maintainer's `gh` login; the Flathub
-pull requests are the maintainer's (`scripts/flathub-release.sh`). `1.0.0` is a new submission to
-Flathub, made by hand, and `build-aux/flathub/first-submission` stays committed until
-`flathub/com.leinardi.Cautes` exists. The commands are in [`RELEASING.md`](RELEASING.md), the rest
+pull requests are the maintainer's (`scripts/flathub-release.sh`). The first release was a new
+submission to Flathub, made by hand. The commands are in [`RELEASING.md`](RELEASING.md), the rest
 in [`docs/internal/release.md`](docs/internal/release.md).
 
 ## Common commands
@@ -193,7 +192,7 @@ Run before considering an edit done. `make check` applies to every row.
 | `scripts/check-license-headers.sh` | `cargo test --locked -p meta --test license_headers` |
 | `.pre-commit-config.yaml`, `Makefile`, `.mk/**` | `make check`, `cargo test --locked -p meta` (vacuous flags, whole-tree hooks, the exclude lists), `make help` |
 | `.github/**` | `make check` (actionlint, yamllint, prettier), `cargo test --locked -p meta --test vacuous_flags --test ci_gates --test toolchain` |
-| `.github/workflows/release*.yaml`, `.github/workflows/flathub-check.yaml`, `.github/workflows/stable-check.yaml`, `build-aux/flathub/first-submission` | the `.github/**` row, `cargo test --locked -p meta --test release_workflows`, and `make release-dry-run` once pushed |
+| `.github/workflows/release*.yaml`, `.github/workflows/flathub-check.yaml`, `.github/workflows/stable-check.yaml` | the `.github/**` row, `cargo test --locked -p meta --test release_workflows`, and `make release-dry-run` once pushed |
 | `scripts/release.sh`, `scripts/release-bump.sh`, `scripts/release-policy.sh`, `.mk/release.mk` | `cargo test --locked -p meta --test release_driver --test release_bump --test release_policy --test version` |
 | `scripts/flathub-*.sh`, `scripts/flathub-refs.jq`, `build-aux/flathub/**`, `.mk/flathub.mk` | `cargo test --locked -p meta --test flathub_manifest --test flathub_release` |
 | `data/screenshots/**`, the store shots of `src/demo/capture/manifest.rs`, the metainfo | `make screenshots` (the shots byte-identical on a second run), `cargo test --locked -p meta --test metainfo --test screenshots` |
