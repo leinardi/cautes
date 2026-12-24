@@ -35,10 +35,10 @@ both with the engine modules (`build-aux/modules/`, Mlucas with the patches in
 `build-aux/patches/mlucas/`, OpenDCDiag on x86-64), which install into `/app/libexec`. CI is
 `.github/workflows/ci.yaml`: pre-commit on every file, the meta-tests, cargo-deny, the Devel Flatpak
 with `meson test` and the smoke test on x86-64 and aarch64, the stable build, and the checks that
-need the GNOME SDK; its `ci-result` job is the one required check. Only the advisory audit is ever
-skipped, on a change that touches no dependency input (`.github/ci-changes.rules`), a push or a
-dispatch. Releases use the pipeline shared with GX52
-([shared-code.md](docs/internal/shared-code.md)): `release.yaml` opens the bump pull request,
+need the GNOME SDK; its `ci-result` job is the one required check. It allows two skipped jobs only:
+the advisory audit, on a change that touches no dependency input (`.github/ci-changes.rules`), a push
+or a dispatch; and `conventional-commits`, on a push or a dispatch. Releases use the pipeline shared
+with GX52 ([shared-code.md](docs/internal/shared-code.md)): `release.yaml` opens the bump pull request,
 `release-publish.yaml` tags and publishes its merge after the shared gate (`flatpak-release-gate`,
 with `scripts/check-engine-tests.sh`) and the shared Flathub check (`flathub-check`, the payload of
 `scripts/flathub-manifest.sh`), and `make release` (`scripts/release.sh`) drives it all with the
