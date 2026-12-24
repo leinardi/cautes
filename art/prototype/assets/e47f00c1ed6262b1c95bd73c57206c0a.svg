@@ -1,0 +1,24 @@
+<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="fbo" x1="0" x2="0" y1="0" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffa348"></stop><stop offset="1" stop-color="#e66100"></stop>
+    </linearGradient>
+    <linearGradient id="fbi" x1="0" x2="0" y1="22" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f9f06b"></stop><stop offset="1" stop-color="#f5c211"></stop>
+    </linearGradient>
+    <linearGradient id="bfront" x1="12" x2="116" y1="0" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#a51d2d"></stop><stop offset="0.05" stop-color="#c01c28"></stop><stop offset="0.95" stop-color="#c01c28"></stop><stop offset="1" stop-color="#a51d2d"></stop>
+    </linearGradient>
+  </defs>
+  <g id="icon">
+    <rect x="12" y="20" width="104" height="96" rx="12" fill="url(#bfront)"></rect>
+    <rect x="12" y="12" width="104" height="96" rx="12" fill="#e01b24"></rect>
+    <g fill="#deddda"><rect x="37" y="22" width="6" height="12" rx="2"></rect><rect x="37" y="94" width="6" height="12" rx="2"></rect><rect x="22" y="37" width="12" height="6" rx="2"></rect><rect x="94" y="37" width="12" height="6" rx="2"></rect><rect x="49" y="22" width="6" height="12" rx="2"></rect><rect x="49" y="94" width="6" height="12" rx="2"></rect><rect x="22" y="49" width="12" height="6" rx="2"></rect><rect x="94" y="49" width="12" height="6" rx="2"></rect><rect x="61" y="22" width="6" height="12" rx="2"></rect><rect x="61" y="94" width="6" height="12" rx="2"></rect><rect x="22" y="61" width="12" height="6" rx="2"></rect><rect x="94" y="61" width="12" height="6" rx="2"></rect><rect x="73" y="22" width="6" height="12" rx="2"></rect><rect x="73" y="94" width="6" height="12" rx="2"></rect><rect x="22" y="73" width="12" height="6" rx="2"></rect><rect x="94" y="73" width="12" height="6" rx="2"></rect><rect x="85" y="22" width="6" height="12" rx="2"></rect><rect x="85" y="94" width="6" height="12" rx="2"></rect><rect x="22" y="85" width="12" height="6" rx="2"></rect><rect x="94" y="85" width="12" height="6" rx="2"></rect></g>
+    <rect x="30" y="30" width="68" height="68" rx="8" fill="#77767b"></rect>
+    <rect x="32" y="32" width="64" height="64" rx="6" fill="#3d3846"></rect>
+    <g transform="translate(46 38) scale(0.75)">
+      <path fill="url(#fbo)" d="M24 0C36 14 48 26 48 42C48 55 37 64 24 64C11 64 0 55 0 42C0 32 6 24 12 16C14 24 17 28 21 30C22 20 24 10 24 0Z"></path>
+      <path fill="url(#fbi)" d="M24 22C31 31 36 38 36 46C36 54 31 60 24 60C17 60 12 54 12 46C12 40 16 34 20 30C21 34 22 36 24 37C25 32 25 27 24 22Z"></path>
+    </g>
+  </g>
+</svg>

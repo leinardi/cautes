@@ -4,7 +4,7 @@
   "v": 1,
   "at": "2026-12-02T20:10:07Z"
  },
- "title": "GST prototype",
+ "title": "Cautes prototype",
  "launch": {
   "view": "focused",
   "file": "Main.dc.html"
@@ -16,7 +16,7 @@
    "y": 0,
    "w": 1716,
    "h": 920,
-   "title": "GST — interactive prototype",
+   "title": "Cautes — interactive prototype",
    "is_interactive": true
   },
   "Notes.dc.html": {
