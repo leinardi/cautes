@@ -26,7 +26,8 @@ MK_LOCAL_AUDIT_DEPS_INCLUDED := 1
 # in meta/deny.toml. It is not reachability-aware: any advisory against a crate in the graph counts,
 # which is why every ignore there carries a reason. It needs the network for the database, so it
 # runs when a Cargo.toml, Cargo.lock or deny.toml changes (the cargo-deny hooks, with every check),
-# on every pull request and every release, and deliberately here. CARGO and META_MANIFEST come from
+# on a pull request that changes a dependency input (.github/ci-changes.rules), on every release and
+# weekly (scheduled-scan.yaml), and deliberately here. CARGO and META_MANIFEST come from
 # rust.mk; rust-deny there runs every cargo-deny check, this only the advisories.
 
 .PHONY: audit-deps
