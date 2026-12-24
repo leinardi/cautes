@@ -28,7 +28,7 @@ use gtk::{
     glib::{self, clone},
 };
 
-use super::{Application, Withdraw};
+use super::{Application, Withdraw, tray::close_dialogs};
 use crate::{
     background::{self, AttemptId, Background, Desktop, Effect, OnClose, Response, Situation},
     config,
@@ -436,6 +436,10 @@ impl Application {
         // Closed rather than quit(): quit() skips close-request, so windows could not save their
         // state.
         for window in self.windows() {
+            // With a dialog open, a close would close only that dialog.
+            if let Some(window) = window.downcast_ref::<Window>() {
+                close_dialogs(window);
+            }
             window.close();
         }
     }

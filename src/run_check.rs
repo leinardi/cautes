@@ -329,6 +329,16 @@ fn a_run_that_ends_hidden_leaves_cautes_in_the_tray(check: &Check) {
     assert!(window.is_visible());
     window.close();
     assert!(app.windows().is_empty(), "Cautes quit");
+
+    // A quit decided late, as by the desktop's refusal, with a dialog opened meanwhile: closing a
+    // window that shows one would close only the dialog, and Cautes would stay.
+    let window = check.relaunch();
+    app.activate_action("preferences", None);
+    until(Duration::from_secs(10), "Preferences", || {
+        window.dialog_open()
+    });
+    app.quit_now();
+    assert!(app.windows().is_empty(), "Cautes quit, its dialog closed");
 }
 
 /// Quit with the window hidden: shown, then asked; "Stop and Quit" logs a quit.
@@ -371,7 +381,10 @@ fn stopping_a_failed_run_to_close(check: &Check) {
     until(Duration::from_secs(30), "the error", || run.errors() > 0);
     window.close();
     let alert = window.close_alert().expect("A Test Is Running");
-    assert!(alert.has_response("background"), "a tray, and \"Ask\"");
+    assert!(
+        alert.has_response("background"),
+        "a tray, and the switch off"
+    );
     answer(&alert, "stop");
     ended(run, "failed");
     let verdict = run.with_state(|state| {

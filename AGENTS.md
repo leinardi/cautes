@@ -26,7 +26,7 @@ application's lock file or `cargo-sources.json`. A bare `cargo` command at the r
 Rust app layout (`meson.build`, `data/`, `po/`), with Blueprint templates, a GResource bundle, a
 GSettings schema and gettext. It shows the Test, Sensors, Hardware and History views, sequences, a
 past run's result page, the share and support report dialogs, Preferences, Keyboard Shortcuts and
-About; it keeps running in the background with a tray icon, sends notifications and asks before a
+About; it can keep running in the background with a tray icon, sends notifications and asks before a
 running test is closed. Its command line for users is `cautes run`, `cautes sensors`, `cautes
 hardware`, `cautes history` and `cautes report` (in `src/cli/`); Devel builds add the demo mode,
 `cautes demo` (`src/demo/`). The engine guard `cautes-engine-guard` and `cautes-ramtest` are

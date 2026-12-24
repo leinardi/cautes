@@ -58,7 +58,7 @@ const fn shows_window(action: TrayAction, window_shown: bool) -> bool {
 }
 
 /// The dialogs shown over a window, top first.
-trait DialogStack {
+pub(super) trait DialogStack {
     type Dialog: PartialEq;
 
     /// The dialog on top, if any.
@@ -82,7 +82,7 @@ impl DialogStack for Window {
 
 /// Closes every dialog of `stack`, top first. A dialog still reported after its close (an
 /// animation) ends the loop rather than looping on it.
-fn close_dialogs(stack: &impl DialogStack) {
+pub(super) fn close_dialogs(stack: &impl DialogStack) {
     let mut closed = None;
     while let Some(dialog) = stack.top_dialog() {
         if closed.as_ref() == Some(&dialog) {
