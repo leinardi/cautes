@@ -32,6 +32,7 @@
                     "skip": [
                         "_build",
                         "_flatpak",
+                        "meta/target",
                         "target",
                         "spikes",
                         "flatpak",

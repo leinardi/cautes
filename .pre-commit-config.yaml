@@ -93,8 +93,9 @@ repos:
         pass_filenames: false
         always_run: true
         stages: [pre-commit]
-  # The Rust workspace. Every command is workspace-wide, so every member is held to the same lints,
-  # and --locked, so Cargo.lock is what gets tested. The toolchain comes from rust-toolchain.toml.
+  # The two Rust workspaces: the application's and, in the -meta hooks, the meta-tests'. Every
+  # command is workspace-wide, so every member is held to the same lints, and --locked, so each
+  # Cargo.lock is what gets tested. The toolchain comes from rust-toolchain.toml.
   - repo: local
     hooks:
       - id: cargo-fmt
@@ -103,6 +104,13 @@ repos:
         language: system
         pass_filenames: false
         files: '(\.rs$|^rustfmt\.toml$|^rust-toolchain\.toml$)'
+        exclude: ^meta/
+      - id: cargo-fmt-meta
+        name: cargo fmt (meta)
+        entry: cargo fmt --manifest-path meta/Cargo.toml --all --check
+        language: system
+        pass_filenames: false
+        files: '(^meta/.*\.rs$|^rustfmt\.toml$|^rust-toolchain\.toml$)'
       - id: cargo-clippy
         name: cargo clippy
         entry: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
@@ -110,11 +118,27 @@ repos:
         pass_filenames: false
         require_serial: true
         files: '(\.rs$|(^|/)Cargo\.(toml|lock)$|^clippy\.toml$|^rust-toolchain\.toml$)'
-      # Also on the files the meta-tests read: the hook configuration, the scripts, the Makefile and
-      # its fragments, and .github.
+        exclude: ^meta/
+      - id: cargo-clippy-meta
+        name: cargo clippy (meta)
+        entry: cargo clippy --manifest-path meta/Cargo.toml --workspace --all-targets --all-features --locked -- -D warnings
+        language: system
+        pass_filenames: false
+        require_serial: true
+        files: '(^meta/.*\.rs$|^meta/Cargo\.(toml|lock)$|^clippy\.toml$|^rust-toolchain\.toml$)'
       - id: cargo-test
         name: cargo test
         entry: cargo test --workspace --locked
+        language: system
+        pass_filenames: false
+        require_serial: true
+        files: '(\.rs$|(^|/)Cargo\.(toml|lock)$|^rust-toolchain\.toml$)'
+        exclude: ^meta/
+      # On every Rust source and manifest, not only meta's, and on the other files the meta-tests
+      # read: the hook configuration, the scripts, the Makefile and its fragments, and .github.
+      - id: cargo-test-meta
+        name: cargo test (meta)
+        entry: cargo test --manifest-path meta/Cargo.toml --workspace --locked
         language: system
         pass_filenames: false
         require_serial: true
@@ -125,7 +149,7 @@ repos:
       # for the same reason as the whole-tree hooks above.
       - id: docs-links
         name: docs links
-        entry: cargo test --locked -p meta --test docs
+        entry: cargo test --manifest-path meta/Cargo.toml --locked --test docs
         language: system
         pass_filenames: false
         always_run: true
@@ -142,7 +166,15 @@ repos:
         pass_filenames: false
         require_serial: true
         files: '((^|/)Cargo\.(toml|lock)$|^deny\.toml$)'
-  # Unused dependencies in every workspace member's Cargo.toml. Upstream triggers it on manifest
+        exclude: ^meta/
+      - id: cargo-deny-meta
+        name: cargo deny (meta)
+        entry: cargo deny --manifest-path meta/Cargo.toml --workspace check
+        language: system
+        pass_filenames: false
+        require_serial: true
+        files: ^meta/(Cargo\.(toml|lock)|deny\.toml)$
+  # Unused dependencies in every Cargo.toml, of both workspaces. Upstream triggers it on manifest
   # changes only; deleting the last `use` of a crate in a .rs file is what usually makes a
   # dependency unused, so Rust sources trigger it too.
   - repo: https://github.com/bnjbvr/cargo-machete

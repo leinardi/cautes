@@ -17,8 +17,9 @@
 // Apache-2.0-licensed, Copyright (c) 2026 Roberto Leinardi
 
 //! The repository's tooling pins: one exact Rust release across rust-toolchain.toml, the
-//! workspace's `rust-version` and every CI toolchain step; the whole-tree hooks running once; and no meta-test that skips on a missing tool. `vacuous_flags.rs`
-//! checks the rest of the gates.
+//! `rust-version` of both workspaces and every CI toolchain step; the whole-tree hooks running
+//! once; and no meta-test that skips on a missing tool. `vacuous_flags.rs` checks the rest of the
+//! gates.
 //!
 //! The Rust release is the one of the `org.freedesktop.Sdk.Extension.rust-stable` extension the
 //! Flatpak builds use (docs/architecture.md): Cargo refuses a `rust-version` newer than its
@@ -40,26 +41,29 @@ fn regex(pattern: &str) -> Regex {
 
 /// rust-toolchain.toml's channel, which must name one exact release.
 static RUST_CHANNEL: LazyLock<Regex> = LazyLock::new(|| regex(r#"(?m)^channel = "([^"]*)"$"#));
-/// The workspace's rust-version in the root Cargo.toml.
+/// A workspace's rust-version, in its root Cargo.toml.
 static RUST_VERSION: LazyLock<Regex> = LazyLock::new(|| regex(r#"(?m)^rust-version = "([^"]*)"$"#));
 /// A Rust release with its patch: 1.98.1, never 1.98 or stable.
 static EXACT_RUST: LazyLock<Regex> = LazyLock::new(|| regex(r"^\d+\.\d+\.\d+$"));
 
+/// The root manifests of the two workspaces, each with a rust-version of its own.
+const WORKSPACE_MANIFESTS: [&str; 2] = ["Cargo.toml", "meta/Cargo.toml"];
+
 /// One exact Rust release, patch included, is shared by rust-toolchain.toml's channel and the
-/// workspace's rust-version, so the toolchain a developer and a hook build with is one compiler;
+/// rust-version of both workspaces, so the toolchain a developer and a hook build with is one compiler;
 /// [`ci_toolchain_steps_install_the_pin`] holds CI to the same release.
 #[test]
 fn rust_pins_name_one_release() {
-    let problems = rust_pin_problems(
-        &repo::read("rust-toolchain.toml"),
-        &repo::read("Cargo.toml"),
-    );
-    assert!(problems.is_empty(), "{}", problems.join("\n"));
+    let toolchain = repo::read("rust-toolchain.toml");
+    for file in WORKSPACE_MANIFESTS {
+        let problems = rust_pin_problems(&toolchain, file, &repo::read(file));
+        assert!(problems.is_empty(), "{}", problems.join("\n"));
+    }
 }
 
-/// What is wrong with the two pins: the channel is not an exact release, the manifest sets no
-/// rust-version, or the two differ.
-fn rust_pin_problems(toolchain: &str, manifest: &str) -> Vec<String> {
+/// What is wrong with the pins of the toolchain and of `file`, whose text is `manifest`: the channel
+/// is not an exact release, the manifest sets no rust-version, or the two differ.
+fn rust_pin_problems(toolchain: &str, file: &str, manifest: &str) -> Vec<String> {
     let Some(want) = RUST_CHANNEL
         .captures(toolchain)
         .map(|captures| captures[1].to_owned())
@@ -72,10 +76,10 @@ fn rust_pin_problems(toolchain: &str, manifest: &str) -> Vec<String> {
     match RUST_VERSION.captures(manifest) {
         Some(version) if version[1] == want => Vec::new(),
         Some(version) => vec![format!(
-            "Cargo.toml's rust-version is {:?}, but rust-toolchain.toml says {want}",
+            "{file}'s rust-version is {:?}, but rust-toolchain.toml says {want}",
             &version[1]
         )],
-        None => vec!["the root Cargo.toml sets no rust-version".to_owned()],
+        None => vec![format!("{file} sets no rust-version")],
     }
 }
 
@@ -86,7 +90,7 @@ fn rust_pin_rules() {
     let toolchain = |channel: &str| format!("[toolchain]\nchannel = \"{channel}\"\n");
     let manifest = |version: &str| format!("[workspace.package]\nrust-version = \"{version}\"\n");
     assert_eq!(
-        rust_pin_problems(&toolchain("1.98.0"), &manifest("1.98.0")),
+        rust_pin_problems(&toolchain("1.98.0"), "Cargo.toml", &manifest("1.98.0")),
         Vec::<String>::new()
     );
     for (name, channel, rust_version) in [
@@ -108,7 +112,7 @@ fn rust_pin_rules() {
         ),
     ] {
         assert_eq!(
-            rust_pin_problems(&channel, &rust_version).len(),
+            rust_pin_problems(&channel, "meta/Cargo.toml", &rust_version).len(),
             1,
             "{name} was accepted"
         );
@@ -501,7 +505,12 @@ static TOOL_LOOKUP: LazyLock<Regex> = LazyLock::new(|| {
 /// without it.
 #[test]
 fn no_meta_test_skips_on_a_missing_tool() {
-    let sources = repo::files_under("meta", &[".rs"]);
+    // Not all of meta/: its target directory holds the sources build scripts generate.
+    let sources = [
+        repo::files_under("meta/src", &[".rs"]),
+        repo::files_under("meta/tests", &[".rs"]),
+    ]
+    .concat();
     assert!(
         sources.iter().any(|path| path == "meta/tests/toolchain.rs"),
         "the walk did not reach meta/tests: {sources:?}"

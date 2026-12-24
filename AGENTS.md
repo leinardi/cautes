@@ -19,7 +19,10 @@ legacy `0.7.x` Python sources, which the `0.7.x` tags and GitLab keep. What to b
 Layout ([architecture.md, "Workspace"](docs/architecture.md#workspace)): a Cargo workspace whose
 root package `cautes` in `src/` is the application; `engine/` runs the tests and turns what the
 engines report into verdicts; `machine/` reads the machine; `ramtest/` is the memory test worker
-`cautes-ramtest`; `meta/` holds the repository meta-tests (`meta/tests/`). The application is built
+`cautes-ramtest`. `meta/` holds the repository meta-tests (`meta/tests/`), in a workspace of its own
+with its own `Cargo.lock` and `deny.toml`: the root excludes it, so nothing it depends on enters the
+application's lock file or `cargo-sources.json`. A bare `cargo` command at the root therefore leaves
+`meta/` out; the make targets run in both. The application is built
 by Meson following the GNOME Rust app layout (`meson.build`, `data/`, `po/`), with Blueprint
 templates, a GResource bundle, a GSettings schema and gettext. It shows the Test, Sensors, Hardware
 and History views, sequences, a past run's result page, the share and support report dialogs,
@@ -45,9 +48,11 @@ in [`docs/internal/release.md`](docs/internal/release.md).
 ## Common commands
 
 ```bash
+# Each rust-*, deny and audit target runs its command in both workspaces: as written here, and with
+# --manifest-path meta/Cargo.toml.
 make verify-rust   # rust-build, rust-fmt-check, rust-clippy (-D warnings), rust-test, rust-doc
 make rust-build    # cargo build --workspace --all-targets --all-features --locked
-make rust-test     # cargo test --workspace --locked (meta-tests included)
+make rust-test     # cargo test --workspace --locked (meta-tests: in their own workspace)
 make rust-clippy   # cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
 make rust-fmt      # cargo fmt --all
 make rust-fmt-check  # cargo fmt --all --check
@@ -126,13 +131,13 @@ the Makefile's `MK_LOCAL_FILES`; never add recipes to the Makefile itself.
   skips the same files.
 - GObject type names use the prefix `Stress` (`StressApplication`, `StressWindow`), never `Gst`,
   which belongs to GStreamer.
-- The lint set lives once, in the root `[workspace.lints]`; every member opts in with
-  `[lints] workspace = true` (the `workspace_lints` meta-test checks it) and adds no lint table of
-  its own. `unsafe_code` is denied for the whole workspace. `ramtest` (the memory test worker) is
-  the only member that uses `unsafe`, with `#[expect(unsafe_code, reason = "...")]` and a safety
-  argument on each item that needs it (the `unsafe_items` meta-test). The one exception
-  outside it is `set_locale` in `src/main.rs`, which sets the commands' locale while the
-  process has one thread; the meta-test allows that function and nothing else in the
+- The lint set lives in the root `[workspace.lints]`, with the same set in `meta/Cargo.toml`; every
+  member opts in with `[lints] workspace = true` and adds no lint table of its own (the
+  `workspace_lints` meta-test checks both). `unsafe_code` is denied in both workspaces. `ramtest`
+  (the memory test worker) is the only member that uses `unsafe`, with `#[expect(unsafe_code, reason
+  = "...")]` and a safety argument on each item that needs it (the `unsafe_items` meta-test). The
+  one exception outside it is `set_locale` in `src/main.rs`, which sets the commands' locale while
+  the process has one thread; the meta-test allows that function and nothing else in the
   application. `engine` starts and ends processes through the safe APIs of `rustix`, `nix` and
   `signal-hook` (architecture.md).
 - `machine`, `engine` and `ramtest` depend on no GLib or GTK crate; `machine` starts no process
@@ -175,9 +180,9 @@ Run before considering an edit done. `make check` applies to every row.
 | You edited | Run |
 | --- | --- |
 | `**/*.rs`, `clippy.toml`, `rustfmt.toml` | `make verify`, then `make check-stage` |
-| a `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml`, `deny.toml` | `make verify`, `make rust-deny` (network) |
-| `**/*.blp`, `meson.build`, `meson.options`, `src/meson.build`, `data/**`, `po/**` | `make meson-test`, `cargo test --locked -p meta --test translations`, `make check` (blueprint and meson format hooks); `make meson-run` when the change is visible |
-| `meson.build`, `data/com.leinardi.Cautes.metainfo.xml.in.in` (the version) | `cargo test --locked -p meta --test version` |
+| a `Cargo.toml`, `Cargo.lock` or `deny.toml` (`meta/` included), `rust-toolchain.toml` | `make verify`, `make rust-deny` (network) |
+| `**/*.blp`, `meson.build`, `meson.options`, `src/meson.build`, `data/**`, `po/**` | `make meson-test`, `cargo test --manifest-path meta/Cargo.toml --locked --test translations`, `make check` (blueprint and meson format hooks); `make meson-run` when the change is visible |
+| `meson.build`, `data/com.leinardi.Cautes.metainfo.xml.in.in` (the version) | `cargo test --manifest-path meta/Cargo.toml --locked --test version` |
 | `build-aux/*.json`, `build-aux/modules/**`, `build-aux/patches/**` | `make flatpak-lint-manifest`, `make flatpak-build` (engine tests, strict), `make smoke-test`, `make flatpak-build-stable` |
 | `tests/engine-selftest.sh`, `tests/engine-report.sh`, `tests/meson.build` | `make flatpak-build` (it runs only there) |
 | `scripts/smoke-test.sh` | `make smoke-test`; once a release is published, `scripts/smoke-test.sh --stable X.Y.Z` |
@@ -189,18 +194,18 @@ Run before considering an edit done. `make check` applies to every row.
 | `scripts/check-flatpak-app.sh` | `make flatpak-build-stable` |
 | `.mk/meson.mk`, `.mk/verify.mk`, `.mk/flatpak.mk` | `make help`, and the targets the edit touched |
 | `meta/**` | `make verify` |
-| `scripts/check-license-headers.sh` | `cargo test --locked -p meta --test license_headers` |
-| `.pre-commit-config.yaml`, `Makefile`, `.mk/**` | `make check`, `cargo test --locked -p meta` (vacuous flags, whole-tree hooks, the exclude lists), `make help` |
-| `.github/**` | `make check` (actionlint, yamllint, prettier), `cargo test --locked -p meta --test vacuous_flags --test ci_gates --test toolchain` |
-| `.github/workflows/release*.yaml`, `.github/workflows/flathub-check.yaml`, `.github/workflows/stable-check.yaml` | the `.github/**` row, `cargo test --locked -p meta --test release_workflows`, and `make release-dry-run` once pushed |
-| `scripts/release.sh`, `scripts/release-bump.sh`, `scripts/release-policy.sh`, `.mk/release.mk` | `cargo test --locked -p meta --test release_driver --test release_bump --test release_policy --test version` |
-| `scripts/flathub-*.sh`, `scripts/flathub-refs.jq`, `build-aux/flathub/**`, `.mk/flathub.mk` | `cargo test --locked -p meta --test flathub_manifest --test flathub_release` |
-| `data/screenshots/**`, the store shots of `src/demo/capture/manifest.rs`, the metainfo | `make screenshots` (the shots byte-identical on a second run), `cargo test --locked -p meta --test metainfo --test screenshots` |
+| `scripts/check-license-headers.sh` | `cargo test --manifest-path meta/Cargo.toml --locked --test license_headers` |
+| `.pre-commit-config.yaml`, `Makefile`, `.mk/**` | `make check`, `cargo test --manifest-path meta/Cargo.toml --locked` (vacuous flags, whole-tree hooks, the exclude lists), `make help` |
+| `.github/**` | `make check` (actionlint, yamllint, prettier), `cargo test --manifest-path meta/Cargo.toml --locked --test vacuous_flags --test ci_gates --test toolchain` |
+| `.github/workflows/release*.yaml`, `.github/workflows/flathub-check.yaml`, `.github/workflows/stable-check.yaml` | the `.github/**` row, `cargo test --manifest-path meta/Cargo.toml --locked --test release_workflows`, and `make release-dry-run` once pushed |
+| `scripts/release.sh`, `scripts/release-bump.sh`, `scripts/release-policy.sh`, `.mk/release.mk` | `cargo test --manifest-path meta/Cargo.toml --locked --test release_driver --test release_bump --test release_policy --test version` |
+| `scripts/flathub-*.sh`, `scripts/flathub-refs.jq`, `build-aux/flathub/**`, `.mk/flathub.mk` | `cargo test --manifest-path meta/Cargo.toml --locked --test flathub_manifest --test flathub_release` |
+| `data/screenshots/**`, the store shots of `src/demo/capture/manifest.rs`, the metainfo | `make screenshots` (the shots byte-identical on a second run), `cargo test --manifest-path meta/Cargo.toml --locked --test metainfo --test screenshots` |
 | `.markdownlint-cli2.yaml`, `.yamllint.yaml`, `.prettierrc.json`, `.prettierignore`, `checkmake.ini`, `.editorconfig` | `make check` |
 | `.claude/settings.json` | `make check` (check-json); run its hook once by editing a `.rs` file in Claude Code |
 | `scripts/hooks/rustfmt-on-edit.sh` | shellcheck (in `make check`); run it once by editing a `.rs` file in Claude Code |
 | `zensical.toml`, `tools/docs/**`, `overrides/**`, `docs/stylesheets/**`, `docs/assets/**`, `.github/workflows/docs.yaml`, a page of `docs/` outside `docs/internal/` | `make docs-build` (the strict site build into the ignored `site/`), and the Markdown row |
-| `docs/**/*.md`, other Markdown | `cargo test --locked -p meta --test docs` (the `docs-links` hook); prose wraps at 100 columns (markdownlint in `make check`) |
+| `docs/**/*.md`, other Markdown | `cargo test --manifest-path meta/Cargo.toml --locked --test docs` (the `docs-links` hook); prose wraps at 100 columns (markdownlint in `make check`) |
 | `.agents/skills/**` | the Markdown row |
 
 ## Commit messages

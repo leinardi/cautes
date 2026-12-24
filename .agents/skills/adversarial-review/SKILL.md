@@ -45,7 +45,7 @@ green. Load only what the diff touches.
 
 | Changed path | Load skill | It owns |
 | --- | --- | --- |
-| any `**/*.rs`, `Cargo.toml` (any member), `Cargo.lock`, `clippy.toml`, `rustfmt.toml`, `rust-toolchain.toml`, `deny.toml` | user-level `rust-review` and `rust-best-practices`, plus `AGENTS.md` | idiom, error handling, the lint set and `#[expect]` |
+| any `**/*.rs`, `Cargo.toml` (any member), `Cargo.lock`, `clippy.toml`, `rustfmt.toml`, `rust-toolchain.toml`, `deny.toml` (the `meta/` ones included) | user-level `rust-review` and `rust-best-practices`, plus `AGENTS.md` | idiom, error handling, the lint set and `#[expect]` |
 | Rust code that uses `gtk::`/`adw::`/`glib::`, `**/*.blp`, `**/*.ui`, `data/**` (desktop file, metainfo, GSettings schema, GResource, icons), `meson.build`, `po/**`, the Flatpak manifests | user-level `gtk-rs-review` (and `gtk-rs-development` for the rules it cites) | main-thread blocking, reference cycles and leaked signal handlers, `RefCell` borrows across callbacks and `await`, GObject subclassing, list-factory recycling, deprecated APIs, i18n and accessibility, Meson/Flatpak/GResource/GSettings configuration |
 | the `engine` and `machine` crates, `ramtest` | `rust-review` + `docs/architecture.md` (the section of the crate) | what becomes a verdict, what is read from the machine, the processes started and ended |
 | the engine modules and patches in `build-aux/` | `docs/architecture.md` ("Sandbox, modules and architectures") and spike 7 (`docs/internal/research/spikes/07-engine-modules.md`) | pinned commits, compiler-flag overrides, licences installed |
@@ -75,7 +75,7 @@ generic reviewers miss. Read `AGENTS.md` and `docs/architecture.md` for the full
 - **No GTK below the application.** `machine`, `engine` and `ramtest` depend on no GLib, GTK or
   libadwaita crate and run their tests without a display. `machine` starts no process and writes
   nothing; it only reads, below the root directory it is given.
-- **`unsafe` stays where it is allowed.** `unsafe_code` is denied for the workspace. `ramtest`
+- **`unsafe` stays where it is allowed.** `unsafe_code` is denied in both workspaces. `ramtest`
   uses it on the items that need it, each with a `// SAFETY:` argument and an
   `#[expect(unsafe_code, reason = "...")]`, and no other member does (`engine` starts and ends
   processes through safe APIs; the `unsafe_items` meta-test checks it). `unsafe` anywhere else, or
@@ -190,20 +190,21 @@ same rule drift apart, and the one the reviewer did not read is the one that kee
 ## Gates
 
 Do not re-run the repository's gates (`make check`, and from the tasks that add them `make verify`,
-`make rust-deny` and `cargo test --locked -p meta`). The implementer is expected to run them and
-CI runs them again, but do not assume either happened: report the verification evidence you
-actually have (under adversarial-review-loop, `verification.txt` when supplied, which is the
-implementer's claim and not proof; when invoked directly, the CI status or gate output in the PR or
-session) and what is missing, such as a manifest or `Cargo.lock` change with no `make rust-deny`
-result (it needs network), or a change under `meta/**`, `scripts/check-*.sh`, `.github/**`,
-`.pre-commit-config.yaml`, `.mk/**` or `Makefile` with no result for the checks its row names.
-Judge what is missing against `AGENTS.md`'s *Validation matrix*: every changed path owes the
-checks its row names. A failure in that evidence caused by the change is a confirmed finding. Never
-say that a check you did not see passed, and a skipped test is not a pass. Judge whether the
-change's tests prove it: a behaviour change needs a test that fails on the old code. When invoked
-directly, one focused test (`cargo test --locked -p <crate> <module>::tests::<name>`) may be run to
-confirm a single suspected finding, never a full suite or gate. A candidate that is neither
-reproduced nor traced end to end is dropped: a vague "consider" is not a finding.
+`make rust-deny` and `cargo test --manifest-path meta/Cargo.toml --locked`). The implementer is
+expected to run them and CI runs them again, but do not assume either happened: report the
+verification evidence you actually have (under adversarial-review-loop, `verification.txt` when
+supplied, which is the implementer's claim and not proof; when invoked directly, the CI status or
+gate output in the PR or session) and what is missing, such as a manifest or `Cargo.lock` change
+with no `make rust-deny` result (it needs network), or a change under `meta/**`,
+`scripts/check-*.sh`, `.github/**`, `.pre-commit-config.yaml`, `.mk/**` or `Makefile` with no result
+for the checks its row names. Judge what is missing against `AGENTS.md`'s *Validation matrix*: every
+changed path owes the checks its row names. A failure in that evidence caused by the change is a
+confirmed finding. Never say that a check you did not see passed, and a skipped test is not a pass.
+Judge whether the change's tests prove it: a behaviour change needs a test that fails on the old
+code. When invoked directly, one focused test (`cargo test --locked -p <crate>
+<module>::tests::<name>`) may be run to confirm a single suspected finding, never a full suite or
+gate. A candidate that is neither reproduced nor traced end to end is dropped: a vague "consider" is
+not a finding.
 
 A change that only real hardware can prove (a sensor driver, the memory worker under pressure, an
 engine on a CPU the runners lack) gets a run on one of the test machines when one is available.
