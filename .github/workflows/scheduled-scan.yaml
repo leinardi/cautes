@@ -41,7 +41,7 @@ jobs:
       - name: Set up cargo-deny
         uses: leinardi/gh-composite-actions/setup-cargo-deny@1c38d6a64dcdb4b0063f6cb3ced9721ed9022541 # v1.6.1
 
-      # Every cargo-deny check over both workspaces, as ci.yaml's deny job runs it: a new
+      # Every cargo-deny check over both workspaces, as ci.yaml's audit job runs it: a new
       # advisory against a crate nobody touched shows up here. rust.mk passes --workspace.
       - name: Check the Rust dependencies with cargo-deny
         run: make rust-deny

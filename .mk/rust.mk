@@ -76,6 +76,14 @@ rust-deny: ## Check Rust dependencies with cargo-deny (advisories, licences, ban
 	$(CARGO) deny --workspace check
 	$(CARGO) deny --manifest-path $(META_MANIFEST) --workspace check
 
+# Without the advisories, so one published against an untouched crate cannot fail an unrelated
+# change: CI runs this on every change, and rust-deny where the dependencies change. --frozen (as
+# --locked and --offline) makes a cold cache fail rather than fetch, so both locks are fetched first.
+.PHONY: rust-deny-offline
+rust-deny-offline: ## Check licences, bans and sources with cargo-deny (no advisories; offline: run cargo fetch --locked in both workspaces first)
+	$(CARGO) deny --frozen --workspace check bans licenses sources
+	$(CARGO) deny --frozen --manifest-path $(META_MANIFEST) --workspace check bans licenses sources
+
 # The capture tool of the machine crate (machine/examples/capture), static, so that it runs on any
 # x86-64 Linux, whatever its C library and without GTK; the musl target comes from
 # `rustup target add x86_64-unknown-linux-musl` (CONTRIBUTING.md).

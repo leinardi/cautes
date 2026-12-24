@@ -42,7 +42,8 @@ const SHIPPED_RUNNERS: [&str; 2] = ["ubuntu-26.04", "ubuntu-26.04-arm"];
 /// The application's tests need GTK 4 and libadwaita, which only the GNOME SDK has, so they run in
 /// sdk-checks, whose target directory is cached. The meta-tests read the git checkout, and run in the
 /// meta job on the bare runner. `capture` judges nothing, so it stands with the jobs that only
-/// annotate; [`capture_problems`] holds it to that.
+/// annotate; [`capture_problems`] holds it to that. The advisories of the cargo-deny hooks run in the
+/// audit job (`ci_wiring.rs`).
 const GATES: CiGates<'static> = CiGates {
     result_job: "ci-result",
     pre_commit_job: "pre-commit-all",
@@ -90,7 +91,7 @@ const COMMANDS: &[(&str, &str)] = &[
         "sdk-checks",
         "meson format --check-diff meson.options $(find . -name meson.build -not -path './_*' -not -path './.*' -not -path './target/*')",
     ),
-    ("deny", "make rust-deny"),
+    ("deny", "make rust-deny-offline"),
     (
         "flatpak",
         "make flatpak-lint-manifest FLATPAK_BUILDER_LINT=flatpak-builder-lint",

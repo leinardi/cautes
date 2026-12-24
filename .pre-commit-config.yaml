@@ -154,7 +154,8 @@ repos:
       # Dependency-change check, and nothing more: it fires when the dependency graph changes,
       # needs the network for the advisory database, and catches a bad upgrade at the moment it is
       # made. It does not catch an advisory published against a crate nobody touched since: CI
-      # runs the same check on every pull request (the deny job of ci.yaml).
+      # runs the advisories where a change touches a dependency input (the audit job of ci.yaml), at
+      # every release and weekly.
       - id: cargo-deny
         name: cargo deny
         entry: cargo deny --workspace check

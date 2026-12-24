@@ -18,7 +18,7 @@
 # Copyright (c) 2026 Roberto Leinardi.
 #
 # cargo-deny for the meta-tests' own workspace, a run of its own next to the application's (make
-# rust-deny and audit-deps run both). Nothing here ships, so the graph, and with
+# rust-deny, rust-deny-offline and audit-deps run both). Nothing here ships, so the graph, and with
 # it this policy, is separate from the application's (../deny.toml).
 
 [graph]
