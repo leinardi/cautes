@@ -1385,8 +1385,7 @@ The tasks:
 9. **The merge and the cutover**: the M8 pull request merged; `main` protected in gh-leinardi-iac
    before it exists; `rust-rewrite` renamed `main` and made the default, checked, then the
    named rulesets folded into the default one, the Pages site turned on, `master` deleted (its
-   SHA kept), the site published; GitLab left a tombstone commit, its `0.7.7` tag kept (the
-   rebase rebuilds from it), the project archived.
+   SHA kept), the site published. GitLab's tombstone moved to task 10.
 10. **`1.0.0`, the submission and the rebase**: the release without a Flathub pull request, the
     submission "Add com.leinardi.Cautes" from its payload, the gate below on its test build,
     the invite and the DNS record, then the publication checkpoint (`stable-check.yaml` on both
@@ -1430,6 +1429,30 @@ tags). The site is published by this pull request's merge into `main`. GitLab's 
 and the archive of the project wait, by the maintainer's choice, until the rebase of
 `com.leinardi.gst` has happened (task 10); the `0.7.7` tag the rebase rebuilds from stays either way.
 
+**Result** of task 10 on 2026-12-24. `1.0.0` was never tagged: its publication failed in the assets
+job, and `1.0.1` (2026-12-17) replaced it. The submission,
+[flathub/flathub#11677](https://github.com/flathub/flathub/pull/11677), was merged on 2026-12-23,
+and `flathub/com.leinardi.Cautes` published `1.0.1` for x86-64 and aarch64 the same day.
+`leinardi.com` verifies the new ID by DNS. The publication checkpoint is
+[stable-check run 51554760605](https://github.com/leinardi/cautes/actions/runs/51554760605), passed
+on both architectures; it runs `scripts/smoke-test.sh --stable`, so the maintainer left out the same
+script on the development machine and tested the published application by hand instead. The rebase,
+[flathub/com.leinardi.gst#27](https://github.com/flathub/com.leinardi.gst/pull/27), was merged on
+2026-12-24. The maintainer pushed GitLab's tombstone (`78b64e2` on `release`) and archived the
+project the same day, shortly before the rebase and not after it; the `0.7.7` tag stays reachable.
+The marker `build-aux/flathub/first-submission` is deleted.
+
+The rebase was tried on Flathub's own builds the same day, in a private installation and home on the
+5950X with Flatpak 1.16.6: `com.leinardi.gst` 0.7.7 from before the rebase, started once on a
+headless weston, was offered the replacement by `flatpak update`; accepted, it installed
+`com.leinardi.Cautes` 1.0.1 and removed 0.7.7. At Cautes's first start Flatpak moved the data
+directory to the new ID and left a symlink under the old one. The 77 files 0.7.7 had written were
+unchanged, and Cautes listed no runs. The headless 0.7.7 wrote its files and then crashed loading an
+icon, probably because the private bus has no Flatpak portal; that does not touch the move.
+
+Of the gate below, no machine was switched off during a test: an accepted gap. What stands in for it
+is the `flatpak kill` during Core by Core recorded in M7.5's Result, which left the run Interrupted.
+
 ### Gate for `1.0.0`
 
 - Every state of the brief is shown in the demo mode and has been looked at.
@@ -1457,8 +1480,9 @@ and the archive of the project wait, by the maintainer's choice, until the rebas
 - Every test kind run for its default duration on the development machine and on one laptop,
   from the test build of the Flathub submission: a gate item of `1.0.0` until 2026-12-17, dropped
   by the maintainer, who will not run them; the short runs of M8's task 8 stand in.
-- The checks by hand that M8 left as accepted gaps: one complete run on a Raspberry Pi 3; M7.5's
-  Load and Idle and Rapid watched, stopping during a pause, "Undervolt Check" end to end, the
+- The checks by hand that M8 left as accepted gaps: a machine switched off during a test, its run
+  found Interrupted at the next start; one complete run on a Raspberry Pi 3; M7.5's Load and Idle
+  and Rapid watched, stopping during a pause, "Undervolt Check" end to end, the
   `scaling_cur_freq` and Tccd watch and the guard's slip; M7's screen past the idle delay and
   KDE Plasma; M4b's Orca on the run view and frame timings under load; M4a's switching views from
   the menu; M2's default memory size on laptop 2, whose first attempt backed off with `pressure`.
