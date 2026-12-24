@@ -11,14 +11,16 @@ name: Release
 #           `make release-bump` run with a read-only token, the patch checked against the four
 #           allowed files, then (real run) the release/vX.Y.Z branch, the pull request and CI on it.
 #   A dry run, from any ref, stops version-bump-pr before it pushes, then builds the bumped tree:
-#   gate    release-gate.yaml with the bump's patch applied, both architectures;
-#   flathub flathub-check.yaml on the same patched tree: the Flathub payload the release would
-#           attach (the manifest, cargo-sources.json, the module files and the patches), linted,
-#           diffed against the Flathub branch and built from a clean directory on both
-#           architectures.
+#   gate    gh-reusable-workflows' flatpak-release-gate with the bump's patch applied, on both
+#           architectures, with the strict engine tests, and the advisory audit;
+#   flathub its flathub-check on the same patched tree: the payload of the Flathub pull request,
+#           linted, diffed against the Flathub branch and built from a clean directory;
+#   assets  its flatpak-release-assets: the files the release would attach, as the publish run
+#           collects them.
+#   They read the application's names from build-aux/release.conf.
 #
-# Dispatched on the trunk, main, for a release (`make release`), or on any
-# branch for a dry run (`make release-dry-run`).
+# Dispatched on the trunk, main, for a release (`make release`), or on any branch for a dry run
+# (`make release-dry-run`).
 on:
   workflow_dispatch:
     inputs:
@@ -28,7 +30,7 @@ on:
         required: false
         default: ""
       dry_run:
-        description: "Resolve and bump, run the gate and the Flathub check on the bumped tree; push and open nothing"
+        description: "Resolve and bump, run the gate, the Flathub check and the asset check on the bumped tree; push and open nothing"
         type: boolean
         required: false
         default: true
@@ -81,7 +83,7 @@ jobs:
       contents: write
       pull-requests: write
       actions: write
-    uses: leinardi/gh-reusable-workflows/.github/workflows/version-bump-pr.yaml@2635363c6cdbba761accc2a3d4a756787d1f911d # v1.8.0
+    uses: leinardi/gh-reusable-workflows/.github/workflows/version-bump-pr.yaml@4e91d9eec88afd8a3cfea574186010656b820b93 # v1.9.0
     with:
       version: ${{ inputs.version }}
       dry_run: ${{ inputs.dry_run }}
@@ -95,8 +97,23 @@ jobs:
     if: inputs.dry_run
     permissions:
       contents: read
-    uses: ./.github/workflows/release-gate.yaml
+    uses: leinardi/gh-reusable-workflows/.github/workflows/flatpak-release-gate.yaml@4e91d9eec88afd8a3cfea574186010656b820b93 # v1.9.0
     with:
+      container_image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51
+      rust_toolchain: 1.100.1
+      # The engine self-test, which meson registers only with engine_selftest, strict as in the Devel
+      # manifest: an engine that cannot run fails it rather than skipping. engine_selftest also
+      # registers the test of the bundled Mlucas through the guard and the report FIFO. cargo_tests is
+      # off, as in the Devel manifest: CI has run cargo test on the commit gated, on both
+      # architectures, and its release-profile build would be most of the gate's time. meson test
+      # passing is not enough, since without engine_selftest it passes with no self-test at all, so
+      # verify_command reads its log. restore_cache stays off: a module restored from a cache is not
+      # built again, so its tests would not run.
+      config_opts: |
+        -Dengine_selftest=true
+        -Dcargo_tests=false
+      test_args: --env=CAUTES_ENGINE_SELFTEST_STRICT=1
+      verify_command: scripts/check-engine-tests.sh
       patch_artifact: version-bump-pr-patch
 
   flathub:
@@ -104,13 +121,24 @@ jobs:
     if: inputs.dry_run
     permissions:
       contents: read
-    uses: ./.github/workflows/flathub-check.yaml
+    uses: leinardi/gh-reusable-workflows/.github/workflows/flathub-check.yaml@4e91d9eec88afd8a3cfea574186010656b820b93 # v1.9.0
     with:
       tag: ${{ needs.bump.outputs.tag }}
+      container_image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51
       patch_artifact: version-bump-pr-patch
+      # The gate builds the checkout: only this builds what Flathub gets, so a release relies on the
+      # dry run before it.
+      build_payload: true
+
+  assets:
+    needs: [bump, gate, flathub]
+    if: inputs.dry_run
+    permissions:
+      contents: read
+    uses: leinardi/gh-reusable-workflows/.github/workflows/flatpak-release-assets.yaml@4e91d9eec88afd8a3cfea574186010656b820b93 # v1.9.0
 
   summary:
-    needs: [bump, gate, flathub]
+    needs: [bump, gate, flathub, assets]
     if: always() && inputs.dry_run && needs.bump.result == 'success'
     runs-on: ubuntu-26.04
     timeout-minutes: 5
@@ -123,6 +151,7 @@ jobs:
           TAG: ${{ needs.bump.outputs.tag }}
           GATE: ${{ needs.gate.result }}
           FLATHUB: ${{ needs.flathub.result }}
+          ASSETS: ${{ needs.assets.result }}
         run: |
           set -euo pipefail
           {
@@ -130,6 +159,7 @@ jobs:
             echo
             echo "- Version: $VERSION (the bump job prints the metainfo entry)"
             echo "- Gate on the bumped tree: $GATE"
-            echo "- Flathub check (payload, lint, diff, clean build on both architectures): $FLATHUB"
+            echo "- Flathub check (payload lint, diff and clean build): $FLATHUB"
+            echo "- Release assets: $ASSETS"
           } >> "$GITHUB_STEP_SUMMARY"
-          [ "$GATE" = success ] && [ "$FLATHUB" = success ]
+          [ "$GATE" = success ] && [ "$FLATHUB" = success ] && [ "$ASSETS" = success ]

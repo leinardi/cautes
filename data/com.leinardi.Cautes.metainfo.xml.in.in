@@ -91,7 +91,7 @@
     </screenshot>
   </screenshots>
   <!-- Newest first. The release workflow adds the entry for each new version
-       (scripts/release-bump.sh); the 0.7.x and older entries are the legacy Python application's
+       (make release-bump); the 0.7.x and older entries are the legacy Python application's
        history. -->
   <releases>
     <release version="1.0.1" date="2026-12-17">

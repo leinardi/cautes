@@ -67,7 +67,7 @@ fn violations(directory: &Path) -> Vec<String> {
 
 #[test]
 fn words_use_no_gtk() {
-    let words = repo::path(WORDS);
+    let words = repo().path(WORDS);
     assert!(
         words.join("mod.rs").is_file(),
         "{WORDS}/mod.rs is missing; the check would pass on nothing"
@@ -106,7 +106,7 @@ fn copy_tree(from: &Path, to: &Path) {
 #[test]
 fn a_gtk_path_in_a_scratch_copy_fails() {
     let scratch = tempfile::tempdir().expect("a temporary directory");
-    copy_tree(&repo::path(WORDS), scratch.path());
+    copy_tree(&repo().path(WORDS), scratch.path());
     assert!(
         violations(scratch.path()).is_empty(),
         "the copy already breaks the rule"

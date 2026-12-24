@@ -42,11 +42,12 @@ fn offenders<'files>(files: impl IntoIterator<Item = (&'files str, &'files str)>
 /// The Rust sources of the workspace, tracked or new, outside the paths the hooks skip.
 fn sources() -> Vec<(String, String)> {
     let skipped = excluded::pattern();
-    repo::tracked_or_new(&["*.rs"])
+    repo()
+        .tracked_or_new(&["*.rs"])
         .into_iter()
-        .filter(|path| !skipped.is_match(path) && repo::path(path).exists())
+        .filter(|path| !skipped.is_match(path) && repo().path(path).exists())
         .map(|path| {
-            let text = repo::read(&path);
+            let text = repo().read(&path);
             (path, text)
         })
         .collect()
@@ -78,7 +79,7 @@ fn only_the_macro_writes_the_diagnostic_target() {
 /// Negative control: the log's own text is refused anywhere else, and so is the module.
 #[test]
 fn the_target_elsewhere_is_refused() {
-    let log = repo::read(OWNER);
+    let log = repo().read(OWNER);
     assert_eq!(offenders([(OWNER, log.as_str())]), [] as [String; 0]);
     assert_eq!(
         offenders([("src/cli/run.rs", log.as_str())]),

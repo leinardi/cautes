@@ -14,11 +14,10 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 //! The paths outside the hooks until they go: the top-level `exclude` of .pre-commit-config.yaml.
-//! scripts/check-license-headers.sh carries the same list, since it lists files itself; the
-//! `license_headers` test keeps the two equal, and the `docs` test skips the same files.
+//! The tests that list files themselves skip the same ones.
 
 use regex::Regex;
-use serde_yaml_ng::Value;
+use repo_meta::yaml::{self, Value};
 
 use crate::repo;
 
@@ -31,7 +30,7 @@ pub const PRE_COMMIT_CONFIG: &str = ".pre-commit-config.yaml";
 ///
 /// The configuration does not parse, or has no top-level `exclude` string.
 pub fn pattern_text(config: &str) -> Result<String, String> {
-    let document: Value = serde_yaml_ng::from_str(config).map_err(|error| error.to_string())?;
+    let document = yaml::parse(PRE_COMMIT_CONFIG, config).map_err(|problem| problem.to_string())?;
     document
         .get("exclude")
         .and_then(Value::as_str)
@@ -47,7 +46,7 @@ pub fn pattern_text(config: &str) -> Result<String, String> {
 /// The configuration cannot be read or parsed, or the pattern does not compile.
 #[must_use]
 pub fn pattern() -> Regex {
-    let text = pattern_text(&repo::read(PRE_COMMIT_CONFIG))
+    let text = pattern_text(&repo().read(PRE_COMMIT_CONFIG))
         .unwrap_or_else(|error| panic!("{PRE_COMMIT_CONFIG}: {error}"));
     Regex::new(&text).unwrap_or_else(|error| panic!("{PRE_COMMIT_CONFIG}: exclude: {error}"))
 }

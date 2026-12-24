@@ -22,28 +22,29 @@ engines report into verdicts; `machine/` reads the machine; `ramtest/` is the me
 `cautes-ramtest`. `meta/` holds the repository meta-tests (`meta/tests/`), in a workspace of its own
 with its own `Cargo.lock` and `deny.toml`: the root excludes it, so nothing it depends on enters the
 application's lock file or `cargo-sources.json`. A bare `cargo` command at the root therefore leaves
-`meta/` out; the make targets run in both. The application is built
-by Meson following the GNOME Rust app layout (`meson.build`, `data/`, `po/`), with Blueprint
-templates, a GResource bundle, a GSettings schema and gettext. It shows the Test, Sensors, Hardware
-and History views, sequences, a past run's result page, the share and support report dialogs,
-Preferences, Keyboard Shortcuts and About; it keeps running in the background with a tray icon,
-sends notifications and asks before a running test is closed. Its command line for users is
-`cautes run`, `cautes sensors`, `cautes hardware`, `cautes history` and `cautes report` (in
-`src/cli/`); Devel builds add the demo mode, `cautes demo` (`src/demo/`). The engine guard
-`cautes-engine-guard` and `cautes-ramtest` are installed into `libexec`. The Flatpak
-manifests are in `build-aux/`: the Devel and the stable one, both with the engine modules
-(`build-aux/modules/`, Mlucas with the patches in `build-aux/patches/mlucas/`, OpenDCDiag on
-x86-64), which install into `/app/libexec`.
-CI is `.github/workflows/ci.yaml`: pre-commit on every file, the meta-tests, cargo-deny, the
-Devel Flatpak with `meson test` and the smoke test on x86-64 and aarch64, the stable build, and
-the checks that need the GNOME SDK; its `ci-result` job is the one required check.
-Releases come from GX52's pipeline: `release.yaml` opens the bump pull request,
-`release-publish.yaml` tags and publishes its merge after the gate (`release-gate.yaml`) and the
-Flathub check (`flathub-check.yaml`, the payload of `scripts/flathub-manifest.sh`), and
-`make release` (`scripts/release.sh`) drives it all with the maintainer's `gh` login; the Flathub
-pull requests are the maintainer's (`scripts/flathub-release.sh`). The first release was a new
-submission to Flathub, made by hand. The commands are in [`RELEASING.md`](RELEASING.md), the rest
-in [`docs/internal/release.md`](docs/internal/release.md).
+`meta/` out; the make targets run in both. The application is built by Meson following the GNOME
+Rust app layout (`meson.build`, `data/`, `po/`), with Blueprint templates, a GResource bundle, a
+GSettings schema and gettext. It shows the Test, Sensors, Hardware and History views, sequences, a
+past run's result page, the share and support report dialogs, Preferences, Keyboard Shortcuts and
+About; it keeps running in the background with a tray icon, sends notifications and asks before a
+running test is closed. Its command line for users is `cautes run`, `cautes sensors`, `cautes
+hardware`, `cautes history` and `cautes report` (in `src/cli/`); Devel builds add the demo mode,
+`cautes demo` (`src/demo/`). The engine guard `cautes-engine-guard` and `cautes-ramtest` are
+installed into `libexec`. The Flatpak manifests are in `build-aux/`: the Devel and the stable one,
+both with the engine modules (`build-aux/modules/`, Mlucas with the patches in
+`build-aux/patches/mlucas/`, OpenDCDiag on x86-64), which install into `/app/libexec`. CI is
+`.github/workflows/ci.yaml`: pre-commit on every file, the meta-tests, cargo-deny, the Devel Flatpak
+with `meson test` and the smoke test on x86-64 and aarch64, the stable build, and the checks that
+need the GNOME SDK; its `ci-result` job is the one required check. Releases use the pipeline shared
+with GX52 ([shared-code.md](docs/internal/shared-code.md)): `release.yaml` opens the bump pull
+request, `release-publish.yaml` tags and publishes its merge after the shared gate
+(`flatpak-release-gate`, with `scripts/check-engine-tests.sh`) and the shared Flathub check
+(`flathub-check`, the payload of `scripts/flathub-manifest.sh`), and `make release`
+(`scripts/release.sh`) drives it all with the maintainer's `gh` login; the Flathub pull requests are
+the maintainer's (`scripts/flathub-release.sh`). All of it reads the application's names from
+`build-aux/release.conf`. The first release was a new submission to Flathub, made by hand. The
+commands are in [`RELEASING.md`](RELEASING.md), the rest in
+[`docs/internal/release.md`](docs/internal/release.md).
 
 ## Common commands
 
@@ -89,10 +90,12 @@ make screenshots   # the metainfo's screenshots into data/screenshots, from the 
 
 make release-version  # the version the tree carries (Cargo.toml [package] version)
 make release-bump VERSION=X.Y.Z  # write it into Cargo.toml, Cargo.lock, meson.build, metainfo (no commit)
-make release-dry-run [VERSION=X.Y.Z]  # dispatch the release dry run of the current (pushed) branch
+make release-dry-run [VERSION=X.Y.Z]  # before every release: the dry run of the current (pushed) branch
 make release [VERSION=X.Y.Z] [FLATHUB=none]  # a whole release, resumable (RELEASING.md)
-make flathub-pr VERSION=X.Y.Z [FLATHUB_BASE=beta]  # the Flathub pull request of a release (after 1.0.0)
+make flathub-pr VERSION=X.Y.Z [FLATHUB_BASE=beta]  # the Flathub pull request of a release
 make flathub-merge [FLATHUB_BASE=beta]  # merge the built Flathub pull request on confirmation
+make flathub-beta VERSION=X.Y.Z  # once: create Flathub's beta branch from a passed test build
+make flathub-promote VERSION=X.Y.Z  # the Flathub master pull request of a release tested on beta
 ```
 
 The application and the Meson targets need the GTK 4 and libadwaita development files on the host,
@@ -109,26 +112,29 @@ the Makefile's `MK_LOCAL_FILES`; never add recipes to the Makefile itself.
 
 ### Generated or vendored: never hand-edit
 
-- `.mk/{help,pre-commit,zensical}.mk` and `scripts/bootstrap-mk-common.sh`: fetched from
-  make-common (under its MIT license) and refreshed with `make mk-common-update`; a change is
-  ported upstream.
+- The files fetched from make-common (under its MIT license) and refreshed with `make
+  mk-common-update`; a change is ported upstream ([shared-code.md](docs/internal/shared-code.md)):
+  the fragments of `MK_COMMON_FILES` in `.mk/` (`help`, `pre-commit`, `zensical`, `meson`,
+  `flatpak`, `flathub`, `app-release`), `.mk/.mk-common-version`, the scripts of `MK_COMMON_SCRIPTS`
+  in `scripts/` (`app-release-bump.sh`, `flathub-manifest.sh`, `flathub-refs.jq`,
+  `flathub-release.sh`, `release-conf.sh`, `release-policy.sh`, `release.sh`) and
+  `scripts/bootstrap-mk-common.sh`.
 
 ## Conventions worth knowing
 
 - Every Rust and shell source, the Makefile and the repo-local `.mk` fragments carry the
   GPL-3.0-or-later header (the IntelliJ `GPL-3.0-or-later` copyright profile), with the year of the
-  file's first commit, after any shebang. `scripts/check-license-headers.sh` (the
-  `check-license-headers` hook) checks the whole tree; make-common's files and Rust fixtures under
+  file's first commit, after any shebang. The `check-license-headers` hook of make-common checks the
+  whole tree by the rules of `.license-headers.conf`; make-common's files and Rust fixtures under
   `testdata/` are exempt. A file reused from another project of the same author under another
   licence adds a provenance comment below the header (`Adapted from <repo>/<path> at <commit>,
-  originally <MIT|Apache-2.0>-licensed, Copyright (c) <year> Roberto Leinardi`), complete, and
-  never the original licence block. GX52 is the same author and licence: a file taken from it keeps
-  its header and any provenance comment it already has.
-- Outside the hooks: `spikes/` (kept as the record) and `art/prototype/`. The list is the
-  `exclude` of `.pre-commit-config.yaml` and, because the licence checker lists files
-  itself, `EXCLUDED_PREFIXES` and `EXCLUDED_PATHS` in `scripts/check-license-headers.sh`: change
-  both together (the `license_headers` meta-test fails when they differ). The `docs` meta-test
-  skips the same files.
+  originally <MIT|Apache-2.0>-licensed, Copyright (c) <year> Roberto Leinardi`), complete, and never
+  the original licence block. GX52 is the same author and licence: a file taken from it keeps its
+  header and any provenance comment it already has.
+- Outside the hooks: `spikes/` (kept as the record) and `art/prototype/`. The list is the `exclude`
+  of `.pre-commit-config.yaml` and, because the licence header hook lists files itself, the `exempt`
+  lines of `.license-headers.conf`: change both together (the `exclusion_lists` meta-test compares
+  them). The `docs` meta-test skips the same files.
 - GObject type names use the prefix `Stress` (`StressApplication`, `StressWindow`), never `Gst`,
   which belongs to GStreamer.
 - The lint set lives in the root `[workspace.lints]`, with the same set in `meta/Cargo.toml`; every
@@ -192,14 +198,15 @@ Run before considering an edit done. `make check` applies to every row.
 | `scripts/radix-sweep.sh`, a Mlucas patch, the FFT lengths of `engine/src/plan.rs` | `make radix-sweep RADIX_SWEEP_OPTIONS=--coverage`, and a CI dispatch with `radix-sweep` for aarch64 |
 | `scripts/campaign/**`, `engine/src/trial.rs`, `engine/src/supervisor/evidence.rs` | `make campaign-prove`; `make campaign` when the trial or the judgement changes |
 | `scripts/check-flatpak-app.sh` | `make flatpak-build-stable` |
-| `.mk/meson.mk`, `.mk/verify.mk`, `.mk/flatpak.mk` | `make help`, and the targets the edit touched |
+| `.mk/checks.mk`, `.mk/verify.mk` | `make help`, and the targets the edit touched |
 | `meta/**` | `make verify` |
-| `scripts/check-license-headers.sh` | `cargo test --manifest-path meta/Cargo.toml --locked --test license_headers` |
-| `.pre-commit-config.yaml`, `Makefile`, `.mk/**` | `make check`, `cargo test --manifest-path meta/Cargo.toml --locked` (vacuous flags, whole-tree hooks, the exclude lists), `make help` |
+| `.license-headers.conf` | `pre-commit run check-license-headers --all-files --verbose`, `cargo test --manifest-path meta/Cargo.toml --locked --test exclusion_lists` |
+| `scripts/check-engine-tests.sh` | `cargo test --manifest-path meta/Cargo.toml --locked --test engine_tests`, and `make release-dry-run` once pushed |
+| `.pre-commit-config.yaml`, `Makefile`, `.mk/**` | `make check`, `cargo test --manifest-path meta/Cargo.toml --locked` (vacuous flags, whole-tree hooks), `make help` |
 | `.github/**` | `make check` (actionlint, yamllint, prettier), `cargo test --manifest-path meta/Cargo.toml --locked --test vacuous_flags --test ci_gates --test toolchain` |
-| `.github/workflows/release*.yaml`, `.github/workflows/flathub-check.yaml`, `.github/workflows/stable-check.yaml` | the `.github/**` row, `cargo test --manifest-path meta/Cargo.toml --locked --test release_workflows`, and `make release-dry-run` once pushed |
-| `scripts/release.sh`, `scripts/release-bump.sh`, `scripts/release-policy.sh`, `.mk/release.mk` | `cargo test --manifest-path meta/Cargo.toml --locked --test release_driver --test release_bump --test release_policy --test version` |
-| `scripts/flathub-*.sh`, `scripts/flathub-refs.jq`, `build-aux/flathub/**`, `.mk/flathub.mk` | `cargo test --manifest-path meta/Cargo.toml --locked --test flathub_manifest --test flathub_release` |
+| `.github/workflows/release*.yaml`, `.github/workflows/stable-check.yaml` | the `.github/**` row, `cargo test --manifest-path meta/Cargo.toml --locked --test release_workflows`, and `make release-dry-run` once pushed |
+| `build-aux/release.conf`, a `make mk-common-update` | `cargo test --manifest-path meta/Cargo.toml --locked --test release_conf --test version`, `make help`, `make release-bump VERSION=X.Y.Z` on a scratch clone |
+| `build-aux/flathub/**` | `make check`; it reaches Flathub with the next release's pull request |
 | `data/screenshots/**`, the store shots of `src/demo/capture/manifest.rs`, the metainfo | `make screenshots` (the shots byte-identical on a second run), `cargo test --manifest-path meta/Cargo.toml --locked --test metainfo --test screenshots` |
 | `.markdownlint-cli2.yaml`, `.yamllint.yaml`, `.prettierrc.json`, `.prettierignore`, `checkmake.ini`, `.editorconfig` | `make check` |
 | `.claude/settings.json` | `make check` (check-json); run its hook once by editing a `.rs` file in Claude Code |

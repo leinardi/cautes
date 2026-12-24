@@ -18,24 +18,24 @@
 #
 
 # Checks the /app of a Flatpak build directory (make flatpak-build-stable runs it on the stable
-# build): the application binary, the memory test worker cautes-ramtest, the engine guard
+# build, FLATPAK_STABLE_CHECK in .mk/checks.mk): the application binary, the memory test worker cautes-ramtest, the engine guard
 # cautes-engine-guard and the engines in libexec for the architecture, and under share/licenses the
 # licence file of each engine packaged for it (Mlucas on both architectures, OpenDCDiag on x86-64
 # only). flatpak-builder records a module's licence files under share/licenses/<app id>/<module>/.
 # It also checks that share/cautes/demo, the recordings of the demo mode, is absent: Meson installs
 # them for the Devel profile only.
 #
-# Usage: scripts/check-flatpak-app.sh <build directory> <app id> <arch>
+# Usage: scripts/check-flatpak-app.sh <app id> <arch> <build directory>
 
 set -euo pipefail
 
 if [[ $# -ne 3 ]]; then
-	echo "Usage: scripts/check-flatpak-app.sh <build directory> <app id> <arch>" >&2
+	echo "Usage: scripts/check-flatpak-app.sh <app id> <arch> <build directory>" >&2
 	exit 2
 fi
-app=$1/files
-app_id=$2
-arch=$3
+app_id=$1
+arch=$2
+app=$3/files
 
 case $arch in
 x86_64)

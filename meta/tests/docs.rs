@@ -31,7 +31,8 @@ use meta::{excluded, repo};
 #[test]
 fn relative_links_resolve() {
     let excluded = excluded::pattern();
-    let files: Vec<String> = repo::tracked(&["*.md"])
+    let files: Vec<String> = repo()
+        .tracked(&["*.md"])
         .into_iter()
         .filter(|file| !excluded.is_match(file))
         .collect();
@@ -39,7 +40,7 @@ fn relative_links_resolve() {
         !files.is_empty(),
         "git ls-files lists no Markdown; the check would pass on nothing"
     );
-    let mut checker = Checker::new(&repo::root());
+    let mut checker = Checker::new(repo().root());
     let mut problems = Vec::new();
     for file in &files {
         let found = checker

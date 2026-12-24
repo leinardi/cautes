@@ -32,6 +32,8 @@ use std::sync::LazyLock;
 
 use meta::repo;
 use regex::Regex;
+use repo_meta::flatpak::string_continuation_problems;
+use repo_meta::report;
 
 const POTFILES: &str = "po/POTFILES.in";
 
@@ -101,12 +103,12 @@ fn potfiles_problems(potfiles: &str, sources: &[(String, String)]) -> Vec<String
 /// The candidate sources of the repository: the Rust sources of the application, the Blueprint
 /// templates and the data templates, with their contents.
 fn candidate_sources() -> Vec<(String, String)> {
-    let mut paths = repo::files_under("src", &[".rs"]);
-    paths.extend(repo::files_under("data", &[".blp", ".in"]));
+    let mut paths = repo().files_under("src", &[".rs"]);
+    paths.extend(repo().files_under("data", &[".blp", ".in"]));
     paths
         .into_iter()
         .map(|path| {
-            let content = repo::read(&path);
+            let content = repo().read(&path);
             (path, content)
         })
         .collect()
@@ -121,7 +123,7 @@ fn potfiles_lists_exactly_the_translatable_sources() {
             .any(|(path, content)| has_extension(path, "blp") && translatable(path, content)),
         "no Blueprint file with a translatable string found; the check would pass on nothing"
     );
-    let problems = potfiles_problems(&repo::read(POTFILES), &sources);
+    let problems = potfiles_problems(&repo().read(POTFILES), &sources);
     assert!(problems.is_empty(), "{}", problems.join("\n"));
 }
 
@@ -177,50 +179,40 @@ fn potfiles_rules() {
     }
 }
 
-/// Whether `line` ends in a string continuation: one `\` at the end, not an escaped `\\`.
-fn continues(line: &str) -> bool {
-    let trailing = line.len() - line.trim_end_matches('\\').len();
-    trailing % 2 == 1
-}
-
 #[test]
 fn rust_sources_have_no_string_continuations() {
-    let sources = repo::files_under("src", &[".rs"]);
+    let repo = repo();
+    let sources = repo.read_all(&repo.files_under("src", &[".rs"]));
     assert!(
         !sources.is_empty(),
         "no Rust source under src/; the check would pass on nothing"
     );
-    let problems: Vec<String> = sources
-        .iter()
-        .flat_map(|file| {
-            repo::read(file)
-                .lines()
-                .enumerate()
-                .filter(|(_, line)| continues(line.trim_end()))
-                .map(|(index, _)| format!("{file}:{}", index + 1))
-                .collect::<Vec<_>>()
-        })
-        .collect();
-    assert!(
-        problems.is_empty(),
-        "string continued with `\\`, which xgettext extracts with its indentation; keep it on one \
-         line:\n{}",
-        problems.join("\n")
-    );
+    let problems = string_continuation_problems(&sources);
+    assert!(problems.is_empty(), "{}", report(&problems));
 }
 
+/// The negative control: a real source with a string continued with `\` after it is refused at that
+/// line, and an escaped backslash at a line's end is not.
 #[test]
-fn only_an_unescaped_trailing_backslash_continues() {
-    assert!(continues(r#"    "it may \"#));
-    assert!(!continues(r#"    "C:\\"#));
-    assert!(!continues(r#"    "no continuation","#));
+fn a_continued_string_is_refused() {
+    let content = repo().read("src/main.rs");
+    let lines = content.lines().count();
+    let with = |end: &str| vec![("src/main.rs".to_owned(), format!("{content}{end}"))];
+    let problems = string_continuation_problems(&with("const X: &str = \"it may \\\n    be\";\n"));
+    assert!(
+        problems.len() == 1 && report(&problems).contains(&(lines + 1).to_string()),
+        "{}",
+        report(&problems)
+    );
+    let escaped = string_continuation_problems(&with("// C:\\\\\n"));
+    assert!(escaped.is_empty(), "{}", report(&escaped));
 }
 
 /// The keywords `po/meson.build` adds to the `glib` preset, as xgettext arguments.
 fn meson_keywords() -> Vec<String> {
     let keyword = regex(r"'(--keyword=[^']+)'");
     keyword
-        .captures_iter(&repo::read("po/meson.build"))
+        .captures_iter(&repo().read("po/meson.build"))
         .map(|captures| captures[1].to_owned())
         .collect()
 }
@@ -361,15 +353,15 @@ fn xgettext_extracts_the_placeholder_functions() {
 /// Every string literal the listed Rust sources pass to a gettext function reaches the catalogue.
 #[test]
 fn every_rust_string_reaches_the_catalogue() {
-    let rust: Vec<String> = listed(&repo::read(POTFILES))
+    let rust: Vec<String> = listed(&repo().read(POTFILES))
         .into_iter()
         .filter(|path| has_extension(path, "rs"))
         .collect();
-    let catalogue = catalogue_strings(&extract(&repo::root(), &rust, &meson_keywords()));
+    let catalogue = catalogue_strings(&extract(repo().root(), &rust, &meson_keywords()));
     let mut checked = 0;
     let mut missing = Vec::new();
     for path in &rust {
-        for string in source_strings(&repo::read(path)) {
+        for string in source_strings(&repo().read(path)) {
             checked += 1;
             if !catalogue.contains(&string) {
                 missing.push(format!("{path}: {string:?}"));

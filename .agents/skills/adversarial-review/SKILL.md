@@ -27,8 +27,8 @@ This skill routes to the domain skills rather than replacing them: they own the 
 When invoked directly: review the scope the user gives (`gh pr view <n>` for intent, then `gh pr
 diff <n>`); with none, the uncommitted work (`git diff HEAD` plus untracked files, which no diff
 shows); on a clean tree, `git fetch origin` then `git diff origin/main...HEAD` (`main` is the trunk,
-`AGENTS.md`; a clone made before M8 may still have a local `rust-rewrite` and no `main`). Never review
-from memory or from the user's description of the change.
+`AGENTS.md`; a clone made before M8 may still have a local `rust-rewrite` and no `main`). Never
+review from memory or from the user's description of the change.
 
 Read the stated **intent** (`git log --oneline` for the range, any linked issue or PR body, the
 task in `docs/internal/roadmap.md` it implements): a change that works but does something other
@@ -54,8 +54,8 @@ green. Load only what the diff touches.
 | `.pre-commit-config.yaml`, `[workspace.lints]`, `clippy.toml` | `AGENTS.md` (coding rules) | no lint disabled or narrowed, no hook dropped; see *A new suppression has to show its work* below |
 
 No skill matches (bash, Makefile, `.mk/**`, plain YAML, Markdown, workflows)? Fall back to the
-adversarial passes plus the invariants below. **Same rigor** — an unmatched language is not a lighter
-review.
+adversarial passes plus the invariants below. **Same rigor** — an unmatched language is not a
+lighter review.
 
 ## Repo invariants
 
@@ -69,9 +69,9 @@ generic reviewers miss. Read `AGENTS.md` and `docs/architecture.md` for the full
 - **Engines run as the user, and only Cautes's own.** No engine, helper or setup step asks for root
   or a capability. Only the bundled engines in `libexec` (or next to the binary in a development
   build) are started, with arguments Cautes built, never a path or argument taken from a file or an
-  engine's output. Every process Cautes starts is ended and reaped when the run ends, is cancelled or
-  the application quits. A change that can leave an engine running or start an unexpected program is
-  a **critical** finding.
+  engine's output. Every process Cautes starts is ended and reaped when the run ends, is cancelled
+  or the application quits. A change that can leave an engine running or start an unexpected program
+  is a **critical** finding.
 - **No GTK below the application.** `machine`, `engine` and `ramtest` depend on no GLib, GTK or
   libadwaita crate and run their tests without a display. `machine` starts no process and writes
   nothing; it only reads, below the root directory it is given.
@@ -105,7 +105,7 @@ generic reviewers miss. Read `AGENTS.md` and `docs/architecture.md` for the full
   pasted MIT or Apache-2.0 block, or a provenance line missing its commit, is a finding. The
   engines' own licence files are installed with the application.
 - **Excluded paths stay excluded on purpose.** The legacy and record trees outside the hooks are
-  listed twice, in `.pre-commit-config.yaml` and in `scripts/check-license-headers.sh`. A change
+  listed twice, in `.pre-commit-config.yaml` and in `.license-headers.conf`. A change
   to one list without the other, or an exclusion that reaches a file of the rewrite, is a finding.
 
 ## Adversarial passes
@@ -154,7 +154,8 @@ that weakens the rule, or that adds a new boundary without the same guards, is a
 | SPD bytes | Length and checksum checked before any field is decoded; strings shown as text, never markup | no code yet |
 | sysfs, procfs, udev and hwmon values | Read below the root `machine` is given; numbers checked for plausibility before they are compared with anything; a missing file is "not available", never zero | no code yet |
 
-The rules are written in [architecture.md, "Untrusted input"](../../../docs/architecture.md#untrusted-input).
+The rules are written in [architecture.md, "Untrusted
+input"](../../../docs/architecture.md#untrusted-input).
 
 ### (b) Deletion smell
 
@@ -196,15 +197,15 @@ verification evidence you actually have (under adversarial-review-loop, `verific
 supplied, which is the implementer's claim and not proof; when invoked directly, the CI status or
 gate output in the PR or session) and what is missing, such as a manifest or `Cargo.lock` change
 with no `make rust-deny` result (it needs network), or a change under `meta/**`,
-`scripts/check-*.sh`, `.github/**`, `.pre-commit-config.yaml`, `.mk/**` or `Makefile` with no result
-for the checks its row names. Judge what is missing against `AGENTS.md`'s *Validation matrix*: every
-changed path owes the checks its row names. A failure in that evidence caused by the change is a
-confirmed finding. Never say that a check you did not see passed, and a skipped test is not a pass.
-Judge whether the change's tests prove it: a behaviour change needs a test that fails on the old
-code. When invoked directly, one focused test (`cargo test --locked -p <crate>
-<module>::tests::<name>`) may be run to confirm a single suspected finding, never a full suite or
-gate. A candidate that is neither reproduced nor traced end to end is dropped: a vague "consider" is
-not a finding.
+`scripts/check-*.sh`, `.license-headers.conf`, `.github/**`, `.pre-commit-config.yaml`, `.mk/**` or
+`Makefile` with no result for the checks its row names. Judge what is missing against `AGENTS.md`'s
+*Validation matrix*: every changed path owes the checks its row names. A failure in that evidence
+caused by the change is a confirmed finding. Never say that a check you did not see passed, and a
+skipped test is not a pass. Judge whether the change's tests prove it: a behaviour change needs a
+test that fails on the old code. When invoked directly, one focused test (`cargo test --locked -p
+<crate> <module>::tests::<name>`) may be run to confirm a single suspected finding, never a full
+suite or gate. A candidate that is neither reproduced nor traced end to end is dropped: a vague
+"consider" is not a finding.
 
 A change that only real hardware can prove (a sensor driver, the memory worker under pressure, an
 engine on a CPU the runners lack) gets a run on one of the test machines when one is available.
