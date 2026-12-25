@@ -46,6 +46,24 @@ publication failed before its tag. On a `0.x` history svu would turn a `feat` in
 a breaking change into `1.0.0`. From the first `v1.0.0` on, an omitted version is derived by
 svu from the Conventional Commits since the last tag.
 
+- **Channels:** Flathub has two branches, `master` (stable) and `beta`. The release picks them:
+  `make release` opens the Flathub pull request into `FLATHUB_BASE` of `build-aux/release.conf`,
+  `beta` by default, `master`, or `"beta master"`, as GX52 does. `beta` became the default
+  after `1.0.1`; until then every release went to `master` alone. A `0.x` release never goes to
+  `master`: `make release` and `make flathub-promote` refuse it.
+- **Beta first, or straight to stable:** a release goes to `beta` and is promoted later with `make
+  flathub-promote VERSION=X.Y.Z`, which opens the `master` pull request from the same release, so
+  stable gets exactly the build that was tested on beta. A release can also go to `master`
+  directly (`FLATHUB_BASE=master`), or to both at once. Holding a release back on beta means not
+  promoting it; nothing is opened on `master` until then.
+
+Users of the beta channel opt in once:
+
+```bash
+flatpak remote-add --if-not-exists flathub-beta https://flathub.org/beta-repo/flathub-beta.flatpakrepo
+flatpak install flathub-beta com.leinardi.Cautes
+```
+
 ## Release notes
 
 The `<release>` the bump writes lists, oldest first, the `feat` and `fix` subjects since the newest
@@ -199,7 +217,8 @@ Flathub's builder would. The tag does not exist yet, and flatpak-builder fetches
 when a commit is given, so the build uses a test copy of the manifest whose app source is a git
 source without a tag, a temporary repository holding exactly the bumped tree as one commit. The gate
 builds the checkout, so only this build proves that the payload is complete. **The publish run
-leaves it out** (`build_payload: false`), so a dry run is made before every release.
+leaves it out** (`build_payload: false`), so a dry run is made before every release that changes
+the payload ([RELEASING.md](../../RELEASING.md)).
 
 An unreachable Flathub repository fails the check. The exception was the first submission: while
 `build-aux/flathub/first-submission` was committed, the Flathub repository did not exist yet ([The
@@ -246,10 +265,10 @@ after a release's merge is the released one.
 
 | Target | Does |
 | --- | --- |
-| `make flathub-pr [FLATHUB_BASE=beta]` | the pull request of `VERSION` into `master` (or `beta`, once the repository has one, or each of `"beta master"`), from `cautes/vX.Y.Z-<branch>`; `make release` runs it |
+| `make flathub-pr [FLATHUB_BASE=master]` | the pull request of `VERSION` into `beta` (or `master`, or each of `"beta master"`), from `cautes/vX.Y.Z-<branch>`; `make release` runs it |
 | `make flathub-promote` | the same into `master`, for `1.0.0` or later: a release tested on `beta` goes to stable |
-| `make flathub-merge [FLATHUB_BASE=beta]` | waits for Flathub's test build of the open `cautes/*` pull request (`flathub/build` passed on its head commit, no check failed), prints the test build's install command, merges that commit on confirmation |
-| `make flathub-beta` | once, should a beta be wanted: creates `beta` from the passed test build of `cautes/vX.Y.Z-master`, and closes that pull request |
+| `make flathub-merge [FLATHUB_BASE=master]` | waits for Flathub's test build of the open `cautes/*` pull request (`flathub/build` passed on its head commit, no check failed), prints the test build's install command, merges that commit on confirmation |
+| `make flathub-beta` | once, before the first release to `beta`: creates `beta` from the passed test build of `cautes/vX.Y.Z-master`, and closes that pull request |
 
 A `flathub-pr` branch is one commit on the base whose tree is exactly the release: the files of its
 payload, `flathub.json` and `README.md` from `build-aux/flathub/`, and the base's own `.github/`, if
@@ -335,15 +354,18 @@ were the maintainer's, following Flathub's
    Flatpak moves their data directory with them, the download counts are merged, and the old
    listing leaves the website.
 
-From then on a release is `make release` into `flathub/com.leinardi.Cautes`, and a beta, when
-one is wanted, is that repository's own `beta` branch.
+From then on a release is `make release` into `flathub/com.leinardi.Cautes`: into its `master`
+branch until `1.0.1`, into its own `beta` branch after ([Versions and
+channels](#versions-and-channels)).
 
 ## How to release
 
 ```bash
-make release-dry-run [VERSION=X.Y.Z]   # first: the dry run, the only build of the payload
-make release [VERSION=X.Y.Z]           # master (FLATHUB_BASE=beta or "beta master" once beta exists)
-make flathub-merge                     # after Flathub's test build of the master PR
+make release-dry-run [VERSION=X.Y.Z]                # the dry run; needed when the payload changed
+make release [VERSION=X.Y.Z]                        # beta (FLATHUB_BASE=master or "beta master")
+make flathub-merge                                  # after Flathub's test build of the beta PR
+make flathub-promote VERSION=X.Y.Z                  # the same release to stable
+make flathub-merge FLATHUB_BASE=master
 ```
 
 `make release` (`scripts/release.sh`) drives the whole release with the maintainer's `gh` login.
@@ -418,7 +440,7 @@ in the publish run, so a dry run covers everything up to the tag. The summary li
 the three results, and fails unless all passed.
 
 The diff of a dry run is against `master` of the Flathub repository ([The Flathub
-check](#the-flathub-check)).
+check](#the-flathub-check)); before the `beta` branch exists it is the only branch there.
 
 ## Recovering a failed run
 
@@ -460,6 +482,13 @@ a version number is never reused for different code.
   `public_repo` scope would reach every public repository the account can write to.
 - **The first release** was a new submission to Flathub, made by hand ([The submission of
   1.0.0](#the-submission-of-100)).
+- **Flathub `beta` branch, before the first release to beta:** no workflow creates it. With the
+  first release after `1.0.1`, `make release FLATHUB_BASE=master` opens the pull request into
+  `master`, and once the bot's test build passed, `make flathub-beta VERSION=X.Y.Z` creates `beta`
+  at its commit and closes it, instead of `make flathub-merge`; that release is then promoted like
+  any other. Until `beta` exists, `make release` with the default `FLATHUB_BASE=beta` stops at the
+  Flathub step and says how to create it; the published release is resumed with `make flathub-pr
+  VERSION=X.Y.Z FLATHUB_BASE=master`.
 - **Private vulnerability reporting** on `leinardi/cautes`, which [SECURITY.md](../../SECURITY.md)
   links to: enabled, and checked once.
 - **Dependabot** (`.github/dependabot.yml`): from `1.0.0` on, production Cargo dependencies are
