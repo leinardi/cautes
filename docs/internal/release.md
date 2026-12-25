@@ -49,7 +49,8 @@ svu from the Conventional Commits since the last tag.
 - **Channels:** Flathub has two branches, `master` (stable) and `beta`. The release picks them:
   `make release` opens the Flathub pull request into `FLATHUB_BASE` of `build-aux/release.conf`,
   `beta` by default, `master`, or `"beta master"`, as GX52 does. `beta` became the default
-  after `1.0.1`; until then every release went to `master` alone. A `0.x` release never goes to
+  after `1.0.1`; until then every release went to `master` alone. `build-aux/release.conf` holds one
+  branch, so both at once is always given on the command line. A `0.x` release never goes to
   `master`: `make release` and `make flathub-promote` refuse it.
 - **Beta first, or straight to stable:** a release goes to `beta` and is promoted later with `make
   flathub-promote VERSION=X.Y.Z`, which opens the `master` pull request from the same release, so
@@ -268,7 +269,7 @@ after a release's merge is the released one.
 | `make flathub-pr [FLATHUB_BASE=master]` | the pull request of `VERSION` into `beta` (or `master`, or each of `"beta master"`), from `cautes/vX.Y.Z-<branch>`; `make release` runs it |
 | `make flathub-promote` | the same into `master`, for `1.0.0` or later: a release tested on `beta` goes to stable |
 | `make flathub-merge [FLATHUB_BASE=master]` | waits for Flathub's test build of the open `cautes/*` pull request (`flathub/build` passed on its head commit, no check failed), prints the test build's install command, merges that commit on confirmation |
-| `make flathub-beta` | once, before the first release to `beta`: creates `beta` from the passed test build of `cautes/vX.Y.Z-master`, and closes that pull request |
+| `make flathub-beta` | once, to create a missing `beta` (done for Cautes without it, see [One-time setup](#one-time-setup)): creates `beta` from the passed test build of `cautes/vX.Y.Z-master`, and closes that pull request |
 
 A `flathub-pr` branch is one commit on the base whose tree is exactly the release: the files of its
 payload, `flathub.json` and `README.md` from `build-aux/flathub/`, and the base's own `.github/`, if
@@ -355,7 +356,7 @@ were the maintainer's, following Flathub's
    listing leaves the website.
 
 From then on a release is `make release` into `flathub/com.leinardi.Cautes`: into its `master`
-branch until `1.0.1`, into its own `beta` branch after ([Versions and
+branch until `1.0.1`, into its own `beta` branch, and `master` when promoted, after ([Versions and
 channels](#versions-and-channels)).
 
 ## How to release
@@ -440,7 +441,7 @@ in the publish run, so a dry run covers everything up to the tag. The summary li
 the three results, and fails unless all passed.
 
 The diff of a dry run is against `master` of the Flathub repository ([The Flathub
-check](#the-flathub-check)); before the `beta` branch exists it is the only branch there.
+check](#the-flathub-check)).
 
 ## Recovering a failed run
 
@@ -482,13 +483,12 @@ a version number is never reused for different code.
   `public_repo` scope would reach every public repository the account can write to.
 - **The first release** was a new submission to Flathub, made by hand ([The submission of
   1.0.0](#the-submission-of-100)).
-- **Flathub `beta` branch, before the first release to beta:** no workflow creates it. With the
-  first release after `1.0.1`, `make release FLATHUB_BASE=master` opens the pull request into
-  `master`, and once the bot's test build passed, `make flathub-beta VERSION=X.Y.Z` creates `beta`
-  at its commit and closes it, instead of `make flathub-merge`; that release is then promoted like
-  any other. Until `beta` exists, `make release` with the default `FLATHUB_BASE=beta` stops at the
-  Flathub step and says how to create it; the published release is resumed with `make flathub-pr
-  VERSION=X.Y.Z FLATHUB_BASE=master`.
+- **Flathub `beta` branch:** no workflow creates it. It was created on 2026-12-25 from `master`,
+  which held `1.0.1`, through the GitHub API (`git/refs`, `refs/heads/beta` at `cd89a33`), so its
+  first official build is `1.0.1`. `make flathub-beta` was not used: it creates `beta` from an open
+  test-build pull request into `master`, and one of `1.0.1` would have been empty. From `1.1.0` on,
+  `make release FLATHUB_BASE='beta master'` opens both pull requests; the beta one is merged first,
+  the master one once the beta went well.
 - **Private vulnerability reporting** on `leinardi/cautes`, which [SECURITY.md](../../SECURITY.md)
   links to: enabled, and checked once.
 - **Dependabot** (`.github/dependabot.yml`): from `1.0.0` on, production Cargo dependencies are

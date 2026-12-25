@@ -30,11 +30,6 @@ Run `make audit-deps` first, or the dry run, which includes it: the bump pull re
 read the advisories. One published meanwhile would fail the gate only after the merge, and the next
 release would need another version.
 
-**Until Flathub has a `beta` branch** (once, with the first release after `1.0.1`): `make release
-FLATHUB_BASE=master` opens the pull request into `master`, and once its test build passed, `make
-flathub-beta VERSION=X.Y.Z` creates `beta` from it and closes it, instead of `make flathub-merge`
-([release.md](docs/internal/release.md#one-time-setup)).
-
 ## Stable
 
 To beta and stable at once:
