@@ -22,7 +22,9 @@ in the diff before you confirm the merge. `VERSION=X.Y.Z` on either command give
 
 The dry run is the only build of what Flathub receives, the release's `flathub-payload.tar`, before
 the tag: the publish run only lints it. Run it before every release that changes `Cargo.lock`, the
-manifests or anything in `build-aux/` since the last one; otherwise it is optional.
+manifests, anything in `build-aux/` or the scripts that write the payload
+(`scripts/flathub-manifest.sh`, `scripts/flathub-refs.jq`) since the last one; otherwise it is
+optional.
 
 Run `make audit-deps` first, or the dry run, which includes it: the bump pull request's CI does not
 read the advisories. One published meanwhile would fail the gate only after the merge, and the next

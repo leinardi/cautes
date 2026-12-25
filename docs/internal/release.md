@@ -217,7 +217,8 @@ Flathub's builder would. The tag does not exist yet, and flatpak-builder fetches
 when a commit is given, so the build uses a test copy of the manifest whose app source is a git
 source without a tag, a temporary repository holding exactly the bumped tree as one commit. The gate
 builds the checkout, so only this build proves that the payload is complete. **The publish run
-leaves it out** (`build_payload: false`), so a dry run is made before every release.
+leaves it out** (`build_payload: false`), so a dry run is made before every release that changes
+the payload ([RELEASING.md](../../RELEASING.md)).
 
 An unreachable Flathub repository fails the check. The exception was the first submission: while
 `build-aux/flathub/first-submission` was committed, the Flathub repository did not exist yet ([The

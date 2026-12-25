@@ -93,10 +93,10 @@ make screenshots   # the metainfo's screenshots into data/screenshots, from the 
 
 make release-version  # the version the tree carries (Cargo.toml [package] version)
 make release-bump VERSION=X.Y.Z  # write it into Cargo.toml, Cargo.lock, meson.build, metainfo (no commit)
-make release-dry-run [VERSION=X.Y.Z]  # before every release: the dry run of the current (pushed) branch
+make release-dry-run [VERSION=X.Y.Z]  # when the payload changed (RELEASING.md): the dry run of the current (pushed) branch
 make release [VERSION=X.Y.Z] [FLATHUB=none]  # a whole release, resumable (RELEASING.md)
-make flathub-pr VERSION=X.Y.Z [FLATHUB_BASE=beta]  # the Flathub pull request of a release
-make flathub-merge [FLATHUB_BASE=beta]  # merge the built Flathub pull request on confirmation
+make flathub-pr VERSION=X.Y.Z [FLATHUB_BASE=master]  # the Flathub pull request of a release (default: beta)
+make flathub-merge [FLATHUB_BASE=master]  # merge the built Flathub pull request on confirmation (default: beta)
 make flathub-beta VERSION=X.Y.Z  # once: create Flathub's beta branch from a passed test build
 make flathub-promote VERSION=X.Y.Z  # the Flathub master pull request of a release tested on beta
 ```
