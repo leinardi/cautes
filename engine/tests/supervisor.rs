@@ -2001,14 +2001,16 @@ fn switch_lines_withheld_change_no_verdict_and_no_pause() {
 fn a_resume_missed_before_the_scheduled_end_aborts_the_turn_and_never_passes() {
     let bench = Bench::new();
     let marker = bench.directory.path().join("skipped");
-    // Load from 0 to 500 ms, idle to 1 s, load to 1.5 s: the CONT at 1 s is skipped, and the turn
-    // ends at 1.25 s, in the middle of the load window, with that resume still unconfirmed. The
-    // watchdog of 60 s cannot fire first.
+    // Load from 0 to 10 s, idle to 11 s, load to 21 s: the CONT at 11 s is skipped, and the turn
+    // ends at 13 s, early in the load window, with that resume still unconfirmed. Those 2 s are for
+    // a guard that a loaded machine wakes late, which would skip nothing before the turn ended
+    // (the 250 ms of a turn under Rapid Load and Idle failed there). The watchdog of 60 s cannot
+    // fire first.
     let plan = one_turn(
         &bench,
         "run",
-        LoadPattern::RapidLoadAndIdle,
-        Duration::from_millis(1_250),
+        LoadPattern::LoadAndIdle,
+        Duration::from_secs(13),
     );
     let settings = supervisor::Settings {
         guard: bench.guard_with(
