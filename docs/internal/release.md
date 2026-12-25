@@ -275,7 +275,8 @@ A `flathub-pr` branch is one commit on the base whose tree is exactly the releas
 payload, `flathub.json` and `README.md` from `build-aux/flathub/`, and the base's own `.github/`, if
 it has one. Everything else goes, so a runtime bump or a finish-args change reaches Flathub the same
 way as a new tag. Its body links the release and carries `build-aux/flathub/permissions.md`, which
-explains each permission to Flathub's reviewers and lists the ones `0.7.x` had that are gone. A
+explains each permission to Flathub's reviewers (the ones `0.7.x` had that are gone were listed
+there until the end-of-life rebase of the old ID was done). A
 re-run rebuilds the branch from the base and force-pushes it with a lease, and updates the title and
 body of its open pull request instead of opening a second one; a release the base already has
 changes nothing and pushes nothing. The script never pushes to `master`: what lands there is a
