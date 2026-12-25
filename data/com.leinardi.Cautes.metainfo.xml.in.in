@@ -94,6 +94,17 @@
        (make release-bump); the 0.7.x and older entries are the legacy Python application's
        history. -->
   <releases>
+    <release version="1.1.0" date="2026-12-25">
+      <description translate="no">
+        <ul>
+          <li>Replace the VMBus instance GUIDs in a recording</li>
+          <li>Keep a redacted listing sorted</li>
+          <li>Quit when the window is closed unless told otherwise</li>
+          <li>Quit also while a dialog is open</li>
+          <li>Bump the cargo-crates group across 1 directory with 7 updates</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.0.1" date="2026-12-17">
       <description translate="no">
         <ul>
