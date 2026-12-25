@@ -35,9 +35,9 @@ both with the engine modules (`build-aux/modules/`, Mlucas with the patches in
 `build-aux/patches/mlucas/`, OpenDCDiag on x86-64), which install into `/app/libexec`. CI is
 `.github/workflows/ci.yaml`: pre-commit on every file, the meta-tests, cargo-deny, the Devel Flatpak
 with `meson test` and the smoke test on x86-64 and aarch64, the stable build, and the checks that
-need the GNOME SDK; its `ci-result` job is the one required check. It allows two skipped jobs only:
-the advisory audit, on a change that touches no dependency input (`.github/ci-changes.rules`), a
-push or a dispatch; and `conventional-commits`, on a push or a dispatch. Releases use the pipeline
+need the GNOME SDK; its `ci-result` job is the one required check of CI. It allows two skipped jobs
+only: the advisory audit, on a change that touches no dependency input (`.github/ci-changes.rules`),
+a push or a dispatch; and `conventional-commits`, on a push or a dispatch. Releases use the pipeline
 shared with GX52 ([shared-code.md](docs/internal/shared-code.md)): `release.yaml` opens the bump
 pull request, `release-publish.yaml` tags and publishes its merge after the shared gate
 (`flatpak-release-gate`, with `scripts/check-engine-tests.sh`) and the shared Flathub check
@@ -218,6 +218,28 @@ Run before considering an edit done. `make check` applies to every row.
 | `zensical.toml`, `tools/docs/**`, `overrides/**`, `docs/stylesheets/**`, `docs/assets/**`, `.github/workflows/docs.yaml`, a page of `docs/` outside `docs/internal/` | `make docs-build` (the strict site build into the ignored `site/`), and the Markdown row |
 | `docs/**/*.md`, other Markdown | `cargo test --manifest-path meta/Cargo.toml --locked --test docs` (the `docs-links` hook); prose wraps at 100 columns (markdownlint in `make check`) |
 | `.agents/skills/**` | the Markdown row |
+
+## Pull request reviews
+
+[ai-code-review](https://github.com/leinardi/ai-code-review) reviews every pull request with Claude
+(`.github/workflows/ai-review.yaml`, settings in `.ai-code-review.yaml`; the versions on `main`
+count). The App `leinardi-ai-review-public` posts the results. It replaces CodeRabbit: do not comment
+`@coderabbitai` any more.
+
+- **It starts by itself** when a pull request is opened, marked ready or pushed to. Comment `/review`,
+  with nothing else in the comment, to get a review again or after a failed one. Every review uses the
+  maintainer's Claude plan, so push finished work, not every small step.
+- **One comment is the summary**, edited after each round: the result, the open findings and a prompt
+  with all of them. New findings on the diff also get inline comments. Older reviews are hidden.
+- **Check each finding against the code.** Fix it, or answer in its conversation why it does not hold:
+  the next round reads the answer. Conversations about fixed findings are resolved automatically.
+- **The required check `ai-code-review (main)`** is green when nothing blocks the merge, yellow while
+  there is no result, and red for blocking findings or a failed review; its text gives the reason.
+- **Approvals:** the App approves the maintainer's pull requests when nothing blocks them. It never
+  approves those of bots, such as Dependabot, or from forks: they get the comment and the check, and
+  the maintainer decides. A fork's pull request needs a `/review` from the maintainer for each commit.
+- A push makes the approval outdated, and a pull request has to be up to date with `main`: update it
+  once, right before the merge.
 
 ## Commit messages
 
