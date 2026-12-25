@@ -236,8 +236,9 @@ count). The App `leinardi-ai-review-public` posts the results. It replaces CodeR
 - **The required check `ai-code-review (main)`** is green when nothing blocks the merge, yellow while
   there is no result, and red for blocking findings or a failed review; its text gives the reason.
 - **Approvals:** the App approves the maintainer's pull requests when nothing blocks them. It never
-  approves those of bots, such as Dependabot, or from forks: they get the comment and the check, and
-  the maintainer decides. A fork's pull request needs a `/review` from the maintainer for each commit.
+  approves those of bots, such as Dependabot, or from forks: they get the comment, the check and,
+  where something blocks, a request for changes, and the maintainer decides. A fork's pull request
+  needs a `/review` from the maintainer for each commit.
 - A push makes the approval outdated, and a pull request has to be up to date with `main`: update it
   once, right before the merge.
 
