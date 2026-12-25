@@ -31,17 +31,20 @@ Each `.dc.html` file is a design component: an `<x-dc>` template followed by a s
 
 ## Export
 
-Exported on 2026-12-02 from the design canvas "Cautes prototype" (until 2026-12-24 "GST
-prototype"), and again on 2026-12-03 after a revision that built the decisions of
+Exported on 2026-12-02 from the design canvas "Cautes prototype" (until 2026-12-24 "GST prototype"),
+and again on 2026-12-03 after a revision that built the decisions of
 [`docs/internal/ui.md`](../../docs/internal/ui.md#decisions-on-the-gaps), and again on 2026-12-12
 after the loading states, the page without test engines and the "Animations" review switch were
 aligned with the application (ui.md, "Loading"), and again on 2026-12-13 after the marks of the
 preference rank were revised ("★" the best core of a cache group, "●" the second best), the graphs
-drawn in the accent colour and the support report designed, its start alert giving the reason
-Cautes got back, and again on 2026-12-14 after the "Pinned Sensors" graph of the Sensors view gained
-its range switch (5 minutes, 30 minutes, 1 hour) and showed the time before Cautes was open,
-its label then moved into the first panel's hatched area as in the application, and again on
-2026-12-24 after the rename from GST to Cautes, which also brought the new application icon.
+drawn in the accent colour and the support report designed, its start alert giving the reason Cautes
+got back, and again on 2026-12-14 after the "Pinned Sensors" graph of the Sensors view gained its
+range switch (5 minutes, 30 minutes, 1 hour) and showed the time before Cautes was open, its label
+then moved into the first panel's hatched area as in the application, and again on 2026-12-24 after
+the rename from GST to Cautes, which also brought the new application icon, and again on 2026-12-25
+after closing the window was made to quit Cautes unless "Run in the Background" is on
+([`docs/internal/ui.md`](../../docs/internal/ui.md#closing-the-window-and-quitting)), the board of
+the design notes made as tall as its text.
 
 The files are byte-identical to the canvas, with one exception: `Main.dc.html` refers to the
 application icon as `assets/e47f00c1ed6262b1c95bd73c57206c0a.svg`, where the canvas has

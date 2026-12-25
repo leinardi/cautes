@@ -20,9 +20,9 @@ use super::*;
 
 const LIVE: RunToken = RunToken::for_tests(1);
 
-fn situation(preference: ClosePreference, tray: bool, run: Option<RunToken>) -> Situation {
+fn situation(on_close: OnClose, tray: bool, run: Option<RunToken>) -> Situation {
     Situation {
-        preference,
+        on_close,
         tray,
         run,
     }
@@ -35,11 +35,7 @@ fn ask(body: AskBody, offer_background: bool) -> Close {
     }
 }
 
-const PREFERENCES: [ClosePreference; 3] = [
-    ClosePreference::KeepTesting,
-    ClosePreference::Ask,
-    ClosePreference::Stop,
-];
+const ON_CLOSE: [OnClose; 2] = [OnClose::Quit, OnClose::Hide];
 
 const BACKGROUNDS: [Background; 6] = [
     Background::Unasked,
@@ -50,26 +46,26 @@ const BACKGROUNDS: [Background; 6] = [
     Background::Unsupported,
 ];
 
-/// Every preference, tray, background and run against ui.md 437 to 455, in that order of rules.
+/// Every choice, tray, background and run against ui.md, "Closing the window and quitting", in that
+/// order of rules.
 #[test]
 fn every_close_follows_the_rules_in_their_order() {
-    for preference in PREFERENCES {
+    for on_close in ON_CLOSE {
         for tray in [true, false] {
             for background in BACKGROUNDS {
                 for run in [Run::Idle, Run::Live] {
                     let desktop = Desktop { tray, background };
-                    let expected = match (run, preference) {
-                        // No run is live: the window closes without a question.
-                        (Run::Idle, _) if !tray => Close::Quit,
-                        (Run::Idle, _) => match background {
+                    let expected = match (run, on_close) {
+                        // No run is live: Cautes quits, or hides on a grant, without a question.
+                        (Run::Idle, OnClose::Quit) => Close::Quit,
+                        (Run::Idle, OnClose::Hide) if !tray => Close::Quit,
+                        (Run::Idle, OnClose::Hide) => match background {
                             Background::Unasked => Close::Request,
                             Background::Pending => Close::Wait,
                             Background::Allowed | Background::Unsupported => Close::HideIdle,
                             Background::Denied | Background::Failed => Close::Quit,
                         },
-                        // 1. "Stop the test".
-                        (Run::Live, ClosePreference::Stop) => Close::StopAndQuit,
-                        // 2. No tray: the alert with two responses, naming the missing right
+                        // 1. No tray: the alert with two responses, naming the missing right
                         // when it is refused.
                         (Run::Live, _) if !tray => ask(
                             if background == Background::Denied {
@@ -79,10 +75,17 @@ fn every_close_follows_the_rules_in_their_order() {
                             },
                             false,
                         ),
-                        // 3. "Ask": three responses, whatever the cached reply.
-                        (Run::Live, ClosePreference::Ask) => ask(AskBody::Choose, true),
-                        // 4. "Keep testing in the background": hidden only on a grant.
-                        (Run::Live, ClosePreference::KeepTesting) => match background {
+                        // 2. Off: three responses, unless the desktop is known to refuse.
+                        (Run::Live, OnClose::Quit) => match background {
+                            Background::Denied => ask(AskBody::NotAllowed, false),
+                            Background::Failed => ask(AskBody::Failed, false),
+                            Background::Unasked
+                            | Background::Pending
+                            | Background::Allowed
+                            | Background::Unsupported => ask(AskBody::Choose, true),
+                        },
+                        // 3. On: hidden only on a grant.
+                        (Run::Live, OnClose::Hide) => match background {
                             Background::Unasked => Close::Request,
                             Background::Pending => Close::Wait,
                             Background::Allowed | Background::Unsupported => Close::Hide,
@@ -91,9 +94,9 @@ fn every_close_follows_the_rules_in_their_order() {
                         },
                     };
                     assert_eq!(
-                        close(preference, desktop, run),
+                        close(on_close, desktop, run),
                         expected,
-                        "{preference:?} {desktop:?} {run:?}"
+                        "{on_close:?} {desktop:?} {run:?}"
                     );
                 }
             }
@@ -177,7 +180,7 @@ fn alert(effects: &[Effect]) -> (AttemptId, AskBody, bool) {
 #[test]
 fn a_close_while_the_reply_is_pending_keeps_the_window_and_asks() {
     let mut attempts = Attempts::default();
-    let now = situation(ClosePreference::KeepTesting, true, Some(LIVE));
+    let now = situation(OnClose::Hide, true, Some(LIVE));
     let effects = attempts.close(now, Background::Unasked);
     let id = requested(&effects);
     assert_eq!(effects, [Effect::Request(id), Effect::Patience(id)]);
@@ -194,7 +197,7 @@ fn a_close_while_the_reply_is_pending_keeps_the_window_and_asks() {
 #[test]
 fn a_fresh_grant_within_two_seconds_hides_without_an_alert() {
     let mut attempts = Attempts::default();
-    let now = situation(ClosePreference::KeepTesting, true, Some(LIVE));
+    let now = situation(OnClose::Hide, true, Some(LIVE));
     let id = requested(&attempts.close(now, Background::Unasked));
     assert_eq!(attempts.reply(id, Background::Allowed, now), [Effect::Hide]);
     assert!(attempts.patience_over(id, now).is_empty(), "no alert after");
@@ -204,7 +207,7 @@ fn a_fresh_grant_within_two_seconds_hides_without_an_alert() {
 #[test]
 fn a_cached_grant_then_revoked_hides_only_on_the_new_reply() {
     let mut attempts = Attempts::default();
-    let now = situation(ClosePreference::KeepTesting, true, Some(LIVE));
+    let now = situation(OnClose::Hide, true, Some(LIVE));
     let first = requested(&attempts.close(now, Background::Unasked));
     assert_eq!(
         attempts.reply(first, Background::Allowed, now),
@@ -232,7 +235,7 @@ fn a_cached_grant_then_revoked_hides_only_on_the_new_reply() {
 #[test]
 fn ask_opens_the_alert_first_and_one_attempt_sends_one_request() {
     let mut attempts = Attempts::default();
-    let now = situation(ClosePreference::Ask, true, Some(LIVE));
+    let now = situation(OnClose::Quit, true, Some(LIVE));
     let effects = attempts.close(now, Background::Unasked);
     assert_eq!(requests(&effects), 0, "no request before the user chose");
     let (id, body, offer) = alert(&effects);
@@ -258,7 +261,7 @@ fn ask_opens_the_alert_first_and_one_attempt_sends_one_request() {
 #[test]
 fn keep_testing_with_a_fresh_grant_hides_with_no_second_alert() {
     let mut attempts = Attempts::default();
-    let now = situation(ClosePreference::Ask, true, Some(LIVE));
+    let now = situation(OnClose::Quit, true, Some(LIVE));
     let (id, _, _) = alert(&attempts.close(now, Background::Unasked));
     attempts.respond(id, Response::KeepTesting, now);
     assert_eq!(attempts.reply(id, Background::Allowed, now), [Effect::Hide]);
@@ -266,7 +269,7 @@ fn keep_testing_with_a_fresh_grant_hides_with_no_second_alert() {
 
 #[test]
 fn a_late_grant_after_the_attempt_ended_only_updates_the_cached_state() {
-    let now = situation(ClosePreference::KeepTesting, true, Some(LIVE));
+    let now = situation(OnClose::Hide, true, Some(LIVE));
     // After "Keep Window Open".
     let mut attempts = Attempts::default();
     let id = requested(&attempts.close(now, Background::Unasked));
@@ -284,7 +287,7 @@ fn a_late_grant_after_the_attempt_ended_only_updates_the_cached_state() {
     let mut attempts = Attempts::default();
     let id = requested(&attempts.close(now, Background::Unasked));
     assert_eq!(attempts.run_ended(LIVE), [Effect::Withdraw(id)]);
-    let idle = situation(ClosePreference::KeepTesting, true, None);
+    let idle = situation(OnClose::Hide, true, None);
     assert_eq!(
         attempts.reply(id, Background::Allowed, idle),
         [] as [crate::background::Effect; 0]
@@ -300,19 +303,31 @@ fn a_late_grant_after_the_attempt_ended_only_updates_the_cached_state() {
 }
 
 #[test]
-fn stop_the_test_stops_with_no_request() {
+fn an_idle_close_that_quits_asks_the_desktop_nothing() {
+    let idle = situation(OnClose::Quit, true, None);
+    for known in BACKGROUNDS {
+        let mut attempts = Attempts::default();
+        assert_eq!(attempts.close(idle, known), [Effect::Quit], "{known:?}");
+        assert!(!attempts.is_current());
+    }
+}
+
+#[test]
+fn a_known_refusal_offers_no_background() {
     let mut attempts = Attempts::default();
-    let now = situation(ClosePreference::Stop, true, Some(LIVE));
+    let now = situation(OnClose::Quit, true, Some(LIVE));
+    let (id, body, offer) = alert(&attempts.close(now, Background::Denied));
+    assert_eq!((body, offer), (AskBody::NotAllowed, false));
     assert_eq!(
-        attempts.close(now, Background::Unasked),
-        [Effect::StopAndQuit]
+        attempts.respond(id, Response::StopAndClose, now),
+        [Effect::CloseAlert, Effect::StopAndQuit]
     );
 }
 
 #[test]
 fn a_failure_while_sandboxed_asks() {
     let mut attempts = Attempts::default();
-    let now = situation(ClosePreference::KeepTesting, true, Some(LIVE));
+    let now = situation(OnClose::Hide, true, Some(LIVE));
     let id = requested(&attempts.close(now, Background::Unasked));
     assert_eq!(
         attempts.reply(id, Background::Failed, now),
@@ -327,12 +342,12 @@ fn a_failure_while_sandboxed_asks() {
 #[test]
 fn unsupported_hides_without_a_request() {
     let mut attempts = Attempts::default();
-    let live = situation(ClosePreference::KeepTesting, true, Some(LIVE));
+    let live = situation(OnClose::Hide, true, Some(LIVE));
     assert_eq!(
         attempts.close(live, Background::Unsupported),
         [Effect::Hide]
     );
-    let idle = situation(ClosePreference::KeepTesting, true, None);
+    let idle = situation(OnClose::Hide, true, None);
     assert_eq!(
         attempts.close(idle, Background::Unsupported),
         [Effect::HideIdle]
@@ -342,7 +357,7 @@ fn unsupported_hides_without_a_request() {
 #[test]
 fn denied_then_granted_in_settings_offers_the_background_again() {
     let mut attempts = Attempts::default();
-    let now = situation(ClosePreference::Ask, true, Some(LIVE));
+    let now = situation(OnClose::Quit, true, Some(LIVE));
     let (id, _, _) = alert(&attempts.close(now, Background::Unasked));
     attempts.respond(id, Response::KeepTesting, now);
     attempts.reply(id, Background::Denied, now);
@@ -366,7 +381,7 @@ fn denied_then_granted_in_settings_offers_the_background_again() {
 
 #[test]
 fn a_close_with_no_run_waits_for_the_reply() {
-    let idle = situation(ClosePreference::KeepTesting, true, None);
+    let idle = situation(OnClose::Hide, true, None);
     for (reply, expected) in [
         (Background::Allowed, Effect::HideIdle),
         (Background::Denied, Effect::Quit),
@@ -384,29 +399,29 @@ fn a_close_with_no_run_waits_for_the_reply() {
     }
     // Without a tray Cautes quits and asks nothing.
     let mut attempts = Attempts::default();
-    let bare = situation(ClosePreference::KeepTesting, false, None);
+    let bare = situation(OnClose::Hide, false, None);
     assert_eq!(attempts.close(bare, Background::Unasked), [Effect::Quit]);
 }
 
 #[test]
 fn a_tray_gone_while_asking_never_hides_the_window() {
-    let with_tray = situation(ClosePreference::KeepTesting, true, Some(LIVE));
-    let gone = situation(ClosePreference::KeepTesting, false, Some(LIVE));
+    let with_tray = situation(OnClose::Hide, true, Some(LIVE));
+    let gone = situation(OnClose::Hide, false, Some(LIVE));
     let no_tray_alert = |id| Effect::ShowAlert {
         attempt: id,
         body: AskBody::NoTray,
         offer_background: false,
     };
-    // "Keep testing in the background": the late grant opens the no-tray alert.
+    // "Run in the Background" on: the late grant opens the no-tray alert.
     let mut attempts = Attempts::default();
     let id = requested(&attempts.close(with_tray, Background::Unasked));
     assert_eq!(
         attempts.reply(id, Background::Allowed, gone),
         [no_tray_alert(id)]
     );
-    // "Ask": "Keep Testing in the Background" chosen after the tray went away.
+    // Off: "Keep Testing in the Background" chosen after the tray went away.
     let mut attempts = Attempts::default();
-    let asking = situation(ClosePreference::Ask, true, Some(LIVE));
+    let asking = situation(OnClose::Quit, true, Some(LIVE));
     let (id, _, _) = alert(&attempts.close(asking, Background::Unasked));
     assert_eq!(
         attempts.respond(id, Response::KeepTesting, gone),
@@ -422,9 +437,9 @@ fn a_tray_gone_while_asking_never_hides_the_window() {
     );
     // No run: the late grant quits.
     let mut attempts = Attempts::default();
-    let idle = situation(ClosePreference::KeepTesting, true, None);
+    let idle = situation(OnClose::Hide, true, None);
     let id = requested(&attempts.close(idle, Background::Unasked));
-    let idle_gone = situation(ClosePreference::KeepTesting, false, None);
+    let idle_gone = situation(OnClose::Hide, false, None);
     assert_eq!(
         attempts.reply(id, Background::Allowed, idle_gone),
         [Effect::Quit]
@@ -434,7 +449,7 @@ fn a_tray_gone_while_asking_never_hides_the_window() {
 #[test]
 fn a_reply_while_the_alert_is_open_updates_it_in_place() {
     let mut attempts = Attempts::default();
-    let now = situation(ClosePreference::KeepTesting, true, Some(LIVE));
+    let now = situation(OnClose::Hide, true, Some(LIVE));
     let id = requested(&attempts.close(now, Background::Unasked));
     attempts.patience_over(id, now);
     assert_eq!(
@@ -456,7 +471,7 @@ fn a_reply_while_the_alert_is_open_updates_it_in_place() {
 #[test]
 fn stop_test_and_close_stops_and_quits() {
     let mut attempts = Attempts::default();
-    let now = situation(ClosePreference::Ask, true, Some(LIVE));
+    let now = situation(OnClose::Quit, true, Some(LIVE));
     let (id, _, _) = alert(&attempts.close(now, Background::Unasked));
     assert_eq!(
         attempts.respond(id, Response::StopAndClose, now),
@@ -467,7 +482,7 @@ fn stop_test_and_close_stops_and_quits() {
 #[test]
 fn a_newer_close_cancels_the_attempt_before_it() {
     let mut attempts = Attempts::default();
-    let idle = situation(ClosePreference::KeepTesting, true, None);
+    let idle = situation(OnClose::Hide, true, None);
     let first = requested(&attempts.close(idle, Background::Unasked));
     let effects = attempts.close(idle, Background::Unasked);
     assert_eq!(effects.first(), Some(&Effect::Withdraw(first)));

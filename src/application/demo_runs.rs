@@ -216,7 +216,7 @@ impl Application {
                         demo.applied_case.set(case);
                         app.open_state_page(state, machine);
                         if state.closes_window() {
-                            app.close_when_stoppable(ticket);
+                            app.close_when_stoppable(ticket, state);
                         }
                         tracing::debug!("Demo: “{}” applied on {}", state.title(), machine.title());
                         demo.controls.emit_by_name::<()>("applied", &[]);
@@ -230,7 +230,7 @@ impl Application {
 
     /// The base every state starts from: the window shown on the Test view's main page, no close
     /// attempt and no notification left, no warning condition but the state's, the desktop's
-    /// switches on but state 17's tray, the close preference and the temperature stop at their
+    /// switches on but state 17's tray, "Run in the Background" and the temperature stop at their
     /// defaults (the stop on at 90 °C for state 12 on A, ui.md 731), no card dismissed; the safety
     /// preferences then.
     fn demo_base(&self, state: State, machine: Machine, case: Case) -> crate::start::Preferences {
@@ -257,7 +257,7 @@ impl Application {
             demo.controls.set_background_allowed(true);
         }
         let settings = gio::Settings::new(config::APP_ID);
-        settings.reset(settings::CLOSE_DURING_TEST);
+        settings.reset(settings::RUN_IN_BACKGROUND);
         settings.reset(settings::DISMISSED_INTERRUPTED_RUN);
         settings.reset(settings::TEMPERATURE_STOP);
         settings.reset(settings::TEMPERATURE_LIMIT);
@@ -339,10 +339,10 @@ impl Application {
     }
 
     /// States 16 and 17 close the window once the run of `ticket` stands at its moment, where it
-    /// can be stopped, as the reviewer would, so that "Cautes Keeps Testing" offers "Stop Test":
-    /// hidden with a tray, the alert "A Test Is Running" without one. A later choice made meanwhile
-    /// closes nothing.
-    fn close_when_stoppable(&self, ticket: u64) {
+    /// can be stopped, so that "Cautes Keeps Testing" offers "Stop Test": 16 hides it as "Hide
+    /// Cautes" does, 17 closes it as the reviewer would, the alert "A Test Is Running" with no
+    /// tray. A later choice made meanwhile closes nothing.
+    fn close_when_stoppable(&self, ticket: u64, state: State) {
         glib::spawn_future_local(clone!(
             #[weak(rename_to = app)]
             self,
@@ -365,7 +365,11 @@ impl Application {
                     return;
                 }
                 if let Some(window) = app.main_window().filter(WidgetExt::is_visible) {
-                    window.close();
+                    if state == State::WINDOW_CLOSED {
+                        app.hide_where_allowed();
+                    } else {
+                        window.close();
+                    }
                 }
             }
         ));

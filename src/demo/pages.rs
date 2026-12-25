@@ -26,8 +26,6 @@ use gtk::glib;
 use super::{Args, Case, Dialog, Machine, PastRun, State, View};
 use crate::{
     application::Application,
-    background::ClosePreference,
-    settings,
     widgets::{DerivedPowerDialog, PreferencesDialog, ShareDialog},
     window::Window,
     words,
@@ -164,7 +162,7 @@ fn alert_heading(dialog: Dialog) -> Option<String> {
 /// cannot open yet: the Rename dialog waits for the Sensors view's row, the dialogs of a result
 /// page for its page, the alerts of closing and quitting during a run for a run that can be
 /// stopped. The Derived Power dialog opens once the machine is read, and only where the setup is
-/// offered. "A Test Is Running" is a close with the preference "Ask", which the next state resets.
+/// offered. "A Test Is Running" is a close with "Run in the Background" off, as every state has it.
 pub(crate) fn open_dialog(app: &Application, window: &Window, dialog: Dialog, case: Case) -> bool {
     match dialog {
         Dialog::DerivedPower => {
@@ -216,10 +214,6 @@ pub(crate) fn open_dialog(app: &Application, window: &Window, dialog: Dialog, ca
         Dialog::CloseRunning => {
             if !app.stress_run().stoppable() {
                 return false;
-            }
-            if let Err(error) = settings::set_close_preference(app.settings(), ClosePreference::Ask)
-            {
-                tracing::error!("Demo: the close preference could not be set: {error}");
             }
             window.close();
             true

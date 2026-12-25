@@ -403,7 +403,7 @@ pub(crate) enum Dialog {
     ClearHistory,
     /// The dialog of the support report, "Save Support Report…" of the primary menu.
     Report,
-    /// The alert "A Test Is Running" of a close with the preference "Ask", over a live run.
+    /// The alert "A Test Is Running" of a close with "Run in the Background" off, over a live run.
     CloseRunning,
     /// The alert "Quit and Stop the Test?", over a live run.
     QuitRunning,

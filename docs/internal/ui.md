@@ -252,11 +252,12 @@ filled in late without a sign: nothing appears late without a sign that it is co
     without the button, since a shown notification cannot change.)
 54. **The notification "Cautes Keeps Testing"** is sent whenever the window hides during a run,
     whichever path hid it. It tells where the test went, so no preference turns it off.
-55. **Closing the window when no test runs** does what the prototype does: Cautes stays in the tray
-    where there is one and running in the background is allowed, and quits otherwise. "Hide Cautes"
-    in the tray does exactly what closing the window does (settled in M7, as "Tray icon and menu"
-    has it): during a test it follows the preference, so with "Stop the test" it stops the test,
-    and where the test cannot go on in the background it asks.
+55. **Closing the window when no test runs** quits Cautes, unless "Run in the Background" is on:
+    then it stays in the tray where there is one and running in the background is allowed, and quits
+    otherwise. "Hide Cautes" in the tray hides the window whatever that switch says, during a test
+    too; where the desktop does not allow it, it does what closing the window does. (Settled on
+    2026-12-24, after 1.0.1. Until then Cautes always stayed in the tray where it could, and "Hide
+    Cautes" was a close.)
 56. **After "Stop Test and Close"** the next start opens on the result of that run. (Settled in M7:
     also after "Stop and Quit", and across a restart of the machine, as the page of a past run,
     until a run goes live or the record is deleted.)
@@ -443,48 +444,57 @@ What the acting response does:
 ### Closing the window and quitting
 
 Closing the window means the close button of the window or Ctrl+W. In the prototype the drawn
-window's own close button is not wired; the review control "Close the Window", Ctrl+W and the tray
-item "Hide Cautes" stand for it. (Main 25, 542, 2319-2328, 2380, 2439)
+window's own close button is not wired; the review control "Close the Window" and Ctrl+W stand for
+it. (Main 25, 542, 2319-2328, 2380, 2439)
 
-**No run is live.** The window closes without a question. If the desktop has a tray and background
-running is allowed, Cautes keeps running with its tray icon; otherwise Cautes quits. (Main 2322)
+The switch "Run in the Background" in Preferences, off by default, decides together with the
+desktop: whether there is a tray, and whether Cautes may run in the background.
+
+**No run is live.** The window closes without a question. With the switch off Cautes quits, and asks
+the desktop nothing. With it on Cautes keeps running with its tray icon if the desktop has a tray
+and background running is allowed; otherwise it quits.
 
 **A run is live** (preparing, running or stopping). The rules are applied in this order:
 
-1. The preference "Closing the Window During a Test" is "Stop the test": the run ends at once as
-   stopped, with the event "Stopped: the window was closed" in its log, the window closes and Cautes
-   quits. No question is asked. (Main 2324)
-2. Otherwise, the desktop has no tray or background running is not allowed: the alert "A Test Is
-   Running" opens with two responses, "Keep Window Open" and "Stop Test and Close". Its body is
-   "This desktop doesn’t allow Cautes to run in the background, so the test can’t go on without its
-   window." when background running is not allowed, and "This desktop has no tray, so the test can’t
-   go on without its window." otherwise. (Main 2312-2317, 2325)
-3. Otherwise, the preference is "Ask": the same alert opens with three responses, "Keep Window
-   Open", "Keep Testing in the Background" and "Stop Test and Close", and the body "Closing the
-   window ends the test unless Cautes keeps it running in the background." (Main 2313-2317, 2325)
-4. Otherwise (the preference is "Keep testing in the background", the default): the window hides,
-   the run goes on, and the notification "Cautes Keeps Testing" is sent. It is sent on this path and
-   through the alert alike, whatever the notification preferences. (Main 2326-2327)
+1. The desktop has no tray, or is known to refuse background running: the alert "A Test Is Running"
+   opens with two responses, "Keep Window Open" and "Stop Test and Close". Its body is "This desktop
+   doesn’t allow Cautes to run in the background, so the test can’t go on without its window." when
+   background running is not allowed, and "This desktop has no tray, so the test can’t go on without
+   its window." otherwise.
+2. Otherwise, the switch is off: the same alert opens with three responses, "Keep Window Open",
+   "Keep Testing in the Background" and "Stop Test and Close", and the body "Closing the window ends
+   the test unless Cautes keeps it running in the background."
+3. Otherwise the window hides, the run goes on, and the notification "Cautes Keeps Testing" is sent.
+   It is sent on this path and through the alert alike, whatever the notification preferences.
+
+"Hide Cautes" in the tray menu follows these rules as if the switch were on.
 
 In the application (settled in M7), a Cautes in the Flatpak sandbox asks the desktop whether it may
 run in the background when the window is about to hide, and hides only once the desktop says yes;
-"Keep Testing in the Background" in the alert asks the same way. While the desktop has not answered
-after two seconds, the alert opens with the body "Cautes is still asking the desktop whether it may
-run in the background, so the test can’t go on without its window."; when asking failed, "Cautes
-could not find out whether it may run in the background, so the test can’t go on without its
-window." Both have the two responses "Keep Window Open" and "Stop Test and Close". An answer that
-comes while the alert is open changes its body in place, and a yes adds "Keep Testing in the
-Background"; the window hides only when that is chosen. With no run, the window stays shown until
-the desktop answers, and Cautes quits on a no.
+"Keep Testing in the Background" in the alert asks the same way, and the alert that offers it opens
+before anything is asked. While the desktop has not answered after two seconds, a close that was to
+hide the window opens the alert with the body "Cautes is still asking the desktop whether it may run
+in the background, so the test can’t go on without its window."; when asking failed, "Cautes could
+not find out whether it may run in the background, so the test can’t go on without its window." Both
+have the two responses "Keep Window Open" and "Stop Test and Close". An answer that comes while the
+alert is open changes its body in place, and a yes adds "Keep Testing in the Background"; the window
+hides only when that is chosen, and the desktop is not asked again. With no run, the window stays
+shown until the desktop answers, and Cautes quits on a no.
+
+After "Keep Testing in the Background" the window stays shown until the desktop answers. On a no the
+alert opens again with two responses and the body that names the reason, and the test goes on. Every
+close asks anew: once the permission is changed in the desktop’s settings, the next close follows
+it, without a restart.
 
 Responses of the alert "A Test Is Running": "Keep Window Open" changes nothing. "Keep Testing in the
-Background" hides the window and sends the notification "Cautes Keeps Testing". "Stop Test and
-Close" ends the run as stopped with the event "Stopped: the window was closed", closes the window
-and quits Cautes. A run stopped this way is Failed, not Stopped, if it had found an error. (Main
-2338-2342, 2171)
+Background" hides the window and sends the notification "Cautes Keeps Testing"; it holds for this
+close and leaves the switch as it is. "Stop Test and Close" ends the run as stopped with the event
+"Stopped: the window was closed", closes the window and quits Cautes. A run stopped this way is
+Failed, not Stopped, if it had found an error. (Main 2338-2342, 2171)
 
 While the window is hidden during a run, the test goes on and suspend and screen idle stay blocked.
-(Main 2456)
+(Main 2456) When that run ends, Cautes stays in the tray with the icon of its verdict, with the
+switch off too; the next close of the window quits it then.
 
 **Quit** (primary menu, Ctrl+Q, or "Quit" in the tray menu). With no live run Cautes quits at once.
 With a live run the window is shown if it was hidden, and the alert "Quit and Stop the Test?" opens;
@@ -494,21 +504,32 @@ quits; "Cancel" changes nothing. Here too the run is Failed if it had found an e
 
 The end of a run by any of these paths sends the end-of-run notification, if it is enabled.
 
-After "Stop Test and Close", "Stop and Quit" or the preference "Stop the test", the ended run stays
-the run of the Test view: when Cautes is launched again ("Launch Cautes" in the dashed box, or
-"Show" in a notification), the window opens on the result of that run. (Main 2171-2172, 2329, 2443)
-In the application (settled in M7) the result opens as the page of a past run over the Test view, as
-long as no other run has gone live since and its record is still there; "Done" forgets it too.
+After "Stop Test and Close" or "Stop and Quit", the ended run stays the run of the Test view: when
+Cautes is launched again ("Launch Cautes" in the dashed box, or "Show" in a notification), the
+window opens on the result of that run. (Main 2171-2172, 2329, 2443) In the application (settled in
+M7) the result opens as the page of a past run over the Test view, as long as no other run has gone
+live since and its record is still there; "Done" forgets it too.
 
 #### The preference that controls it
 
-In Preferences, page "General", group "Background", there is an AdwComboRow "Closing the Window
-During a Test" with the choices "Keep testing in the background" (default), "Ask" and "Stop the
-test". Its subtitle is "Cautes stays reachable through its icon in the top bar." when the desktop
-has a tray and allows background running. Otherwise it is "Not available on this desktop: it has no
-tray. Cautes asks instead." or, when a tray exists but background running is denied, "Not available
-on this desktop: background running is not allowed. Cautes asks instead." The row stays enabled in
-every case. (Main 432, 2478-2479)
+In Preferences, page "General", group "Background", there is an AdwSwitchRow "Run in the
+Background", off by default. Its subtitle depends on the desktop:
+
+- with a tray, unless the last answer was a no: "Closing the window hides Cautes in the top bar
+  instead of quitting. When off, Cautes asks during a test.";
+- with no tray, whatever the last answer: "Not available on this desktop: it has no tray. Closing
+  the window quits Cautes, which asks first during a test.";
+- with a tray, when the last answer was a no: "This desktop did not allow it when Cautes last asked.
+  Cautes asks again the next time its window is about to hide."
+
+The last answer may be out of date, since the permission can change at any time, so the text says
+when it was given. The row stays enabled in every case.
+
+Until 1.0.1 the row was a choice, "Closing the Window During a Test", with "Keep testing in the
+background" (the default), "Ask" and "Stop the test". It said nothing about a window closed with no
+test running, which left Cautes in the tray. "Stop the test", which ended a run without a question,
+is retired: "Stop Test and Close" in the alert does the same. A choice made there is not carried
+over.
 
 #### The dashed box (prototype only)
 
@@ -549,7 +570,8 @@ After the user dismisses a finished run with "Done", the icon is the idle one ag
 **Menu**, a plain menu of four sections. (Main 2431-2440)
 
 1. "Hide Cautes" when the window is shown, "Show Cautes" when it is hidden. "Show Cautes" shows the
-   window. "Hide Cautes" does exactly what closing the window does, with all the rules above.
+   window. "Hide Cautes" hides it as closing the window does with "Run in the Background" on,
+   whatever the switch says.
 2. A status line, disabled, and under it a temperature line, disabled.
    - Status while a run is live: "<run title>: <elapsed>" then " of <total>" when the run has a
      known length, then ", no errors", ", 1 error" or ", <n> errors". Example: "All Cores: 20 min of
@@ -817,7 +839,7 @@ formats. (Main 421, 629, 643-648, 2203, 2474)
 The prototype opens on machine A in the state "2 · Idle, with a history", light style, wide window,
 simulation speed 1×. The defaults of the preferences are: unit Celsius; the temperature stop on for
 machines B and C, whose processor reports a limit, and off for A, D and E; stop when a laptop
-switches to battery on; at an error, continue; closing the window keeps testing in the background;
+switches to battery on; at an error, continue; "Run in the Background" off;
 the three notifications on; runs kept forever; serial numbers and host name not included in shared
 results. The history is sorted by date, newest first. (Main 2065-2080)
 
@@ -955,9 +977,9 @@ the system around the application. What it simulates, in order: (Main 497-583, 2
   title, a dismiss button, the body and the buttons. (Main 516-538, 2496) A line under it explains
   the tray: "Click the Cautes icon for its menu. Its shape follows the state: idle, running, an
   error, and the verdict of the last run (passed, failed, stopped, aborted, interrupted)."; "No tray
-  on this desktop: Cautes shows no icon here."; "The tray icon shows, but closing
-  the window during a test asks first: background running is not allowed."; or "Cautes is not
-  running."
+  on this desktop: Cautes shows no icon here."; "The tray icon shows, but
+  Cautes can’t stay in the background: closing the window quits it, and asks first during a test.";
+  or "Cautes is not running."
 - **"Window and Desktop"**: "Close the Window" (the close button of the window; disabled while the
   window is hidden or Cautes is not running); "Tray Available" ("Off: GNOME without an extension");
   "Background Running Allowed" ("Off: the user denied it"); "Style" (a toggle group with the
@@ -4225,32 +4247,18 @@ fault."
 
 **Group "Background"**
 
-- AdwComboRow "Closing the Window During a Test": "Keep testing in the background" (default), "Ask",
-  "Stop the test". The subtitle depends on the desktop: with a tray and background running allowed,
-  "Cautes stays reachable through its icon in the top bar."; otherwise "Not available on this
-  desktop: it has no tray. Cautes asks instead." or "Not available on this desktop: background
-  running is not allowed. Cautes asks instead." The row stays sensitive in every case.
-- Effect when the window is closed during a test (Main 2312-2328, 2338-2342): with "Stop the test"
-  the run ends as stopped, with the event "Stopped: the window was closed", and the application
-  quits. With "Ask", or whenever the desktop cannot keep Cautes in the background, an AdwAlertDialog
-  "A Test Is Running" offers "Keep Window Open" (default and close response), "Keep Testing in the
-  Background" (suggested, only where that is possible) and "Stop Test and Close" (destructive); its
-  body is "Closing the window ends the test unless Cautes keeps it running in the background.",
-  "This desktop has no tray, so the test can’t go on without its window." or "This desktop doesn’t
-  allow Cautes to run in the background, so the test can’t go on without its window." Otherwise the
-  window hides, the test goes on, and the notification "Cautes Keeps Testing" appears, with the body
-  "<run title> goes on in the background. The Cautes icon in the top bar shows the window or stops
-  the test." and the buttons "Show" and "Stop Test". It is sent whenever the window hides during a
-  run, also through "Keep Testing in the Background" in the dialog, whatever the notification
-  switches say (Main 2179, 2326-2327, 2341).
-- After "Stop the test" or "Stop Test and Close", the run stays the run of the Test view, so when
-  Cautes
-  is launched again the Test view shows its result.
+- AdwSwitchRow "Run in the Background", off by default. Its three subtitles, by the desktop, are in
+  "The preference that controls it" above. The row stays sensitive in every case.
+- Effect when the window is closed: "Closing the window and quitting" above has the rules, the alert
+  "A Test Is Running" with its bodies, and what each response does.
+- "Cautes Keeps Testing" appears whenever the window hides during a run, also through "Keep Testing
+  in the Background" in the alert and "Hide Cautes" in the tray menu, whatever the notification
+  switches say. Its body is "<run title> goes on in the background. The Cautes icon in the top bar
+  shows the window or stops the test." and its buttons are "Show" and "Stop Test".
+- After "Stop Test and Close", the run stays the run of the Test view, so when Cautes is launched
+  again the Test view shows its result.
 - When the desktop has no tray and also does not allow background running, the subtitle of the row
-  names the missing tray, while the body of the dialog names the missing permission (Main 2313,
-  2479).
-- When no test runs, closing the window only hides it: Cautes stays running where the desktop has a
-  tray and allows background running, and quits otherwise (Main 2322).
+  names the missing tray, while the body of the alert names the missing permission.
 
 **Group "Notifications"**: three AdwSwitchRows, all on by default (Main 2173-2175, 2284).
 

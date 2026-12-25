@@ -71,8 +71,9 @@ The first three are safety stops, which protect the machine; the others mean the
 on. When a run already had an error, a safety stop does not change its verdict: it stays Failed, and
 the sentence says how it then ended.
 
-Stopping a run asks first, because a stopped run is not a pass. Closing the window or quitting
-Cautes during a run can also stop it, depending on your preferences.
+Stopping a run asks first, because a stopped run is not a pass. Quitting Cautes during a run asks
+too, and so does closing the window, unless [Cautes runs in the
+background](#running-in-the-background): then the window hides and the run goes on.
 
 When Cautes starts and finds that the last run never finished, the Test view shows the card "The
 Last Test Did Not Finish" with where the run was and the last sensor values it logged. If that run
@@ -102,17 +103,23 @@ ended early or, in Core by Core, only some of its turns ran. It did not pass.
 
 ## Running in the background
 
-Closing the window during a run does not have to end it. Under Preferences, "Closing the Window
-During a Test" has three choices:
+Closing the window quits Cautes. During a run it asks first: a dialog offers to keep the window
+open, keep testing in the background, or stop the test and close.
 
-- **Keep testing in the background** (the default): the window hides, the run goes on, and the
-  notification "Cautes Keeps Testing" says so.
-- **Ask**: a dialog offers to keep the window open, keep testing in the background, or stop the test
-  and close.
-- **Stop the test**: the run ends as stopped and Cautes quits.
+To keep Cautes in the tray instead, turn on "Run in the Background" in Preferences. Closing the
+window then hides it, with or without a run. "Hide Cautes" in the tray menu does the same at any
+time, whatever the switch says.
 
-Background running needs a desktop with a tray that allows it. Without one, Cautes asks instead.
-While the window is hidden during a run, suspend and screen idle stay blocked.
+When the window hides during a run, the run goes on, the notification "Cautes Keeps Testing" says
+so, and suspend and screen idle stay blocked. After the run Cautes stays in the tray, whose icon
+shows the result.
+
+Background running needs a desktop with a tray that allows it. Without a tray, closing the window
+quits Cautes, and during a run the dialog offers only to keep the window open or to stop the test.
+Cautes learns whether the desktop allows it when its window is about to hide. If it does not, an
+idle Cautes quits; during a run the dialog comes back without the background choice, and the test
+goes on until you decide. If you allow it later in the desktop's settings, the next close follows
+that.
 
 The tray icon shows the state of the run by its shape: idle, running, an error, passed, stopped or
 aborted. Its menu shows or hides the window, shows the run's progress and the hottest processor

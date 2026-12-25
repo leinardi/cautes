@@ -60,7 +60,7 @@ body{margin:0}
     <li><b>Starting.</b> The warnings before a start apply to every start: a test, a sequence from its page or menu, the tray, the shortcut. While a test runs, Start is disabled. Only the last step of a sequence can run until stopped; a step whose test this machine lacks is skipped and left out of the estimate.</li>
     <li><b>Ending.</b> “Stop at the first error” ends the run as failed. A run that found an error stays failed when it is then aborted or interrupted. A cooling test that reaches its maximum time without settling passes if there were no errors, and says it did not settle.</li>
     <li><b>Narrow window.</b> Tables become two columns, the sensor or run and its value or verdict, with the rest under the name. Card headers stack their title above their switches.</li>
-    <li><b>Closing the window during a test.</b> With a tray and background running allowed, the window hides, the test goes on, one notification says so, and the tray menu shows or stops it. Without a tray, or with background running denied, a dialog offers to keep the window open or to stop the test and close. Preferences can make Cautes always ask, or always stop.</li>
+    <li><b>Closing the window.</b> With no test running, closing the window quits Cautes. During a test a dialog offers to keep the window open, to keep testing in the background, or to stop the test and close; without a tray, or with background running denied, it offers only the first and the last. “Run in the Background” in Preferences, off by default, makes the window hide in both cases where the desktop has a tray and allows background running; during a test one notification says that the test goes on. Where it does not, Cautes quits with no test running, and asks during one. “Hide Cautes” in the tray menu hides whatever the preference says, but only where background running is allowed; otherwise it does what closing the window does. Cautes asks the desktop each time the window is about to hide, so a permission changed later counts at the next close.</li>
   </ul>
 
   <h2>Elements that are not stock components</h2>
@@ -87,7 +87,7 @@ body{margin:0}
   <p class="dim">Prototype only, not part of Cautes: the review controls, the drawn top bar with its tray menu and notification bubbles, and the dashed box that stands for a closed window.</p>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":900,"height":2900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":900,"height":4500}}'>
 class Component extends DCLogic {
   renderVals() { return {}; }
 }

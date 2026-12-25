@@ -15,7 +15,7 @@
 
 //! The window, the tray and the notifications on the demo's desktop (ui.md, "Closing the window
 //! and quitting", "Tray icon and menu", "Notifications"; the review controls' "Window and
-//! Desktop"): a close with each preference on each desktop, states 16 and 17, the tray's clicks,
+//! Desktop"): a close with the switch off and on, on each desktop, states 16 and 17, the tray's clicks,
 //! "Stop Test" from the tray and from a notification, Quit while the window is hidden,
 //! Preferences' subtitle following the switches, "Stopping…" and a freeze while hidden.
 
@@ -27,7 +27,7 @@ use gtk::gio;
 use super::{super::Args, Machine, State, at, until};
 use crate::{
     application::Application,
-    background::{AskBody, ClosePreference, Subtitle},
+    background::{AskBody, Subtitle},
     notify::Kind,
     run::Lifecycle,
     settings,
@@ -104,18 +104,64 @@ fn the_window_the_tray_and_the_notifications_follow_the_desktop() {
     });
 
     preferences_follow_the_desktop(&app, &window);
-    an_idle_close_hides_into_the_tray(&app, &window);
+    an_idle_window_hides_into_the_tray(&app, &window);
     state_16_keeps_testing_in_the_background(&app, &window);
     the_tray_hides_shows_and_stops(&app, &window);
     a_notification_stops_the_test(&app, &window);
     quit_while_hidden_asks(&app, &window);
-    a_close_follows_the_preference_and_the_desktop(&app, &window);
+    a_close_follows_the_switch_and_the_desktop(&app, &window);
     a_freeze_while_hidden_shows_the_window(&app, &window);
     state_17_asks_with_no_tray(&app, &window);
-    the_preference_stop_ends_the_run_and_quits(&app, &window);
+    stop_test_and_close_ends_the_run_and_quits(&app, &window);
+    an_idle_close_quits_by_default(&app);
+    hide_cautes_quits_where_the_background_is_denied(&app);
 }
 
-/// Preferences' subtitle of "Closing the Window During a Test" follows the desktop's switches
+/// Turns "Run in the Background" on or off.
+fn run_in_background(app: &Application, on: bool) {
+    app.settings()
+        .set_boolean(settings::RUN_IN_BACKGROUND, on)
+        .expect("the switch");
+}
+
+/// A window of the application after a quit, on state 2 of A.
+fn reopened(app: &Application) -> Window {
+    app.stay();
+    let window = Window::new(app);
+    window.present();
+    apply(app, State::IDLE.number());
+    until(Duration::from_secs(10), "the window reopened", || {
+        window.is_visible()
+    });
+    window
+}
+
+/// With no run and the switch off, its default, closing the window quits, tray or not.
+fn an_idle_close_quits_by_default(app: &Application) {
+    let window = reopened(app);
+    assert!(app.demo_tray().is_some(), "with a tray");
+    app.activate_action("demo-close-window", None);
+    until(Duration::from_secs(10), "Cautes quit", || {
+        app.main_window().is_none()
+    });
+    assert!(!window.is_visible());
+}
+
+/// "Hide Cautes" with no run, a tray and the right denied, the switch off: nothing may hide, so the
+/// window closes and Cautes quits, as a close would.
+fn hide_cautes_quits_where_the_background_is_denied(app: &Application) {
+    let window = reopened(app);
+    app.demo_controls()
+        .expect("the controls")
+        .set_background_allowed(false);
+    app.click_demo_tray(TrayAction::ToggleWindow);
+    until(Duration::from_secs(10), "Cautes quit", || {
+        app.main_window().is_none()
+    });
+    assert!(!window.is_visible());
+}
+
+/// Preferences' subtitle of "Run in the Background" follows the desktop's switches
 /// while it is open.
 fn preferences_follow_the_desktop(app: &Application, window: &Window) {
     let controls = app.demo_controls().expect("the controls").clone();
@@ -133,34 +179,50 @@ fn preferences_follow_the_desktop(app: &Application, window: &Window) {
     });
     let subtitle = |expected: Subtitle| words::background::subtitle(expected);
     assert_eq!(
-        preferences().close_subtitle(),
+        preferences().background_subtitle(),
         subtitle(Subtitle::Reachable)
     );
     controls.set_tray_available(false);
-    assert_eq!(preferences().close_subtitle(), subtitle(Subtitle::NoTray));
+    assert_eq!(
+        preferences().background_subtitle(),
+        subtitle(Subtitle::NoTray)
+    );
     controls.set_background_allowed(false);
     assert_eq!(
-        preferences().close_subtitle(),
+        preferences().background_subtitle(),
         subtitle(Subtitle::NoTray),
         "with neither, the tray is named"
     );
     controls.set_tray_available(true);
     assert_eq!(
-        preferences().close_subtitle(),
+        preferences().background_subtitle(),
         subtitle(Subtitle::NotAllowed)
     );
     controls.set_background_allowed(true);
     assert_eq!(
-        preferences().close_subtitle(),
+        preferences().background_subtitle(),
         subtitle(Subtitle::Reachable)
     );
     window.close_dialog();
 }
 
-/// With no run, "Close the Window" hides it into the tray, whose "Show Cautes" brings it back.
-fn an_idle_close_hides_into_the_tray(app: &Application, window: &Window) {
+/// With no run, "Close the Window" with the switch on and "Hide Cautes" with it off hide the window
+/// into the tray, whose "Show Cautes" brings it back.
+fn an_idle_window_hides_into_the_tray(app: &Application, window: &Window) {
+    run_in_background(app, true);
+    hides_and_shows(app, window, || {
+        app.activate_action("demo-close-window", None);
+    });
+    run_in_background(app, false);
+    hides_and_shows(app, window, || {
+        app.click_demo_tray(TrayAction::ToggleWindow);
+    });
+}
+
+/// `hide` hides the idle window into the tray, whose "Show Cautes" brings it back.
+fn hides_and_shows(app: &Application, window: &Window, hide: impl Fn()) {
     assert!(close_enabled(app));
-    app.activate_action("demo-close-window", None);
+    hide();
     until(Duration::from_secs(10), "the window hidden", || {
         !window.is_visible()
     });
@@ -243,7 +305,7 @@ fn the_tray_hides_shows_and_stops(app: &Application, window: &Window) {
 /// "Stop Test" of "Cautes Keeps Testing" shows the window and asks; the run then stops, and the tray
 /// says "Stopping…" until it ended.
 fn a_notification_stops_the_test(app: &Application, window: &Window) {
-    app.activate_action("demo-close-window", None);
+    app.click_demo_tray(TrayAction::ToggleWindow);
     until(Duration::from_secs(10), "the window hidden", || {
         !window.is_visible()
     });
@@ -297,16 +359,13 @@ fn quit_while_hidden_asks(app: &Application, window: &Window) {
     assert_eq!(app.stress_run().lifecycle(), Lifecycle::Live, "cancelled");
 }
 
-/// A close during the run with "Ask", "Keep testing in the background" without a tray and without
-/// the right, each answered "Keep Window Open"; "Keep Testing in the Background" then hides.
-fn a_close_follows_the_preference_and_the_desktop(app: &Application, window: &Window) {
+/// A close during the run with the switch off, then on and off without a tray and without the
+/// right, each answered "Keep Window Open"; "Keep Testing in the Background" then hides and leaves
+/// the switch off, and with the switch on a close hides without asking.
+fn a_close_follows_the_switch_and_the_desktop(app: &Application, window: &Window) {
     let controls = app.demo_controls().expect("the controls").clone();
-    let set = |preference| {
-        settings::set_close_preference(app.settings(), preference).expect("the preference");
-    };
     let body = |alert: &adw::AlertDialog| alert.body().to_string();
-    set(ClosePreference::Ask);
-    let alert = close_asks(app, window, "the alert of Ask");
+    let alert = close_asks(app, window, "the alert of the switch off");
     assert_eq!(
         body(&alert),
         words::background::running_body(AskBody::Choose)
@@ -315,45 +374,61 @@ fn a_close_follows_the_preference_and_the_desktop(app: &Application, window: &Wi
     answer(&alert, "keep");
     assert!(window.is_visible());
 
-    set(ClosePreference::KeepTesting);
-    controls.set_tray_available(false);
-    let alert = close_asks(app, window, "the alert of no tray");
-    assert_eq!(
-        body(&alert),
-        words::background::running_body(AskBody::NoTray)
-    );
-    assert_eq!(responses(&alert), ["keep", "stop"]);
-    answer(&alert, "keep");
+    for on in [true, false] {
+        run_in_background(app, on);
+        controls.set_tray_available(false);
+        let alert = close_asks(app, window, "the alert of no tray");
+        assert_eq!(
+            body(&alert),
+            words::background::running_body(AskBody::NoTray),
+            "{on}"
+        );
+        assert_eq!(responses(&alert), ["keep", "stop"], "{on}");
+        answer(&alert, "keep");
 
-    controls.set_tray_available(true);
-    controls.set_background_allowed(false);
-    let alert = close_asks(app, window, "the alert of no right");
-    assert_eq!(
-        body(&alert),
-        words::background::running_body(AskBody::NotAllowed)
-    );
-    assert_eq!(responses(&alert), ["keep", "stop"]);
-    answer(&alert, "keep");
-    controls.set_background_allowed(true);
+        controls.set_tray_available(true);
+        controls.set_background_allowed(false);
+        let alert = close_asks(app, window, "the alert of no right");
+        assert_eq!(
+            body(&alert),
+            words::background::running_body(AskBody::NotAllowed),
+            "{on}"
+        );
+        assert_eq!(responses(&alert), ["keep", "stop"], "{on}");
+        answer(&alert, "keep");
+        controls.set_background_allowed(true);
+    }
 
-    set(ClosePreference::Ask);
-    let alert = close_asks(app, window, "the alert of Ask again");
+    let alert = close_asks(app, window, "the alert of the switch off again");
     answer(&alert, "background");
     until(Duration::from_secs(10), "the window hidden", || {
         !window.is_visible()
     });
     assert!(app.recorded_notification(Kind::KeepsTesting).is_some());
+    assert!(
+        !app.settings().boolean(settings::RUN_IN_BACKGROUND),
+        "for this close only"
+    );
     app.click_demo_tray(TrayAction::ToggleWindow);
     until(Duration::from_secs(10), "the window shown", || {
         window.is_visible()
     });
-    set(ClosePreference::KeepTesting);
+    run_in_background(app, true);
+    app.activate_action("demo-close-window", None);
+    until(Duration::from_secs(10), "the window hidden", || {
+        !window.is_visible()
+    });
+    app.click_demo_tray(TrayAction::ToggleWindow);
+    until(Duration::from_secs(10), "the window shown", || {
+        window.is_visible()
+    });
+    run_in_background(app, false);
 }
 
 /// "Freeze the Machine" while the window is hidden: the window is shown with the card of the run
 /// that did not finish, and no notification is left.
 fn a_freeze_while_hidden_shows_the_window(app: &Application, window: &Window) {
-    app.activate_action("demo-close-window", None);
+    app.click_demo_tray(TrayAction::ToggleWindow);
     until(Duration::from_secs(10), "the window hidden", || {
         !window.is_visible()
     });
@@ -393,15 +468,15 @@ fn state_17_asks_with_no_tray(app: &Application, window: &Window) {
     answer(&alert, "keep");
 }
 
-/// The preference "Stop the test": a close stops the run as "the window was closed" and Cautes quits
-/// once it has ended.
-fn the_preference_stop_ends_the_run_and_quits(app: &Application, window: &Window) {
+/// "Stop Test and Close" stops the run as "the window was closed" and Cautes quits once it has
+/// ended.
+fn stop_test_and_close_ends_the_run_and_quits(app: &Application, window: &Window) {
     apply(app, State::RUNNING.number());
     until(Duration::from_secs(30), "a run that can be stopped", || {
         app.stress_run().stoppable()
     });
-    settings::set_close_preference(app.settings(), ClosePreference::Stop).expect("the preference");
-    app.activate_action("demo-close-window", None);
+    let alert = close_asks(app, window, "the alert before the stop");
+    answer(&alert, "stop");
     until(
         Duration::from_secs(60),
         "the run stopped and the window closed",

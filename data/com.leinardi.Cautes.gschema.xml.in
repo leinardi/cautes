@@ -77,15 +77,10 @@
       <summary>Dismissed interrupted run</summary>
       <description>The directory name of the interrupted run whose card the user dismissed; a later interrupted run shows its card again.</description>
     </key>
-    <key name="close-during-test" type="s">
-      <choices>
-        <choice value="background"/>
-        <choice value="ask"/>
-        <choice value="stop"/>
-      </choices>
-      <default>"background"</default>
-      <summary>Closing the window during a test</summary>
-      <description>What closing the window does while a run is live: keep testing in the background where the desktop allows it, ask, or stop the test.</description>
+    <key name="run-in-background" type="b">
+      <default>false</default>
+      <summary>Run in the background</summary>
+      <description>Whether closing the window hides Cautes in the tray where the desktop allows it. When off, closing the window quits Cautes, and asks first during a test.</description>
     </key>
     <key name="notify-end" type="b">
       <default>true</default>

@@ -370,7 +370,7 @@ pub(crate) const MANIFEST: &[Entry] = &[
         dialog: Some(Dialog::QuitRunning),
         result: None,
     },
-    // Preferences' subtitles of "Closing the Window During a Test" on A: with no tray, and with
+    // Preferences' subtitles of "Run in the Background" on A: with no tray, and with
     // background running denied (the default's is Preferences' own shot).
     Entry {
         state: State::IDLE,

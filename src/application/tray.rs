@@ -58,7 +58,7 @@ const fn shows_window(action: TrayAction, window_shown: bool) -> bool {
 }
 
 /// The dialogs shown over a window, top first.
-trait DialogStack {
+pub(super) trait DialogStack {
     type Dialog: PartialEq;
 
     /// The dialog on top, if any.
@@ -82,7 +82,7 @@ impl DialogStack for Window {
 
 /// Closes every dialog of `stack`, top first. A dialog still reported after its close (an
 /// animation) ends the loop rather than looping on it.
-fn close_dialogs(stack: &impl DialogStack) {
+pub(super) fn close_dialogs(stack: &impl DialogStack) {
     let mut closed = None;
     while let Some(dialog) = stack.top_dialog() {
         if closed.as_ref() == Some(&dialog) {
@@ -433,11 +433,11 @@ impl Application {
             .is_some_and(gtk::prelude::WidgetExt::is_visible);
         match action {
             TrayAction::ToggleWindow => match window {
-                // "Hide Cautes" does what closing the window does (rule 55), the dialogs closed
-                // first: with one open, closing the window would close only that dialog.
+                // "Hide Cautes" hides whatever "Run in the Background" says (rule 55), the dialogs
+                // closed first: a hidden window must not come back with one.
                 Some(window) if window_shown => {
                     close_dialogs(&window);
-                    window.close();
+                    self.hide_where_allowed();
                 }
                 Some(_) | None => {
                     self.show_window_for_tray(activation_token);

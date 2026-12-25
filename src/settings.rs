@@ -20,7 +20,7 @@ use engine::{record::Keep, supervisor::FirstError};
 use gtk::{gio, glib, prelude::*};
 
 use crate::{
-    background::ClosePreference,
+    background::OnClose,
     words::{format::TemperatureUnit, sensors::PinnedRange},
 };
 
@@ -34,8 +34,8 @@ pub(crate) const TEMPERATURE_LIMIT: &str = "temperature-limit";
 pub(crate) const STOP_ON_BATTERY: &str = "stop-on-battery";
 /// `when-error-found`.
 pub(crate) const WHEN_ERROR_FOUND: &str = "when-error-found";
-/// `close-during-test`.
-pub(crate) const CLOSE_DURING_TEST: &str = "close-during-test";
+/// `run-in-background`: "Run in the Background".
+pub(crate) const RUN_IN_BACKGROUND: &str = "run-in-background";
 /// `notify-end`: "End of a Run".
 pub(crate) const NOTIFY_END: &str = "notify-end";
 /// `notify-first-error`: "First Error".
@@ -49,7 +49,7 @@ pub(crate) const PREFERENCES: [&str; 6] = [
     TEMPERATURE_LIMIT,
     STOP_ON_BATTERY,
     WHEN_ERROR_FOUND,
-    CLOSE_DURING_TEST,
+    RUN_IN_BACKGROUND,
 ];
 /// `shown-run`.
 pub(crate) const SHOWN_RUN: &str = "shown-run";
@@ -69,13 +69,6 @@ const PINNED_RANGE_VALUES: [(PinnedRange, &str); 3] = [
     (PinnedRange::FiveMinutes, "5-minutes"),
     (PinnedRange::ThirtyMinutes, "30-minutes"),
     (PinnedRange::OneHour, "1-hour"),
-];
-
-/// The values of `close-during-test`, in the order of its row.
-const CLOSE_VALUES: [(ClosePreference, &str); 3] = [
-    (ClosePreference::KeepTesting, "background"),
-    (ClosePreference::Ask, "ask"),
-    (ClosePreference::Stop, "stop"),
 ];
 
 /// The values of `keep-runs`, in the order of "Keep Runs".
@@ -312,38 +305,13 @@ pub(crate) fn dismiss_interrupted_run(
     settings.set_string(DISMISSED_INTERRUPTED_RUN, name)
 }
 
-/// What closing the window during a test does.
-pub(crate) fn close_preference(settings: &gio::Settings) -> ClosePreference {
-    let value = settings.string(CLOSE_DURING_TEST);
-    CLOSE_VALUES
-        .iter()
-        .find(|(_, name)| *name == value.as_str())
-        .map_or(ClosePreference::default(), |(preference, _)| *preference)
-}
-
-/// Sets what closing the window during a test does.
-///
-/// # Errors
-///
-/// When the key is not writable.
-pub(crate) fn set_close_preference(
-    settings: &gio::Settings,
-    preference: ClosePreference,
-) -> Result<(), glib::BoolError> {
-    let value = CLOSE_VALUES
-        .iter()
-        .find(|(each, _)| *each == preference)
-        .map_or("background", |(_, name)| name);
-    settings.set_string(CLOSE_DURING_TEST, value)
-}
-
-/// "Closing the Window During a Test" in the order its choices are listed.
-pub(crate) const fn close_choices() -> [ClosePreference; 3] {
-    [
-        ClosePreference::KeepTesting,
-        ClosePreference::Ask,
-        ClosePreference::Stop,
-    ]
+/// What closing the window is to do, from "Run in the Background".
+pub(crate) fn on_close(settings: &gio::Settings) -> OnClose {
+    if settings.boolean(RUN_IN_BACKGROUND) {
+        OnClose::Hide
+    } else {
+        OnClose::Quit
+    }
 }
 
 /// The directory name of the run the next start shows (rule 56); empty for none. Unchecked: the
@@ -412,7 +380,7 @@ pub(crate) mod tests {
         assert_eq!(dismissed_interrupted_run(&settings), "");
         assert_eq!(keep_runs(&settings), Keep::Forever);
         assert_eq!(pinned_range(&settings), PinnedRange::FiveMinutes);
-        assert_eq!(close_preference(&settings), ClosePreference::KeepTesting);
+        assert_eq!(on_close(&settings), OnClose::Quit);
         assert_eq!(shown_run(&settings), "");
         assert!(!settings.boolean(INCLUDE_SERIAL_NUMBERS));
         assert!(!settings.boolean(INCLUDE_HOST_NAME));
@@ -454,10 +422,10 @@ pub(crate) mod tests {
             assert_eq!(pinned_range(&settings), range);
             assert_eq!(pinned_range_named(pinned_range_name(range)), Some(range));
         }
-        for preference in close_choices() {
-            set_close_preference(&settings, preference).expect("writable");
-            assert_eq!(close_preference(&settings), preference);
-        }
+        settings
+            .set_boolean(RUN_IN_BACKGROUND, true)
+            .expect("writable");
+        assert_eq!(on_close(&settings), OnClose::Hide);
         set_shown_run(&settings, "1764000000000").expect("writable");
         assert_eq!(shown_run(&settings), "1764000000000");
         dismiss_interrupted_run(&settings, "1764000000000").expect("writable");
