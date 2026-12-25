@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/leinardi/ai-code-review/de529678dabaa8f5cd69079fb5083cead416af3f/schema/settings.schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/leinardi/ai-code-review/v1/schema/settings.schema.json
 #
 # How https://github.com/leinardi/ai-code-review reviews the pull requests here. Only the version on
 # main counts. AGENTS.md ("Pull request reviews") says how to work with it.

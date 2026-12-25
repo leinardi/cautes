@@ -8,7 +8,7 @@ and is pinned here:
 | [make-common](https://github.com/leinardi/make-common) | the make fragments and the release scripts named in the `Makefile` (`MK_COMMON_FILES`, `MK_COMMON_SCRIPTS`), and the `check-license-headers` hook | the committed copies and the commit in `.mk/.mk-common-version`; the hook's `rev` |
 | [gh-reusable-workflows](https://github.com/leinardi/gh-reusable-workflows) | the release and warm-up workflows the ones here call | the full commit SHA of each `uses:` |
 | [gh-composite-actions](https://github.com/leinardi/gh-composite-actions) | `ci-changes`, `ci-result`, `setup-cargo-deny` | the same |
-| [ai-code-review](https://github.com/leinardi/ai-code-review) | the review of every pull request (`ai-review.yaml`) | the same, and the schema's address in `.ai-code-review.yaml` |
+| [ai-code-review](https://github.com/leinardi/ai-code-review) | the review of every pull request (`ai-review.yaml`) | the tag `v1`, which every 1.x release moves, so there is no pin to move here |
 | [rust-common](https://github.com/leinardi/rust-common) | `repo-meta`, the repository checks the meta-tests run | the dependency in `meta/Cargo.toml` and `meta/Cargo.lock` |
 
 A change to any of them is made there and released, then the pin is moved here: `make
