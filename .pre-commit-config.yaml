@@ -52,14 +52,14 @@ repos:
         args: ["-oneline", "-shellcheck", "shellcheck -S error"]
         stages: [manual]
   - repo: https://github.com/DavidAnson/markdownlint-cli2
-    rev: v0.24.2
+    rev: v0.25.0
     hooks:
       - id: markdownlint-cli2
         additional_dependencies:
           - markdownlint-rule-table-format@1.0.3
   # Pinned rather than taken from the system, so a developer machine and CI run the same release.
   - repo: https://github.com/shellcheck-py/shellcheck-py
-    rev: v0.11.0.1
+    rev: v0.12.0.1
     hooks:
       - id: shellcheck
         args: ["-x"]
@@ -76,7 +76,7 @@ repos:
   # Every governed source file carries the licence header .license-headers.conf asks for. The hook
   # reads the whole tree on every commit and skips make-common's own files.
   - repo: https://github.com/leinardi/make-common
-    rev: v1.22.0
+    rev: v1.22.2
     hooks:
       - id: check-license-headers
   - repo: local
