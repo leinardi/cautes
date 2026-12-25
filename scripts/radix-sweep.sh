@@ -193,13 +193,13 @@ if $coverage; then
 			| "\(.[0].kilo)K: \(length) slices, verified radix sets per slice \(map(.verified) | min) to \(map(.verified) | max), \(map(.verified) | add) in all"
 		' "$log" | tee -a "$summary" || echo "radix-sweep: the harness output of size $size is not JSON lines" | tee -a "$summary" >&2
 		for kilo in $(case $size in medium) echo 64 128 256 ;; large) echo 512 1024 2048 ;; esac); do
-			if ! jq -rs --argjson kilo "$kilo" '
+			if ! jq -es --argjson kilo "$kilo" '
 				reduce (.[] | select(.kind | type == "object")) as $event ({current: {}, total: 0};
 					if $event.kind | has("engine_started") then
 						.current[$event.kind.engine_started.unit | tostring] = $event.kind.engine_started.fft_kilo
 					elif $event.kind | has("verified") then
 						if .current[$event.kind.verified.unit | tostring] == $kilo then .total += 1 else . end
-					else . end) | .total > 0' "$log" | grep -q true; then
+					else . end) | .total > 0' "$log" >/dev/null; then
 				echo "radix-sweep: no verified radix set at ${kilo}K in All Cores, size $size" | tee -a "$summary" >&2
 				coverage_failures=$((coverage_failures + 1))
 			fi
