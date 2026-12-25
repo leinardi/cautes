@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/leinardi/ai-code-review/de529678dabaa8f5cd69079fb5083cead416af3f/schema/settings.schema.json
+#
+# How https://github.com/leinardi/ai-code-review reviews the pull requests here. Only the version on
+# main counts. AGENTS.md ("Pull request reviews") says how to work with it.
+
+# gh-leinardi-iac requires the check this reports, so switching it off here blocks every merge.
+approve: true
+
+guidance:
+  - .agents/skills/adversarial-review/SKILL.md
+  - AGENTS.md
+
+instructions:
+  - text: |
+      The user-level skills that the review rules name are not available here: judge by the rules in
+      this repository. CI runs the gates, so do not report missing evidence that they were run.
+
+skip:
+  titles: [WIP]
+
+related:
+  - repos: [leinardi/gh-composite-actions, leinardi/gh-reusable-workflows, leinardi/make-common]
+    why: >-
+      The actions, workflows, make fragments and release scripts that docs/internal/shared-code.md
+      describes, pinned by version. Look there when a pin moves, or for the inputs of a call.
+    clone: on-demand
+  - repo: leinardi/rust-common
+    why: The crate repo-meta, which the meta-tests in meta/ use. Look there when a call or its pin changes.
+    clone: on-demand

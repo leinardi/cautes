@@ -8,6 +8,7 @@ and is pinned here:
 | [make-common](https://github.com/leinardi/make-common) | the make fragments and the release scripts named in the `Makefile` (`MK_COMMON_FILES`, `MK_COMMON_SCRIPTS`), and the `check-license-headers` hook | the committed copies and the commit in `.mk/.mk-common-version`; the hook's `rev` |
 | [gh-reusable-workflows](https://github.com/leinardi/gh-reusable-workflows) | the release and warm-up workflows the ones here call | the full commit SHA of each `uses:` |
 | [gh-composite-actions](https://github.com/leinardi/gh-composite-actions) | `ci-changes`, `ci-result`, `setup-cargo-deny` | the same |
+| [ai-code-review](https://github.com/leinardi/ai-code-review) | the review of every pull request (`ai-review.yaml`) | the same, and the schema's address in `.ai-code-review.yaml` |
 | [rust-common](https://github.com/leinardi/rust-common) | `repo-meta`, the repository checks the meta-tests run | the dependency in `meta/Cargo.toml` and `meta/Cargo.lock` |
 
 A change to any of them is made there and released, then the pin is moved here: `make
@@ -33,8 +34,8 @@ The application depends on none of rust-common's crates:
 - What is Cautes's in the shared tools: `build-aux/release.conf` ([release.md](release.md)), the
   parameters of each meta-test, the inputs of each workflow call, with
   `scripts/check-engine-tests.sh` for the gate.
-- The jobs and triggers: `ci.yaml`, `release.yaml`, `release-publish.yaml`, `stable-check.yaml` and
-  `scheduled-scan.yaml`.
+- The jobs and triggers: `ci.yaml`, `release.yaml`, `release-publish.yaml`, `stable-check.yaml`,
+  `scheduled-scan.yaml` and `ai-review.yaml`, with the reviewer's settings in `.ai-code-review.yaml`.
 - The make targets only Cautes has, in `.mk/checks.mk`, on the variables of the shared fragments: the
   smoke test, the demo, the harness, the radix sweep, the campaign, and the check of the stable
   build.
