@@ -25,9 +25,10 @@ while the tests run, and get a verdict.</strong></p>
     src="https://raw.githubusercontent.com/leinardi/cautes/main/data/screenshots/test.png" width="800">
 </p>
 
-Cautes is a GNOME app that stress-tests the processor and the memory of a machine. It watches the
-temperatures, clocks and power while the tests run, and ends each run with a verdict read from what
-the test engines report. An error is named by where it happened: a core or the memory.
+Cautes (/ˈkau̯.teːs/, "KOW-tayss") is a GNOME app that stress-tests the processor and the memory
+of a machine. It watches the temperatures, clocks and power while the tests run, and ends each run
+with a verdict read from what the test engines report. An error is named by where it happened: a
+core or the memory.
 
 No test can prove that a machine is stable: a pass says that this test found no error in the time
 it ran.
