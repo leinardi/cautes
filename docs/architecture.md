@@ -1800,16 +1800,18 @@ is `tar` and `flate2` with its pure Rust backend (`miniz_oxide`), deterministic 
 - **Modules**: `mlucas` (three builds on x86-64, one on aarch64) with the patch set, `opendcdiag`
   with its build dependencies (x86-64 only), then the application, all in `build-aux/`. The engines
   are installed in `/app/libexec` (`mlucas-sse2`, `mlucas-avx2`, `mlucas-avx512` or
-  `mlucas-asimd`, and `opendcdiag`), outside `PATH`. Both engines override Flatpak's compiler
-  flags. The Devel build's `meson test` runs a self-test of the bundled engines
-  (`tests/engine-selftest.sh`): each Mlucas build the CPU can run and, on x86-64, a short
-  OpenDCDiag run; it must pass OpenDCDiag on x86-64 and `mlucas-asimd` on aarch64.
+  `mlucas-asimd`, and `opendcdiag`), outside `PATH`. Mlucas overrides Flatpak's compiler flags
+  with those of its own build; OpenDCDiag builds with the SDK's. The Devel build's `meson test`
+  runs a self-test of the bundled engines (`tests/engine-selftest.sh`): each Mlucas build the CPU
+  can run and, on x86-64, a short OpenDCDiag run; it must pass OpenDCDiag on x86-64 and
+  `mlucas-asimd` on aarch64.
 - **Architectures**: x86-64 and aarch64. On aarch64 the Processor Diagnostic is unavailable and says
   why. The aarch64 build is tested in CI on a native runner, which builds the Flatpak and runs a
   short self-test of the bundled Mlucas (on x86-64 also a short run of OpenDCDiag), and once by hand
   on a Raspberry Pi 3.
-- Outside Flatpak the application runs the same way when the engines are installed next to it; that
-  is how it is developed, not a supported way to ship it.
+- Outside Flatpak the application runs the same way when the engines are installed next to it. The
+  maintainer ships only the Flatpak; [Packaging for distributions](packaging.md) describes a
+  package for those who make one.
 
 ## Testing
 
