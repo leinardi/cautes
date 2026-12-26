@@ -102,11 +102,10 @@ leaves out the Cargo part. Leave `engine_selftest` off: it runs the engines from
   out the tests of its own framework that fail on purpose.
 - **Build dependencies**: the Boost headers (1.90.0 in the Flatpak) and Eigen 3.4, which OpenDCDiag
   finds with pkg-config, so Eigen has to be installed with its `eigen3.pc`.
-- **Compiler flags**: do not build it with `_FORTIFY_SOURCE=3`, which the default flags of several
-  distributions set. OpenDCDiag replaces `malloc` with a wrapper that clears
-  `malloc_usable_size()` bytes of every block, and level 3 checks against that size: the program
-  aborts before `main` with `*** buffer overflow detected ***`, `--version` included. Level 2,
-  which its build sets itself, works. The Flatpak passes no flags of its own here either.
+- **Compiler flags**: the distribution's default flags are fine, `_FORTIFY_SOURCE=3` included: the
+  Flatpak builds it with the flags of the GNOME SDK, which set level 3. Only commits before the fix
+  of [issue 514](https://github.com/opendcdiag/opendcdiag/issues/514), which the pinned commit has,
+  abort before `main` with `*** buffer overflow detected ***` at that level.
 - **Processor**: its build targets Haswell (`-march=haswell`), so the program needs AVX2, FMA and
   BMI2; Cautes does not offer it on older processors. Keep that target.
 - **Libraries**: `libstdc++`, `libgcc_s`, zlib and zstd.
