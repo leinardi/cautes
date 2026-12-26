@@ -23,6 +23,7 @@ nav = [
   { "The tests" = "tests.md" },
   { "Command line" = "command-line.md" },
   { "Building from source" = "building.md" },
+  { "Packaging" = "packaging.md" },
   { "Architecture" = "architecture.md" },
 ]
 

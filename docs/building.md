@@ -4,7 +4,8 @@ Cautes is meant to be installed from [Flathub](https://flathub.org/apps/com.lein
 processor engines, Mlucas and OpenDCDiag, are built as modules of the Flatpak
 (`build-aux/modules/`) and installed next to the application; a plain Meson build installs Cautes,
 its memory worker `cautes-ramtest` and its engine guard `cautes-engine-guard`, but not the two
-engines, so the tests that need them are unavailable there.
+engines, so the tests that need them are unavailable there. Packaging Cautes for a distribution,
+the engines included, is described in [Packaging for distributions](packaging.md).
 
 ## With Meson
 
