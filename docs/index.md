@@ -60,6 +60,11 @@ flatpak run com.leinardi.Cautes
 
 </div>
 
+## The name
+
+Cautes is said /ˈkau̯.teːs/, "KOW-tayss". In Roman Mithraism Cautes is the torchbearer with the
+raised, burning torch; in Latin *cautes* is a rocky crag, and *caute* means "carefully".
+
 ## Coming from GST
 
 GST is now Cautes, rewritten from scratch. The update from Flathub moves GST to the new name;
