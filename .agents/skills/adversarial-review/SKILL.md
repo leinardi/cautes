@@ -144,9 +144,9 @@ SPD byte, a value from sysfs, procfs, udev or hwmon, a command-line argument. Ea
 validated by name at the boundary and fail with a message the user can act on, never with a
 panic or a silently wrong verdict.
 
-The boundaries the architecture names, the rule each one keeps, and the tests that hold it. A
-change to one of these paths that weakens the rule, or that adds a new boundary without the same
-guards, is a finding:
+The boundaries the architecture names, the rule each one keeps, and the tests that hold it, or
+the code where no test does: check that part by hand. A change to one of these paths that weakens
+the rule, or that adds a new boundary without the same guards, is a finding:
 
 | Boundary | Rule | Held by |
 | --- | --- | --- |
@@ -154,8 +154,8 @@ guards, is a finding:
 | OpenDCDiag YAML (`-Y -o -`) | Sizes capped; strict about the fields used, unknown ones ignored; a document that does not parse is a counted parse failure, never a pass | `engine/tests/parsers.rs`, `engine/src/driver/opendcdiag.rs`, `engine/src/supervisor/judge.rs` |
 | `cautes-ramtest` output lines | The same as the Mlucas lines; a mismatch line is a failure only in its documented form | `engine/tests/parsers.rs`, `engine/src/supervisor/rounds.rs`, `engine/src/supervisor/judge.rs` |
 | Sequence and settings files | Size capped before parsing; an unknown key, a wrong `format` or a file that does not parse refuses the whole file, which is logged; a refused file is never rewritten | `engine/tests/sequence_file.rs`, `src/sequences.rs`, `src/sensor_settings/tests.rs` |
-| Run records read back | Size capped; a record that does not read is logged once and left out of the list, its files kept; a cut journal or samples file is used up to its last whole line; never shown as a result it does not hold | `engine/tests/record.rs`, `engine/tests/history.rs`, `src/history_index.rs` |
-| SPD bytes | Length and checksum checked before any field is decoded; strings shown as text, never markup | `machine/tests/spd.rs` |
+| Run records read back | Size capped; a record that does not read is logged once and left out of the list, its files kept; a cut journal or samples file is used up to its last whole line; never shown as a result it does not hold | `engine/tests/record.rs`, `engine/tests/history.rs`, `src/history_index.rs`; no test for the size caps (`MAX_FILE`, `MAX_READ` in `engine/src/record`) |
+| SPD bytes | Length and checksum checked before any field is decoded; strings shown as text, never markup | `machine/tests/spd.rs`; no test for "never markup" (`use_markup(false)` in `src/widgets/hardware_view.rs` and in `property_row` of `src/widgets/result_sections.rs`) |
 | sysfs, procfs, udev and hwmon values | Read below the root `machine` is given; numbers checked for plausibility before they are compared with anything; a missing file is "not available", never zero | `machine/tests/sensors.rs`, `machine/tests/topology.rs`, `machine/src/root.rs` |
 
 The rules are written in [architecture.md, "Untrusted
