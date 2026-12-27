@@ -26,9 +26,8 @@ This skill routes to the domain skills rather than replacing them: they own the 
 
 When invoked directly: review the scope the user gives (`gh pr view <n>` for intent, then `gh pr
 diff <n>`); with none, the uncommitted work (`git diff HEAD` plus untracked files, which no diff
-shows); on a clean tree, `git fetch origin` then `git diff origin/main...HEAD` (`main` is the trunk,
-`AGENTS.md`; a clone made before M8 may still have a local `rust-rewrite` and no `main`). Never
-review from memory or from the user's description of the change.
+shows); on a clean tree, `git fetch origin` then `git diff origin/main...HEAD` (`main` is the
+trunk). Never review from memory or from the user's description of the change.
 
 Read the stated **intent** (`git log --oneline` for the range, any linked issue or PR body, the
 task in `docs/internal/roadmap.md` it implements): a change that works but does something other
@@ -41,7 +40,10 @@ the diff: a signature or behavior change is only safe if every call site agrees.
 
 For each changed path, load the matching skill **before** judging that file — the skill is
 the source of truth for the rules, and violations there are findings even when lint is
-green. Load only what the diff touches.
+green. Where a skill and this repository differ, `AGENTS.md` and `docs/architecture.md` win (for
+example, errors are `thiserror` enums and never `anyhow`). Take only the rules from a skill: which
+commands to run and the report format come from *Gates* and *Report* below. Load only what the diff
+touches.
 
 | Changed path | Load skill | It owns |
 | --- | --- | --- |
@@ -77,9 +79,10 @@ generic reviewers miss. Read `AGENTS.md` and `docs/architecture.md` for the full
   nothing; it only reads, below the root directory it is given.
 - **`unsafe` stays where it is allowed.** `unsafe_code` is denied in both workspaces. `ramtest`
   uses it on the items that need it, each with a `// SAFETY:` argument and an
-  `#[expect(unsafe_code, reason = "...")]`, and no other member does (`engine` starts and ends
-  processes through safe APIs; the `unsafe_items` meta-test checks it). `unsafe` anywhere else, or
-  without its argument, is a finding.
+  `#[expect(unsafe_code, reason = "...")]`. The one exception outside it is `set_locale` in
+  `src/main.rs`, with the same attribute and argument (`engine` starts and ends processes through
+  safe APIs; the `unsafe_items` meta-test checks all of it). `unsafe` anywhere else, or without its
+  argument, is a finding.
 - **Nothing blocks the GTK main thread.** Engines, sensor reads, file I/O and run records run in
   their own processes, threads or async tasks; the UI reaches them through channels. A blocking
   call reachable from a signal handler or a `glib` main-loop callback is a finding, and so is a
@@ -104,9 +107,10 @@ generic reviewers miss. Read `AGENTS.md` and `docs/architecture.md` for the full
   a file reused from another project under another licence adds the provenance line below it. A
   pasted MIT or Apache-2.0 block, or a provenance line missing its commit, is a finding. The
   engines' own licence files are installed with the application.
-- **Excluded paths stay excluded on purpose.** The legacy and record trees outside the hooks are
-  listed twice, in `.pre-commit-config.yaml` and in `.license-headers.conf`. A change
-  to one list without the other, or an exclusion that reaches a file of the rewrite, is a finding.
+- **Excluded paths stay excluded on purpose.** The record trees outside the hooks (`spikes/`,
+  `art/prototype/`) are listed twice, in `.pre-commit-config.yaml` and in `.license-headers.conf`. A
+  change to one list without the other, or an exclusion that reaches the application's own files, is
+  a finding.
 
 ## Adversarial passes
 
@@ -140,19 +144,19 @@ SPD byte, a value from sysfs, procfs, udev or hwmon, a command-line argument. Ea
 validated by name at the boundary and fail with a message the user can act on, never with a
 panic or a silently wrong verdict.
 
-The boundaries the architecture names, the rule each one keeps, and the tests that hold it. No
-code reads them yet; the "Held by" column fills in as each lands. A change to one of these paths
-that weakens the rule, or that adds a new boundary without the same guards, is a finding:
+The boundaries the architecture names, the rule each one keeps, and the tests that hold it. A
+change to one of these paths that weakens the rule, or that adds a new boundary without the same
+guards, is a finding:
 
 | Boundary | Rule | Held by |
 | --- | --- | --- |
-| Mlucas report lines (`-report` JSONL) and its output | Sizes capped; a line that does not parse is logged once and counted, never a verdict; only a `failed` line, the exit status, a signal or silence decide | no code yet |
-| OpenDCDiag YAML (`-Y -o -`) | Sizes capped; strict about the fields used, unknown ones ignored; a document that does not parse is a counted parse failure, never a pass | no code yet |
-| `cautes-ramtest` output lines | The same as the Mlucas lines; a mismatch line is a failure only in its documented form | no code yet |
-| Sequence and settings files | Size capped before parsing; a bad field gets its built-in value; a file that could not be read is never rewritten | no code yet |
-| Run records read back | Size capped; a record that does not parse is listed as damaged, never shown as a result it does not hold | no code yet |
-| SPD bytes | Length and checksum checked before any field is decoded; strings shown as text, never markup | no code yet |
-| sysfs, procfs, udev and hwmon values | Read below the root `machine` is given; numbers checked for plausibility before they are compared with anything; a missing file is "not available", never zero | no code yet |
+| Mlucas report lines (`-report` JSONL) and its output | Sizes capped; a line that does not parse is logged once and counted, never a verdict; only a `failed` line, the exit status, a signal or silence decide | `engine/tests/parsers.rs`, `engine/src/driver/stream.rs`, `engine/src/supervisor/judge.rs` |
+| OpenDCDiag YAML (`-Y -o -`) | Sizes capped; strict about the fields used, unknown ones ignored; a document that does not parse is a counted parse failure, never a pass | `engine/tests/parsers.rs`, `engine/src/driver/opendcdiag.rs`, `engine/src/supervisor/judge.rs` |
+| `cautes-ramtest` output lines | The same as the Mlucas lines; a mismatch line is a failure only in its documented form | `engine/tests/parsers.rs`, `engine/src/supervisor/rounds.rs`, `engine/src/supervisor/judge.rs` |
+| Sequence and settings files | Size capped before parsing; an unknown key, a wrong `format` or a file that does not parse refuses the whole file, which is logged; a refused file is never rewritten | `engine/tests/sequence_file.rs`, `src/sequences.rs`, `src/sensor_settings/tests.rs` |
+| Run records read back | Size capped; a record that does not read is logged once and left out of the list, its files kept; a cut journal or samples file is used up to its last whole line; never shown as a result it does not hold | `engine/tests/record.rs`, `engine/tests/history.rs`, `src/history_index.rs` |
+| SPD bytes | Length and checksum checked before any field is decoded; strings shown as text, never markup | `machine/tests/spd.rs` |
+| sysfs, procfs, udev and hwmon values | Read below the root `machine` is given; numbers checked for plausibility before they are compared with anything; a missing file is "not available", never zero | `machine/tests/sensors.rs`, `machine/tests/topology.rs`, `machine/src/root.rs` |
 
 The rules are written in [architecture.md, "Untrusted
 input"](../../../docs/architecture.md#untrusted-input).
@@ -190,8 +194,8 @@ same rule drift apart, and the one the reviewer did not read is the one that kee
 
 ## Gates
 
-Do not re-run the repository's gates (`make check`, and from the tasks that add them `make verify`,
-`make rust-deny` and `cargo test --manifest-path meta/Cargo.toml --locked`). The implementer is
+Do not re-run the repository's gates (`make check`, `make verify`, `make rust-deny` and
+`cargo test --manifest-path meta/Cargo.toml --locked`). The implementer is
 expected to run them and CI runs them again, but do not assume either happened: report the
 verification evidence you actually have (under adversarial-review-loop, `verification.txt` when
 supplied, which is the implementer's claim and not proof; when invoked directly, the CI status or
