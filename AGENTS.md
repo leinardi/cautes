@@ -8,9 +8,8 @@ verdict. It is distributed through Flathub as `com.leinardi.Cautes`. Until `1.0.
 `com.leinardi.gst`, which is rebased onto the new ID ([architecture.md,
 "Names"](docs/architecture.md#names)).
 
-The application was rewritten from Python + GTK 3 to Rust + gtk4-rs + libadwaita on the
-`rust-rewrite` branch, renamed `main` at M8 and now the trunk and default branch; M8 removed the
-legacy `0.7.x` Python sources, which the `0.7.x` tags and GitLab keep. What to build is in
+The application is Rust + gtk4-rs + libadwaita, and `main` is the trunk and default branch. The
+Python sources of `0.7.x` are only in the `0.7.x` tags and on GitLab. What to build is in
 [`docs/architecture.md`](docs/architecture.md) and the interface specification
 [`docs/internal/ui.md`](docs/internal/ui.md); the order of the work, task by task, is in
 [`docs/internal/roadmap.md`](docs/internal/roadmap.md); why is in the research
@@ -44,8 +43,7 @@ pull request, `release-publish.yaml` tags and publishes its merge after the shar
 (`flathub-check`, the payload of `scripts/flathub-manifest.sh`), and `make release`
 (`scripts/release.sh`) drives it all with the maintainer's `gh` login; the Flathub pull requests are
 the maintainer's (`scripts/flathub-release.sh`). All of it reads the application's names from
-`build-aux/release.conf`. The first release was a new submission to Flathub, made by hand. The
-commands are in [`RELEASING.md`](RELEASING.md), the rest in
+`build-aux/release.conf`. The commands are in [`RELEASING.md`](RELEASING.md), the rest in
 [`docs/internal/release.md`](docs/internal/release.md).
 
 ## Common commands
