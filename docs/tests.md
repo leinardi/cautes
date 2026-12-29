@@ -1,8 +1,23 @@
 # The tests
 
 Cautes has six tests and three built-in sequences. Each test checks its own results: a wrong
-answer, a crash or a hang is an error, named by the core it ran on. This page describes what each
-test does, which engine runs it, its options, and what ends a run.
+answer, a crash or a hang is an error. A processor error is named by the core it ran on, a memory
+error by its address. This page describes what each test does, which engine runs it, its options,
+how to read its result, and what ends a run.
+
+## Which test to run
+
+| You want to know | Run |
+| --- | --- |
+| Is anything broken? | Quick Check |
+| Does my undervolt hold? | Undervolt Check |
+| Which core is the weak one? | Core by Core |
+| Is my memory sound? | Memory |
+| What holds my processor back? | Cooling |
+| Does it fail only when everything is hot? | Processor and Memory |
+| Does it hold up for hours? | Overnight |
+
+Quick Check, Undervolt Check and Overnight are [built-in sequences](#built-in-sequences).
 
 ## Engines
 
@@ -128,7 +143,7 @@ These rows on a setup page are the same settings as in Preferences, not options 
 | Setting | Default |
 | --- | --- |
 | Stop at the Processor's Limit (when the processor reports a limit) | On |
-| Stop Above a Temperature (when it reports none) | Off; **Stop At** 50 to 110 °C, 95 °C until you set a value |
+| Stop Above a Temperature (when it reports none) | Off; **Stop At** takes 50 to 110 °C. It shows 95 °C at first, but no limit applies until you change the value |
 | Stop When Switched to Battery (laptops) | On |
 | When an Error Is Found | Continue, to find every failing core |
 
@@ -169,6 +184,22 @@ With "Stop the sequence", the failing step runs to its end, then the sequence en
 the last step can run until stopped. A step whose test is not available on this machine is skipped,
 and the estimate leaves it out.
 
+## Reading a Cooling result
+
+The card "What Holds This Processor Back" names one of three limits:
+
+| Limit | What it means |
+| --- | --- |
+| Limited by Temperature | The processor is at its temperature limit and lowers its clock to stay there. Better cooling would make it faster. |
+| Limited by Power | The clock drops to stay within a power limit, and the temperature stays below its limit. Typical for laptops. |
+| Limited by Clock | The processor runs at its highest all-core clock and stays cool. The cooling holds nothing back. |
+
+**Inferred** means that the processor does not report its temperature limit. Cautes saw the
+temperature stop rising while the clock fell.
+
+"Did not settle within 45 min" is not an error. The temperatures were still changing at the maximum
+time, and the values shown are those at the end. Set a longer **Maximum Time** to let them settle.
+
 ## What an error is
 
 Each test reports only the errors its engine can prove:
@@ -183,7 +214,11 @@ During any test, an error the kernel counts also fails the run: a machine check,
 or a memory error, corrected or not. The kernel does not say which core it was. Throttling is
 logged as an event, not counted as an error.
 
-The memory test cannot tell which module holds a failing address.
+The memory test cannot tell which module holds a failing address. **Second read** in the error's
+details says whether the fault was still there:
+
+- "Correct: the error did not repeat": the same address read well the second time.
+- "Wrong again": it was still wrong.
 
 ## What ends a run
 

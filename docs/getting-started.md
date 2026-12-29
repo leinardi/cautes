@@ -16,6 +16,20 @@ flatpak run com.leinardi.Cautes
 The Flatpak includes every test engine. Cautes runs on x86-64 and on 64-bit ARM (aarch64). To build
 it yourself, see [Building from source](building.md).
 
+The Flatpak brings the GNOME libraries Cautes needs. Only [running in the
+background](#running-in-the-background) needs a desktop with a tray.
+
+Cautes tests the processor, the memory and the cooling. It does not test the graphics card or the
+drives.
+
+## What Cautes can access
+
+Cautes never asks for root and has no network access: nothing leaves your machine unless you share
+it yourself. The Flatpak cannot read the files in your home folder. Cautes changes no firmware,
+clock or voltage setting.
+
+A shared result leaves out serial numbers and the host name unless you turn them on.
+
 ## The first Quick Check
 
 The Quick Check answers one question: is anything broken in this machine? It is a built-in sequence
@@ -25,15 +39,26 @@ of two steps:
 2. One round of the Memory test over most of the free memory.
 
 The whole check takes about 10 minutes plus one memory round. The card at the top of the Test view
-shows the estimate for this machine, for example "About 12 min 11 s, then a plain answer."
+shows the estimate for this machine, for example "About 12 min, then a plain answer."
+
+Save your work first. A stress test makes the processor hot on purpose, and an unstable machine can
+freeze or restart.
+
+Cautes stops a run at the processor's own temperature limit, when a laptop switches to battery, and
+when memory runs short. Some processors, many from AMD among them, report no limit. There Cautes
+does not stop for heat until you set a temperature yourself: in Preferences, change **Stop At** to a
+value from 50 to 110 °C. That also turns on **Stop Above a Temperature**. The switch alone is not
+enough.
 
 To start it, use **Start Quick Check** on that card, or press Ctrl+Return anywhere in the window.
 The [tests](tests.md) page describes every test and the other sequences.
 
 ### Warnings before a start
 
-Before any run starts, Cautes checks for conditions that may spoil the result. When one applies, a
-dialog lists it and asks before starting. The test still starts if you choose **Start Anyway**.
+Before any run starts, Cautes checks for conditions that may spoil the result. A test's setup page
+lists those that apply under **Before You Start**. For other starts, such as a sequence's, a dialog
+lists them and asks first. The test still starts if you choose **Start Anyway**, unless another test
+is running.
 
 | Warning | What it means |
 | --- | --- |
@@ -79,10 +104,27 @@ When Cautes starts and finds that the last run never finished, the Test view sho
 Last Test Did Not Finish" with where the run was and the last sensor values it logged. If that run
 had already found an error, it counts as Failed rather than Interrupted.
 
+The card also appears when Cautes itself was killed during a run. Cautes cannot tell this from a
+freeze: in both cases it finds a log without an end.
+
 The CPU map of a run colours each logical CPU by its state: Waiting, Running, Passed, Failed,
 Skipped, Not yet tested, Not part of this test, Not selected, or **No errors before the stop**. The
 last one marks a CPU that found no error but did not finish its share of the test, because the run
 ended early or, in Core by Core, only some of its turns ran. It did not pass.
+
+## When a run fails
+
+Open the error in the result. A processor error names the logical CPU, its core, the time, and the
+temperature and clock at that moment where the machine reports them. A memory error gives the
+address and the bits that differed.
+
+1. If the run has affected cores, choose **Retest Affected Cores…** to test only those again, with
+   Core by Core.
+2. If you changed the voltage, the clock or the memory profile, go back to the default settings and
+   run the test again.
+3. If it still fails, use **Share…** to copy the result for a forum or a support request.
+
+An error reported by the kernel names no core: the kernel does not say which one it was.
 
 ## Where results go
 
@@ -100,6 +142,27 @@ ended early or, in Core by Core, only some of its turns ran. It did not pass.
   its sensors and the diagnostic log, and optionally the last five runs. Serial numbers, the host
   name and the names you gave to sensors and sequences are left out, and Cautes checks every file
   for private values before saving.
+
+## Sensors
+
+The Sensors view lists the machine's temperatures, fans, voltages and power, with the minimum,
+average and maximum since Cautes started or since you reset them. For each sensor you can:
+
+- **pin** it, to graph it here and in the live view of a test;
+- **rename** it, and the new name is used everywhere in Cautes;
+- **hide** it, until you show it again with **Show Hidden Sensors** in the header bar.
+
+**Reset Names, Hidden Sensors and Pins** in Preferences undoes all three.
+
+A virtual machine usually has no sensors. The tests still run and still check every result, except
+Cooling, which needs a processor temperature.
+
+### Power is "Not measured"
+
+Many machines have no power sensor that Cautes can read. If you know which current and voltage
+sensors belong to the processor, choose them under **Derived Power** in Preferences. Cautes then
+shows their product as power, marked "Derived". Check the value against what you expect: a wrong
+pair still gives a number that looks plausible.
 
 ## Running in the background
 
@@ -121,13 +184,32 @@ idle Cautes quits; during a run the dialog comes back without the background cho
 goes on until you decide. If you allow it later in the desktop's settings, the next close follows
 that.
 
-The tray icon shows the state of the run by its shape: idle, running, an error, passed, stopped or
-aborted. Its menu shows or hides the window, shows the run's progress and the hottest processor
-temperature, stops a run, starts the Quick Check, Overnight, Undervolt Check, or All Cores, Core by
-Core or Memory with their default options, and quits Cautes.
+The tray icon shows the state of the run by its shape: idle, running, an error, passed, stopped,
+aborted or interrupted. Its menu shows or hides the window, shows the run's progress and the hottest
+processor temperature, stops a run, starts the Quick Check, Overnight, Undervolt Check, or All
+Cores, Core by Core or Memory with their default options, and quits Cautes.
 
 Cautes also sends notifications at the end of a run, at the first error and at a safety stop. Each
 can be turned off in Preferences.
+
+## Files, backup and removal
+
+The Flatpak keeps its files in `~/.var/app/com.leinardi.Cautes/`:
+
+| What | Where in that folder |
+| --- | --- |
+| Past runs | `data/cautes/runs/` |
+| Your sequences | `config/cautes/sequences/` |
+| Sensor names, pins, hidden sensors and derived power | `config/cautes/sensors.toml` |
+
+To back them up, close Cautes and copy the folder.
+
+With **Keep Runs** set to a year, 3 months or a month, Cautes deletes older runs when it starts. The
+newest run of each test and each sequence always stays.
+
+Uninstalling Cautes can leave this folder behind. The option `--delete-data` of [flatpak
+uninstall](https://docs.flatpak.org/en/latest/flatpak-command-reference.html#flatpak-uninstall)
+removes it too, with every result.
 
 ## Coming from GST
 
@@ -151,3 +233,8 @@ New in Cautes:
   runs only on x86-64.
 - Cautes runs on 64-bit ARM (aarch64) as well as on x86-64.
 - Fewer permissions: no network access and no commands run on the host.
+
+## The name
+
+Cautes is said /ˈkau̯.teːs/, "KOW-tayss". In Roman Mithraism Cautes is the torchbearer with the
+raised, burning torch; in Latin *cautes* is a rocky crag, and *caute* means "carefully".
