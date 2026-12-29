@@ -25,10 +25,20 @@ The examples below write `cautes` alone; under Flatpak, put
 `flatpak run --command=cautes com.leinardi.Cautes` in its place. A development build uses the
 app ID `com.leinardi.Cautes.Devel` instead.
 
+The commands open no window, so they also work in a script.
+
+The Flatpak cannot read or write the files in your home folder. Give a sequence of yours by its
+name, not as a file there. To save what a command prints, let your shell write the file:
+
+```sh
+flatpak run --command=cautes com.leinardi.Cautes history --json > history.json
+```
+
+[`cautes report`](#cautes-report) writes its file itself, to a folder you can reach.
+
 Every command takes `--help` (or `-h`) and prints its options. `cautes help` lists the
-commands, and `cautes help <command>` prints the help of one of them. The commands print their
-text in the language of your environment, as the window does. What they print as JSON is not
-translated.
+commands, and `cautes help <command>` prints the help of one of them. Cautes has
+no translations yet, so the window and the commands are in English.
 
 A mistake on the command line prints a message on standard error, as
 `cautes <command>: <message>`, followed by a hint to run `cautes <command> --help`. The exit
@@ -289,8 +299,10 @@ Without `-o`, the report is saved as `cautes-report-DATE.tar.gz` in the current 
 Flatpak it goes to `~/.var/app/com.leinardi.Cautes/data` instead, the only place the sandbox
 can write that you can reach afterwards. The command prints where it saved the report.
 
+Under Flatpak, leave `-o` out: a report written anywhere else is gone when the command ends.
+
 ```sh
-cautes report --runs -o ~/cautes-report.tar.gz
+cautes report --runs
 ```
 
 ## cautes help
