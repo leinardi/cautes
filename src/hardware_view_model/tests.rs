@@ -997,3 +997,27 @@ fn an_inventory_gives_the_engines_installed() {
         Installed::ALL
     );
 }
+
+/// One core of a kind reads in the singular, with several threads too.
+#[test]
+fn the_kinds_of_cores_are_counted() {
+    for (performance, efficiency, text) in [
+        (
+            (1, 2),
+            (1, 1),
+            "1 performance core (2 threads each), 1 efficiency core",
+        ),
+        (
+            (2, 1),
+            (1, 2),
+            "2 performance cores, 1 efficiency core (2 threads each)",
+        ),
+        (
+            (4, 2),
+            (8, 2),
+            "4 performance cores (2 threads each), 8 efficiency cores (2 threads each)",
+        ),
+    ] {
+        assert_eq!(words::two_kinds(performance, efficiency), text);
+    }
+}

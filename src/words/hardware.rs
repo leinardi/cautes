@@ -288,8 +288,11 @@ pub(crate) fn two_kinds(performance: (u64, u64), efficiency: (u64, u64)) -> Stri
 fn performance_cores((cores, threads): (u64, u64)) -> String {
     let count = cores.to_string();
     if threads > 1 {
-        gettext_f(
+        ngettext_f(
+            // Translators: {threads} is 2 or more.
+            "{count} performance core ({threads} threads each)",
             "{count} performance cores ({threads} threads each)",
+            cores,
             &[("count", &count), ("threads", &threads.to_string())],
         )
     } else {
@@ -306,8 +309,11 @@ fn performance_cores((cores, threads): (u64, u64)) -> String {
 fn efficiency_cores((cores, threads): (u64, u64)) -> String {
     let count = cores.to_string();
     if threads > 1 {
-        gettext_f(
+        ngettext_f(
+            // Translators: {threads} is 2 or more.
+            "{count} efficiency core ({threads} threads each)",
             "{count} efficiency cores ({threads} threads each)",
+            cores,
             &[("count", &count), ("threads", &threads.to_string())],
         )
     } else {
