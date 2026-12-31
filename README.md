@@ -99,6 +99,14 @@ make meson-run
 The packages to install first and the Flatpak build are in [Building from source][build], and the
 way the code is laid out is in [Architecture][arch].
 
+## 🌍 Languages
+
+Cautes is in English and Italian, and follows the language of your desktop. The translations are made
+by machine and checked against the pages they are shown on, so a native speaker will still find
+something to improve: please report it on the
+[issue tracker](https://github.com/leinardi/cautes/issues), or see
+[CONTRIBUTING.md](CONTRIBUTING.md#translations).
+
 ## 🤝 Contributing
 
 Bug reports and test reports from your machines go to the

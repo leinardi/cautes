@@ -37,12 +37,12 @@ flatpak run --command=cautes com.leinardi.Cautes history --json > history.json
 [`cautes report`](#cautes-report) writes its file itself, to a folder you can reach.
 
 Every command takes `--help` (or `-h`) and prints its options. `cautes help` lists the
-commands, and `cautes help <command>` prints the help of one of them. Cautes has
-no translations yet, so the window and the commands are in English.
+commands, and `cautes help <command>` prints the help of one of them.
 
-With a translation, the commands follow the language of your desktop, as the window does. Some
-things stay in English in every language, so that a script and an issue read the same everywhere:
-the options and the values they take, everything `--json` prints, and the files of a support report.
+The commands follow the language of your desktop, as the window does, where Cautes has a translation
+for it, and are in English otherwise. Some things stay in English in every language, so that a script
+and an issue read the same everywhere: the options and the values they take, everything `--json`
+prints, and the files of a support report.
 
 A mistake on the command line prints a message on standard error, as
 `cautes <command>: <message>`, followed by a hint to run `cautes <command> --help`. The exit
