@@ -668,7 +668,10 @@ impl SensorsView {
                     .css_classes(["dim-label"])
                     .build(),
             );
-            row.append(&value_label(&fact.value, 0.0, &[]));
+            let value = value_label(&fact.value, 0.0, &[]);
+            value.set_wrap(true);
+            value.set_ellipsize(gtk::pango::EllipsizeMode::None);
+            row.append(&value);
             imp.facts.append(&row);
         }
         imp.facts_shown.replace(facts.to_vec());
@@ -1277,16 +1280,18 @@ fn value_label(text: &Text, xalign: f32, classes: &[&str]) -> gtk::Label {
     label
 }
 
-/// Shows `text` in `label`: a placeholder in its own style, a value in the monospace digits of
-/// a `numeric` column.
+/// Shows `text` in `label`: a placeholder in its own style, cut off where a narrow table has no
+/// room for it (its tooltip says more), a value in the monospace digits of a `numeric` column.
 fn set_value(label: &gtk::Label, text: &Text, numeric: bool) {
     label.set_label(&text.label);
     label.set_tooltip_text(text.tooltip.as_deref());
     if text.placeholder {
         label.add_css_class("placeholder");
         label.remove_css_class("numeric");
+        label.set_ellipsize(gtk::pango::EllipsizeMode::End);
     } else {
         label.remove_css_class("placeholder");
+        label.set_ellipsize(gtk::pango::EllipsizeMode::None);
         if numeric {
             label.add_css_class("numeric");
         }
