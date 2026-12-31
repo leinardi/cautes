@@ -26,6 +26,7 @@ pub(crate) mod background;
 pub(crate) mod cli;
 pub(crate) mod columns;
 pub(crate) mod cpu_map;
+pub(crate) mod errors;
 pub(crate) mod format;
 pub(crate) mod hardware;
 pub(crate) mod history;

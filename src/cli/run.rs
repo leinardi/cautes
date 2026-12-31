@@ -44,7 +44,7 @@ use crate::{
     settings,
     start::SafetySettings,
     words::{
-        cli as words, format, history as history_words,
+        cli as words, errors as error_words, format, history as history_words, kinds,
         run::{
             clock_time,
             events::{self as event_words, Context},
@@ -204,7 +204,7 @@ fn last_lines(
             (vec![line], code)
         }
         (Err(error), End::Finished { .. } | End::Lost | End::Frozen { .. }) => {
-            (vec![error.to_string()], status::ERROR)
+            (vec![error_words::start(error)], status::ERROR)
         }
     }
 }
@@ -284,7 +284,7 @@ impl Progress {
         Self {
             output,
             state: RunState::new(planned.info.setup.clone()),
-            title: request.title.clone(),
+            title: kinds::run_title(Some(request.origin), &request.title),
             steps: outline
                 .steps
                 .iter()
@@ -408,6 +408,12 @@ mod tests {
         state::{Outcome, Verdict},
     };
 
+    use engine::{
+        inventory::Engine,
+        lock::{AcquireError, Refused},
+        plan::Unavailable,
+    };
+
     use super::*;
     use crate::i18n::fake;
 
@@ -488,5 +494,41 @@ mod tests {
     fn only_the_lines_that_matter_are_printed() {
         assert!(matters(&LogKind::Started));
         assert!(!matters(&LogKind::MemoryRound { first: 1, last: 1 }));
+    }
+
+    /// The lines of `--json` for a run that did not start are in English, and the text is not.
+    #[test]
+    fn a_refusal_is_in_english_in_the_json_only() {
+        let refused = StartError::Lock(AcquireError::Refused(Refused::AlreadyRunning));
+        let failed = StartError::Refused(Unavailable::DiagnosticNotX86);
+        for error in [refused, failed] {
+            let returned = Err(error);
+            let lines = |output| {
+                let end = end_of(returned.as_ref(), None);
+                last_lines(&returned, end, None, output, 0).0
+            };
+            let english = lines(Output::Json);
+            assert_eq!(fake::translated(|| lines(Output::Json)), english);
+            let text = fake::translated(|| lines(Output::Text { terminal: false }));
+            assert!(fake::is_translated(&text.concat()), "{text:?}");
+        }
+    }
+
+    #[test]
+    fn the_progress_has_the_translated_title() {
+        let snapshot = crate::demo::Machine::Desktop.snapshot();
+        let mask = CpuMask::new(snapshot.topology.cpus.iter().map(|cpu| cpu.id).collect());
+        let inventory = Inventory::with(std::path::Path::new("/libexec"), Engine::ALL);
+        let title = |args: &[&str]| {
+            let args: Vec<String> = args.iter().map(|arg| (*arg).to_owned()).collect();
+            let request = RunArgs::parse(&args, Caller::Harness)
+                .and_then(|parsed| parsed.request(SafetySettings::default()))
+                .expect("a request");
+            let planned = Planned::new(&request, &snapshot, &inventory, &mask);
+            let output = Output::Text { terminal: false };
+            fake::translated(|| Progress::new(&request, &planned, &snapshot, output).title)
+        };
+        assert_eq!(title(&["all-cores"]), "⟦All Cores⟧");
+        assert_eq!(title(&["--built-in", "overnight"]), "⟦Overnight⟧");
     }
 }

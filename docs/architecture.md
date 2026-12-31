@@ -1251,11 +1251,29 @@ temperatures and sizes, the tests' names and descriptions, why a test is unavail
 the sequences' summaries, the card for an interrupted run) comes from `src/words/`, which uses no
 GTK, GLib or GIO path (the rule "Words without GTK" of the roadmap, checked by the
 `words_without_gtk` meta-test), so that the window, the text export and `cautes run` say the same
-thing, translated once. It formats with `gettext_f` and `ngettext_f` of `src/i18n.rs`, whose
-placeholders are named (`"Only {free} of {total} is free, …"`) so that a translator can move them;
-`po/meson.build` gives xgettext their keywords. Strings that only the window says stay in the
-Blueprint templates. The interface never shows an engine type's `Display`, which is English for
-logs and the harness.
+thing, translated once. Strings that only the window says stay in the Blueprint templates. The
+interface never shows an engine type's `Display`, which is English for logs, the JSON and the
+harness: `words::errors` says the engine's errors.
+
+`src/i18n.rs` is the one door to gettext, which the `translations` meta-test checks:
+
+- xgettext reads the source, so a message is a string literal at the call, and none of the functions
+  is used as a value. `gettext_f` and `ngettext_f` have named placeholders (`"Only {free} of {total}
+  is free, …"`), so that a translator can move them; `po/meson.build` gives xgettext their keywords.
+- No message starts or ends with a space. `join_sentences` puts sentences one after the other with a
+  template of their own, since Chinese writes no space there, and `words::format` joins lists.
+- `in_english` keeps the messages of a thread in English while it runs: the support report and what
+  `--json` prints.
+- gettext gives UTF-8 whatever the encoding of the locale (`init_i18n`): gettext-rs panics on
+  anything else.
+
+`words::columns` lays text out for a terminal and for the shared text. It counts the columns a text
+takes, two for a Chinese character, and wraps without breaking at a no-break space.
+
+A run's title is stored in English in its record and shown in the user's language
+(`words::kinds::run_title`), by the record's origin: a test and a built-in sequence are translated,
+a sequence of the user's has the name they gave it. A record from before the origin was kept shows
+its title as it is stored, since a user's sequence can have the name of a test.
 
 The wall time and the local time zone, which only date things for people, are read through
 `src/time.rs` alone (clippy's `disallowed-methods` bans jiff's and the standard library's other
@@ -1751,7 +1769,8 @@ input that can be wrong.
 
 "Save Support Report…" (ui.md, "Support report") and `cautes report [-o FILE] [--runs]` make one
 archive, `cautes-report-<date>.tar.gz` (`src/report.rs`, `report::build`, off the main thread),
-whose files are in English for whoever reads the issue. Its top directory is
+whose files are in English for whoever reads the issue, whatever the language of the desktop
+(`i18n::in_english` around the whole of it). Its top directory is
 `cautes-report-<date>/`, its files mode 0644 and dated at the moment it was made:
 
 - `README.txt` first: the summary (Cautes's version and build, the Flatpak runtime and Flatpak's
@@ -1837,36 +1856,39 @@ GX52: the demo mode, and a harness that runs a test from the command line and pr
 plain `cautes`, or `cautes` with GTK's own options, opens the window as before. Each command takes
 `--help`, and `cautes help` lists them. Their words (`words::cli`) are translated as the window's:
 `main` sets the locale of the environment before anything else when a command is given
-(`set_locale`, see [Workspace](#workspace)). The directories are the profile's (`paths::profile()`):
+(`set_locale`, see [Workspace](#workspace)). The options, the values they take and what `--json`
+prints stay in English. The directories are the profile's (`paths::profile()`):
 `cautes/` for a stable build, `cautes-devel/` for Devel.
 
 - `cautes run <test> [options]` and `cautes run --sequence <name> [options]` run a test or a
   sequence as the window does: the Test view's options, parsed by `src/cli/run_args.rs`, the one
   parser of `cautes run` and `cautes harness run`; `--duration` takes the setup page's time in whole
   minutes (`45m`, `2h`, `1h30m`). `--sequence` names one of the user's sequences, or a built-in one,
-  by its name, or a sequence file. A built-in name comes first: a sequence of the user's saved under
-  a name that became a built-in's (such as "Undervolt Check" in M7.5) is reached by its file. The
-  safety settings are the window's Preferences (the GSettings schema, its defaults where it is not
+  by its name, or a sequence file. A built-in sequence's slug and English name come first: a
+  sequence of the user's saved under a name that became a built-in's (such as "Undervolt Check" in
+  M7.5) is reached by its file. Then come the user's names, then a file, and last the built-in names
+  in the user's language, so that a translation never takes a name that already means something; a
+  translated name that two built-in sequences share is refused, with their slugs. The safety
+  settings are the window's Preferences (the GSettings schema, its defaults where it is not
   installed), resolved on the live sensors as a start from the window resolves them
-  (`start::Preferences::resolve_on`); `--stop-at-first-error`,
-  `--continue-at-first-error`, `--temperature-limit` (which also turns the stop on),
-  `--no-temperature-stop`, `--stop-on-battery` and `--no-stop-on-battery` override one each, for
-  that run. The options of the harness's checks (`--built-in`, `--seconds`, `--libexec`,
-  `--runs`, `--sensors`, and `--dry-run`, `--demo`, `--condition`) are refused: `cautes run`
-  starts the installed engines, for each step's own length, and keeps its record where the window
-  reads it. The run starts with the window's `sensors.toml` and is recorded in the profile's
-  records with its origin, so it appears in History and in "Last run". Ctrl+C is the Stop button
-  (`stop_on_signals`): the run ends as Stopped and is saved. On a terminal in the foreground the
-  run reads Ctrl+C as a key instead (`Stop::on_terminal_keys`, `engine::terminal`): the
-  terminal sends no signals for its keys and echoes nothing until the run ends, and its interrupt
-  key requests the same stop. Under `flatpak run` the terminal's foreground process group holds
-  the sandbox's wrapper too, which a SIGINT from the terminal ends at once: the shell would take
-  the terminal back while the run was still stopping and lose its exit status. While a run goes
-  on, Ctrl+Z and Ctrl+\ do nothing; `kill -INT` and `kill -TERM` still stop it. The terminal's
-  settings come back when the run ends (not when the process is killed with SIGKILL: `stty sane`
-  then restores them). A run started in the background leaves the terminal alone, except in the
-  sandbox, where the foreground cannot be told and the run stops on SIGTTOU until brought to the
-  foreground, as any program that sets the terminal does. It is refused while the window or
+  (`start::Preferences::resolve_on`); `--stop-at-first-error`, `--continue-at-first-error`,
+  `--temperature-limit` (which also turns the stop on), `--no-temperature-stop`, `--stop-on-battery`
+  and `--no-stop-on-battery` override one each, for that run. The options of the harness's checks
+  (`--built-in`, `--seconds`, `--libexec`, `--runs`, `--sensors`, and `--dry-run`, `--demo`,
+  `--condition`) are refused: `cautes run` starts the installed engines, for each step's own length,
+  and keeps its record where the window reads it. The run starts with the window's `sensors.toml`
+  and is recorded in the profile's records with its origin, so it appears in History and in "Last
+  run". Ctrl+C is the Stop button (`stop_on_signals`): the run ends as Stopped and is saved. On a
+  terminal in the foreground the run reads Ctrl+C as a key instead (`Stop::on_terminal_keys`,
+  `engine::terminal`): the terminal sends no signals for its keys and echoes nothing until the run
+  ends, and its interrupt key requests the same stop. Under `flatpak run` the terminal's foreground
+  process group holds the sandbox's wrapper too, which a SIGINT from the terminal ends at once: the
+  shell would take the terminal back while the run was still stopping and lose its exit status.
+  While a run goes on, Ctrl+Z and Ctrl+\ do nothing; `kill -INT` and `kill -TERM` still stop it. The
+  terminal's settings come back when the run ends (not when the process is killed with SIGKILL:
+  `stty sane` then restores them). A run started in the background leaves the terminal alone, except
+  in the sandbox, where the foreground cannot be told and the run stops on SIGTTOU until brought to
+  the foreground, as any program that sets the terminal does. It is refused while the window or
   another `cautes run` holds the active-run lock, and when nothing of it can run here.
   - `cautes run core-by-core --retest <id>` (M7.5) retests the affected cores of the run `id` of
     `cautes history`, as "Retest Affected Cores…" does, through `engine::retest`

@@ -70,22 +70,57 @@ pub enum ReadError {
     #[error("the file has format {0}, which no version of Cautes writes")]
     UnknownFormat(i64),
     /// A key is unknown, has the wrong type or does not apply.
-    #[error("{path}: {message}")]
+    #[error("{path}: {problem}")]
     Field {
         /// Where, as `step[1].rounds`.
         path: String,
         /// What is wrong.
-        message: String,
+        problem: FieldProblem,
     },
 }
 
 impl ReadError {
-    fn field(path: impl Into<String>, message: impl Into<String>) -> Self {
+    fn field(path: impl Into<String>, problem: impl Into<FieldProblem>) -> Self {
         Self::Field {
             path: path.into(),
-            message: message.into(),
+            problem: problem.into(),
         }
     }
+}
+
+/// What is wrong with a key of a sequence file.
+#[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
+pub enum FieldProblem {
+    /// A key that must be there is not.
+    #[error("missing")]
+    Missing,
+    /// The format is not an integer.
+    #[error("must be a whole number")]
+    NotWholeNumber,
+    /// A number off its step.
+    #[error("must be a multiple of {0}")]
+    NotMultipleOf(u64),
+    /// A key of another kind of test than the step's.
+    #[error("does not apply to {0}")]
+    NotFor(Kind),
+    /// `until_stopped = false`.
+    #[error("only true is meaningful; leave it out instead")]
+    OnlyTrue,
+    /// Minutes and rounds together, or one the test does not keep.
+    #[error("one of minutes and rounds; with until_stopped, the one its test keeps")]
+    Length,
+    /// A list of CPUs that does not parse.
+    #[error(transparent)]
+    Cpus(#[from] ParseCpuListError),
+    /// A value the option refuses.
+    #[error(transparent)]
+    Option(#[from] OptionError),
+    /// A sequence that cannot be.
+    #[error(transparent)]
+    Sequence(#[from] SequenceError),
+    /// What the parser says of a key it does not know or a type it does not expect, in English.
+    #[error("{0}")]
+    Parser(String),
 }
 
 #[derive(serde::Serialize, serde::Deserialize)]
@@ -226,14 +261,11 @@ impl StepFile {
             (None, None, Some(false)) => {
                 return Err(ReadError::field(
                     format!("{at}.until_stopped"),
-                    "only true is meaningful; leave it out instead",
+                    FieldProblem::OnlyTrue,
                 ));
             }
             (Some(_), Some(_), _) | (Some(_), None, Some(_)) | (None, Some(_), Some(false)) => {
-                return Err(ReadError::field(
-                    at,
-                    "one of minutes and rounds; with until_stopped, the one its test keeps",
-                ));
+                return Err(ReadError::field(at, FieldProblem::Length));
             }
         })
     }
@@ -242,9 +274,9 @@ impl StepFile {
         let Some(text) = &self.cpus else {
             return Ok(CpuChoice::All);
         };
-        let list: CpuList = text.parse().map_err(|error: ParseCpuListError| {
-            ReadError::field(format!("{at}.cpus"), error.to_string())
-        })?;
+        let list: CpuList = text
+            .parse()
+            .map_err(|error: ParseCpuListError| ReadError::field(format!("{at}.cpus"), error))?;
         CpuChoice::only(list).map_err(invalid(at, "cpus"))
     }
 
@@ -255,7 +287,7 @@ impl StepFile {
         if !mib.is_multiple_of(MIB_PER_HALF_GIB) {
             return Err(ReadError::field(
                 format!("{at}.memory_mib"),
-                "must be a multiple of 512",
+                FieldProblem::NotMultipleOf(MIB_PER_HALF_GIB),
             ));
         }
         MemorySize::from_half_gib(mib / MIB_PER_HALF_GIB)
@@ -266,12 +298,12 @@ impl StepFile {
     fn to_test(&self, at: &str) -> Result<Test, ReadError> {
         let kind = self
             .test
-            .ok_or_else(|| ReadError::field(format!("{at}.test"), "missing"))?;
+            .ok_or_else(|| ReadError::field(format!("{at}.test"), FieldProblem::Missing))?;
         for key in self.keys() {
             if !applies(key, kind) {
                 return Err(ReadError::field(
                     format!("{at}.{key}"),
-                    format!("does not apply to {kind}"),
+                    FieldProblem::NotFor(kind),
                 ));
             }
         }
@@ -353,7 +385,7 @@ impl StepFile {
             Some(kept) => Test::new(kept, options).and_then(|test| test.with_length(length)),
             None => Test::new(length, options),
         };
-        test.map_err(|error| ReadError::field(at, error.to_string()))
+        test.map_err(|error| ReadError::field(at, error))
     }
 
     /// The step of `test` with what differs from the defaults of its kind.
@@ -454,7 +486,7 @@ impl StepFile {
 
 /// The error of an option of the step at `at`.
 fn invalid(at: &str, key: &'static str) -> impl Fn(OptionError) -> ReadError {
-    move |error| ReadError::field(format!("{at}.{key}"), error.to_string())
+    move |error| ReadError::field(format!("{at}.{key}"), error)
 }
 
 /// `value` when it is not `default`.
@@ -478,10 +510,15 @@ pub fn from_toml(text: &str) -> Result<Sequence, ReadError> {
             return Err(ReadError::Future(*format));
         }
         Some(toml::Value::Integer(format)) => return Err(ReadError::UnknownFormat(*format)),
-        Some(_) => return Err(ReadError::field("format", "must be a whole number")),
+        Some(_) => return Err(ReadError::field("format", FieldProblem::NotWholeNumber)),
     }
-    let file: SequenceFile = serde_path_to_error::deserialize(toml::Value::Table(table))
-        .map_err(|error| ReadError::field(error.path().to_string(), error.inner().to_string()))?;
+    let file: SequenceFile =
+        serde_path_to_error::deserialize(toml::Value::Table(table)).map_err(|error| {
+            ReadError::field(
+                error.path().to_string(),
+                FieldProblem::Parser(error.inner().to_string()),
+            )
+        })?;
     let steps = file
         .step
         .iter()
@@ -492,7 +529,7 @@ pub fn from_toml(text: &str) -> Result<Sequence, ReadError> {
         .repeat
         .map(Repeat::new)
         .transpose()
-        .map_err(|error| ReadError::field("repeat", error.to_string()))?
+        .map_err(|error| ReadError::field("repeat", error))?
         .unwrap_or(Repeat::ONCE);
     Sequence::new(
         &file.name,
@@ -509,7 +546,7 @@ pub fn from_toml(text: &str) -> Result<Sequence, ReadError> {
             | SequenceError::NoSuchStep(_) => "step",
             SequenceError::Repeat(_) => "repeat",
         };
-        ReadError::field(path, error.to_string())
+        ReadError::field(path, error)
     })
 }
 

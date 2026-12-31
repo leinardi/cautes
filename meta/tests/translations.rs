@@ -273,6 +273,15 @@ fn unescape(text: &str) -> String {
     out
 }
 
+/// What a line of a catalogue holds between its quotes; a quote of the message itself, at its end,
+/// stays.
+fn unquoted(line: &str) -> &str {
+    let line = line.trim();
+    line.strip_prefix('"')
+        .and_then(|line| line.strip_suffix('"'))
+        .unwrap_or(line)
+}
+
 /// Every context, message and plural of a catalogue.
 fn catalogue_strings(pot: &str) -> HashSet<String> {
     let mut strings = HashSet::new();
@@ -283,9 +292,9 @@ fn catalogue_strings(pot: &str) -> HashSet<String> {
             .find_map(|keyword| line.strip_prefix(keyword));
         if let Some(quoted) = quoted {
             strings.extend(current.take());
-            current = Some(unescape(quoted.trim().trim_matches('"')));
+            current = Some(unescape(unquoted(quoted)));
         } else if let (Some(text), true) = (current.as_mut(), line.starts_with('"')) {
-            text.push_str(&unescape(line.trim().trim_matches('"')));
+            text.push_str(&unescape(unquoted(line)));
         } else {
             strings.extend(current.take());
         }

@@ -451,6 +451,16 @@ pub(crate) fn two_sequences(name: &str) -> String {
     )
 }
 
+/// `--sequence` with a translated name two built-in sequences share: `names` are the ones that never
+/// change with the language.
+pub(crate) fn two_built_ins(name: &str, names: &[String]) -> String {
+    gettext_f(
+        // Translators: {names} are names to type instead, as in "quick-check, overnight".
+        "More than one sequence is named “{name}”: give one of {names} instead",
+        &[("name", name), ("names", &super::format::commas(names))],
+    )
+}
+
 /// A line of the run's progress: its time in the run and what happened.
 pub(crate) fn progress_line(time: &str, text: &str) -> String {
     gettext_f("{time}  {text}", &[("time", time), ("text", text)])

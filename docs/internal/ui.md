@@ -433,12 +433,12 @@ What the acting response does:
 - **"Rename"**: the entry is filled with the current name. Activating the entry (Enter) is the same
   as "Rename". An empty name, or only spaces, restores the original name, and so does a name equal
   to the driver's own (its label, or the input name when it has no label): it is stored as no
-  rename. The body is, for a sensor
-  of a driver, "The driver calls it “<driver label, or the input name when it has no label>” (<input
-  name> of <device title in lower case>). The new name is used everywhere in Cautes. Leave it empty
-  to restore the driver’s name." Example: "The driver calls it “Tctl” (temp1 of processor). …". For
-  the derived power sensor it is "Derived from <current input> × <voltage input>. The new name is
-  used everywhere in Cautes. Leave it empty to restore “Derived power”." (Main 2364-2368, 2344)
+  rename. The body is, for a sensor of a driver, "The driver calls it “<driver label, or the input
+  name when it has no label>” (<input name> of <device inside a sentence, as in "motherboard", "NVMe
+  drive">). The new name is used everywhere in Cautes. Leave it empty to restore the driver’s name."
+  Example: "The driver calls it “Tctl” (temp1 of processor). …". For the derived power sensor it is
+  "Derived from <current input> × <voltage input>. The new name is used everywhere in Cautes. Leave
+  it empty to restore “Derived power”." (Main 2364-2368, 2344)
 - The close and quit dialogs are described in the next section.
 
 ### Closing the window and quitting
@@ -628,8 +628,8 @@ Texts that fill the patterns (Main 1167-1190, 1236-1255, 2163, 2175, 2284, 2299-
   this machine." Example: "Core by Core. No errors in 48 min."
 - Verdict text, stopped: "Stopped after <duration>, no errors so far."
 - Verdict text, failed: the parts "<n> error(s) on <n> core(s): core <n> (<kind>), …", "<n> memory
-  error(s)", "<n> reported by the kernel", joined with "; " and ended with a full stop; then " Then
-  stopped by you after <duration>.", " Then aborted: <text of the safety stop>" or " The run stopped
+  error(s)", "<n> reported by the kernel", joined with "; " and ended with a full stop; then "Then
+  stopped by you after <duration>.", "Then aborted: <text of the safety stop>" or "The run stopped
   at the first error, after <duration>." when that is how it ended. The counts have a singular: "1
   error on 1 core: …", "1 memory error". Example: "All Cores. 2 errors on 2 cores: core 3 (wrong
   result), core 5 (worker
@@ -1908,15 +1908,13 @@ for a sequence, counting skipped steps, else the summary of the test. The start 
 The fail sentence joins with "; " the parts "{n} error(s) on {k} core(s): core {a} ({kind}), core
 {b} ({kind})", "{n} memory error(s)" and "{n} reported by the kernel", ends with "." and is
 capitalised. The kind is the first error kind seen on that core: "wrong result", "worker crashed",
-"worker hung" or "diagnostic test failed". If the run was then stopped it adds " Then stopped by you
-after {duration}."; if it was then aborted, " Then aborted: {reason sentence}"; if "Stop at the
-first error" ended it, " The run stopped at the first error, after {duration}."; if the machine then
-froze, " Then interrupted: the machine froze or restarted {duration} into the run[, during
-{where}]." Examples: "2 errors on 2 cores: core 3 (wrong result), core 5 (worker crashed).", "1
-error
-on 1 core: core 6 (wrong result); 1 reported by the kernel.", "3 memory errors.", "1 error on 1
-core:
-core 3 (wrong result). The run stopped at the first error, after 41 min 12 s."
+"worker hung" or "diagnostic test failed". If the run was then stopped it adds the sentence "Then
+stopped by you after {duration}."; if it was then aborted, "Then aborted: {reason sentence}"; if
+"Stop at the first error" ended it, "The run stopped at the first error, after {duration}."; if the
+machine then froze, "Then interrupted: the machine froze or restarted {duration} into the run[,
+during {where}]." Examples: "2 errors on 2 cores: core 3 (wrong result), core 5 (worker crashed).",
+"1 error on 1 core: core 6 (wrong result); 1 reported by the kernel.", "3 memory errors.", "1 error
+on 1 core: core 3 (wrong result). The run stopped at the first error, after 41 min 12 s."
 
 A run stopped by closing the window or by quitting Cautes adds " Then stopped after {duration}: the
 window was closed." or " Then stopped after {duration}: Cautes was quit." (settled in M4b, as the

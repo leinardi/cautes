@@ -38,6 +38,7 @@ use crate::{
     words::{
         cli as words,
         columns::{display_width, padded},
+        errors,
         format::TemperatureUnit,
         share,
     },
@@ -106,7 +107,7 @@ pub(crate) fn run(args: &[String]) -> u8 {
     if options.json {
         return match record::export(&entry.directory, options.privacy) {
             Ok(bytes) => super::print(&String::from_utf8_lossy(&bytes)),
-            Err(error) => super::error(Command::History, &error.to_string()),
+            Err(error) => super::error(Command::History, &errors::record(&error)),
         };
     }
     match shared_text(
@@ -195,7 +196,7 @@ pub(crate) fn shared_text(
     now: &ZonedDateTime,
     privacy: Privacy,
 ) -> Result<String, String> {
-    let past = run::replay(directory, inventory).map_err(|error| error.to_string())?;
+    let past = run::replay(directory, inventory).map_err(|error| errors::record(&error))?;
     Ok(share::text(
         &shared(&past, unit, settings, now),
         privacy,
