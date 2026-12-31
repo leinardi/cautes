@@ -2227,6 +2227,16 @@ GSETTINGS_BACKEND=memory meson devenv -C _build ./src/cautes demo --machine d --
   gives its image in `data/screenshots/`. The script fails unless the list is the metainfo's
   images, in order; the `screenshots` meta-test keeps every named image a committed PNG and no
   other PNG there.
+- **The pages of a translation** `cautes demo --capture <dir> --locale` (`make locale-screenshots`,
+  through `scripts/demo-capture.sh --locale`) take a third list, `LOCALE` in
+  `src/demo/capture/manifest/locale.rs`: the pages and dialogs of the manifest that say something of
+  their own, once each, in light, and the setup page of each test, which the manifest has for Core
+  by Core only. The window grows until nothing is left to scroll (`capture::whole`), so a page is
+  one shot. Beside the shots, `text.txt` lists the texts they show and `cut.txt` the labels that end
+  in "…" because they have no room. `cautes demo --cli` prints what `cautes history`, `cautes
+  sensors` and `cautes hardware` print on a demo machine and its history, through the commands' own
+  models (`src/demo/cli.rs`). How a language is reviewed with them is in
+  [release.md](internal/release.md#pages-in-one-language).
 
 ## Decided during implementation
 

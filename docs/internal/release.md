@@ -146,6 +146,39 @@ The images are committed and the metainfo links them on the trunk's raw URL, not
 release gate mirrors them before the tag exists. The `screenshots` meta-test keeps every named
 image a committed PNG and no other PNG in the directory.
 
+### Pages in one language
+
+`make locale-screenshots LOCALE=<tag>` captures the application in a language of `po/LINGUAS`, to
+review its translation, into `_locale-screenshots/<tag>/` (not in git): every page and dialog, each
+page whole, wide and at 400 pixels, light (`LOCALE` in `src/demo/capture/manifest/locale.rs`), and
+
+- `cli.txt`: the help of every command, some refusals, and on the demo's machines A, B and E the
+  history, each run as shared text, the sensors and the hardware;
+- `text.txt`: each text and tooltip of the pages with the first shot it is on, to find a message;
+- `cut.txt`: the labels with no room for their text, each with its shot and its place in the
+  window. What English cuts off at the same place is left out once `LOCALE=en` has been captured.
+
+A page wider than its window, or one that does not come out whole, fails the run.
+
+An English window is as ready for its shot as a translated one, so the script reads two translations
+from the catalog and the application compares them with its labels before the first shot: "Hardware"
+in the view switcher, which comes from a template, and "All Cores" in the list of tests, which comes
+from Rust. The run fails when they differ, when the catalog does not have them, or when it leaves
+them in English.
+
+`LC_ALL_OVERRIDE=de_DE` runs German in a locale that is not UTF-8, which the application has to
+survive.
+
+The Devel Flatpak holds every language (`separate-locales` in its manifest). libadwaita's own texts,
+such as "Search shortcuts", come from the GNOME runtime and are in English unless its translation for
+that language is installed (`flatpak config --user --set languages`).
+
+The stable Flatpak keeps the translations in an extension, `com.leinardi.Cautes.Locale`, of which a
+user gets their own languages. `make stable-locale-check`, after `make flatpak-build-stable`, exports
+that build to a repository, installs it from there into an installation of its own and compares
+`cautes help` with the catalog in every language. European Portuguese and traditional Chinese, which
+are not shipped, have to be in English.
+
 ## The workflows
 
 Two workflows here, and the ones of `leinardi/gh-reusable-workflows` they call, pinned to v1.9.0:
