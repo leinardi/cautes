@@ -222,6 +222,11 @@ fn init_i18n(locale_dir: &Path) {
     if let Err(err) = gettextrs::bindtextdomain(config::GETTEXT_PACKAGE, locale_dir) {
         tracing::warn!("Unable to bind the text domain: {err}");
     }
+    // gettext-rs panics on a translation that is not UTF-8, which gettext would give under a locale
+    // of another encoding, such as a plain `de_DE`.
+    if let Err(err) = gettextrs::bind_textdomain_codeset(config::GETTEXT_PACKAGE, "UTF-8") {
+        tracing::warn!("Unable to ask for the translations in UTF-8: {err}");
+    }
     if let Err(err) = gettextrs::textdomain(config::GETTEXT_PACKAGE) {
         tracing::warn!("Unable to switch to the text domain: {err}");
     }
