@@ -1259,9 +1259,11 @@ harness: `words::errors` says the engine's errors.
 
 - xgettext reads the source, so a message is a string literal at the call, and none of the functions
   is used as a value. `gettext_f` and `ngettext_f` have named placeholders (`"Only {free} of {total}
-  is free, …"`), so that a translator can move them; `po/meson.build` gives xgettext their keywords.
-- No message starts or ends with a space. `join_sentences` puts sentences one after the other with a
-  template of their own, since Chinese writes no space there, and `words::format` joins lists.
+  is free, …"`), so that a translator can move them; `scripts/i18n.sh` gives xgettext their
+  keywords, and `po/cautes.pot` is the template it extracts, held to the sources by a `meson test`.
+- No message starts or ends with a space but the separators that join parts, whose contexts start
+  with `joins`. `join_sentences` puts sentences one after the other with a template of their own,
+  since Chinese writes no space there, and `words::format` joins lists.
 - `in_english` keeps the messages of a thread in English while it runs: the support report and what
   `--json` prints.
 - gettext gives UTF-8 whatever the encoding of the locale (`init_i18n`): gettext-rs panics on
