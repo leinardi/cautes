@@ -18,7 +18,11 @@
 //! identifier; and the shots they make: every entry on each of its machines, wide and narrow,
 //! light and dark (docs/architecture.md, "The demo mode").
 
+pub(crate) mod locale;
+
 use std::fmt;
+
+use engine::test::Kind;
 
 use crate::demo::{Case, Dialog, Machine, Milestone, PastRun, State, View, controls::Style};
 
@@ -717,6 +721,8 @@ pub(crate) enum ShotSet {
     Review,
     /// The store listing's: [`STORE`], the screenshots the metainfo names (`--store`).
     Store,
+    /// The ones that show a translation whole: [`locale::LOCALE`] (`--locale`).
+    Locale,
 }
 
 /// One screenshot of the store listing: a state of the manifest on one of its machines, in the
@@ -885,6 +891,16 @@ impl Shot {
     /// The case of the state's run it shows: the one its scenario names, else the state as it is.
     pub(crate) fn case(self) -> Case {
         self.scenario.and_then(Case::from_id).unwrap_or_default()
+    }
+
+    /// The test whose setup page the shot opens over the Test view, for the scenarios of
+    /// [`locale::SETUP`].
+    pub(crate) fn setup(self) -> Option<Kind> {
+        let scenario = self.scenario?;
+        locale::SETUP
+            .iter()
+            .find(|(name, _)| *name == scenario)
+            .map(|(_, kind)| *kind)
     }
 
     /// Whether it shows a demo page: a view other than the Test view, a result page or a dialog.

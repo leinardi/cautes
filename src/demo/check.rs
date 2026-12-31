@@ -2062,6 +2062,16 @@ fn the_cpu_map_follows_the_run_and_draws_in_time() {
     window.destroy();
 }
 
+/// `graph` tells the capture of a translation the texts it draws, such as its strip's label.
+fn lists_its_strip(graph: &crate::widgets::graph::Graph) {
+    let drawn = crate::widgets::drawn::texts(graph.upcast_ref());
+    let strip = crate::words::run::graph::strip();
+    assert!(
+        drawn.iter().any(|drawn| drawn.text == strip && !drawn.cut),
+        "{drawn:?}"
+    );
+}
+
 #[test]
 #[ignore = "needs a display, the schema and the resources of _build: scripts/demo-check.sh runs it"]
 fn the_graph_follows_its_view_and_draws_in_time() {
@@ -2117,6 +2127,7 @@ fn the_graph_follows_its_view_and_draws_in_time() {
         caption.starts_with("The strip above shows the whole run"),
         "{caption}"
     );
+    lists_its_strip(&graph);
     graph.click_strip(0.2);
     assert!(graph.view().end.is_some(), "the view moved back");
     assert!(card.bar().1, "Back to Now is shown");

@@ -276,13 +276,14 @@ impl PinnedGraph {
     }
 
     fn text(snapshot: &gtk::Snapshot, layout: &pango::Layout, x: f32, y: f32, color: &gdk::RGBA) {
+        super::drawn::put(layout, x, y);
         snapshot.save();
         snapshot.translate(&graphene::Point::new(x, y));
         snapshot.append_layout(layout, color);
         snapshot.restore();
     }
 
-    fn draw(&self, snapshot: &gtk::Snapshot) {
+    pub(super) fn draw(&self, snapshot: &gtk::Snapshot) {
         let imp = self.imp();
         let panels = imp.panels.borrow();
         let ink = self.color();

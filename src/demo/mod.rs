@@ -19,11 +19,13 @@
 //! and the review controls in a "Demo" section of the primary menu (docs/architecture.md, "The demo
 //! mode"). It is a development tool: its menu, like the harness, speaks English only. With
 //! `--capture <dir>` it saves the shots of its manifest as PNGs and exits ([`capture`]); with
-//! `--store` as well, the store listing's screenshots instead. `--view`, `--result` and `--dialog`
+//! `--store` as well, the store listing's screenshots instead, and with `--locale` the shots that show
+//! a translation. `--cli` prints what the commands print on the machine ([`cli`]). `--view`, `--result` and `--dialog`
 //! open a view other than the Test view, the result page of a seeded run and a dialog over them,
 //! once the state is applied ([`pages`]).
 
 pub(crate) mod capture;
+pub(crate) mod cli;
 pub(crate) mod controls;
 pub(crate) mod feed;
 pub(crate) mod pages;
@@ -613,7 +615,7 @@ const USAGE: &str = concat!(
     "[--result core-by-core|memory|cooling|overnight|quick-check|interrupted] ",
     "[--dialog derived-power|preferences|shortcuts|about|rename-sensor|share|delete-result|",
     "clear-history|report|close-running|quit-running] ",
-    "[--capture <dir> [--never-ready] | --list-shots] [--store]"
+    "[--capture <dir> [--never-ready] | --list-shots | --cli] [--store | --locale]"
 );
 
 /// What the demo does with the window.
@@ -625,6 +627,8 @@ pub(crate) enum Mode {
     Capture(Capture),
     /// Prints the file names of the shots of the set, one a line, and exits (`--list-shots`).
     ListShots(ShotSet),
+    /// Prints what the commands print on the machine and its history, and exits (`--cli`).
+    Cli,
 }
 
 /// A capture asked for on the command line.
@@ -635,7 +639,8 @@ pub(crate) struct Capture {
     /// Whether a last shot that is never ready is added (`--never-ready`): the capture's own
     /// check that such a shot fails the run, naming it.
     pub(crate) never_ready: bool,
-    /// The shots it takes: the review's, or the store listing's (`--store`).
+    /// The shots it takes: the review's, the store listing's (`--store`) or the ones that show a
+    /// translation (`--locale`).
     pub(crate) set: ShotSet,
 }
 
@@ -677,10 +682,12 @@ pub(crate) enum ArgsError {
     CaptureDir,
     /// `--never-ready` without `--capture`.
     NeverReadyAlone,
-    /// `--capture` together with `--list-shots`.
-    CaptureAndList,
-    /// `--store` without `--capture` or `--list-shots`.
-    StoreAlone,
+    /// More than one of `--capture`, `--list-shots` and `--cli`.
+    TwoModes,
+    /// `--store` or `--locale` without `--capture` or `--list-shots`.
+    SetAlone,
+    /// `--store` together with `--locale`.
+    TwoSets,
     /// An argument the demo does not know.
     Unknown(String),
 }
@@ -748,10 +755,13 @@ impl fmt::Display for ArgsError {
             ),
             Self::CaptureDir => formatter.write_str("--capture takes a directory"),
             Self::NeverReadyAlone => formatter.write_str("--never-ready needs --capture"),
-            Self::CaptureAndList => {
-                formatter.write_str("--capture and --list-shots exclude each other")
+            Self::TwoModes => {
+                formatter.write_str("--capture, --list-shots and --cli exclude each other")
             }
-            Self::StoreAlone => formatter.write_str("--store needs --capture or --list-shots"),
+            Self::SetAlone => {
+                formatter.write_str("--store and --locale need --capture or --list-shots")
+            }
+            Self::TwoSets => formatter.write_str("--store and --locale exclude each other"),
             Self::Unknown(value) => {
                 write!(formatter, "unknown argument {value:?}; usage: {USAGE}")
             }
@@ -772,12 +782,33 @@ pub(crate) fn arguments(args: &[String], devel: bool) -> Option<Result<Request, 
     Some(parse(rest))
 }
 
+/// Whether `args` (program name first) ask the demo to print what the commands print (`--cli`), which
+/// needs the locale of the environment before the first thread starts.
+pub(crate) fn prints_commands(args: &[String]) -> bool {
+    args.get(1).is_some_and(|first| first == ARGUMENT) && args.iter().any(|arg| arg == "--cli")
+}
+
+/// The set of shots `arg`, `--store` or `--locale`, asks for, `set` being asked for so far.
+fn asked_set(set: ShotSet, arg: &str) -> Result<ShotSet, ArgsError> {
+    let asked = if arg == "--store" {
+        ShotSet::Store
+    } else {
+        ShotSet::Locale
+    };
+    if set == ShotSet::Review || set == asked {
+        Ok(asked)
+    } else {
+        Err(ArgsError::TwoSets)
+    }
+}
+
 fn parse(args: &[String]) -> Result<Request, ArgsError> {
     let mut parsed = Args::default();
     let mut view = None;
     let mut capture: Option<PathBuf> = None;
     let mut never_ready = false;
     let mut list_shots = false;
+    let mut cli = false;
     let mut set = ShotSet::Review;
     let mut args = args.iter();
     while let Some(arg) = args.next() {
@@ -790,8 +821,12 @@ fn parse(args: &[String]) -> Result<Request, ArgsError> {
                 list_shots = true;
                 continue;
             }
-            "--store" => {
-                set = ShotSet::Store;
+            "--cli" => {
+                cli = true;
+                continue;
+            }
+            "--store" | "--locale" => {
+                set = asked_set(set, arg)?;
                 continue;
             }
             _ => {}
@@ -852,17 +887,18 @@ fn parse(args: &[String]) -> Result<Request, ArgsError> {
         }
     }
     parsed.view = page_view(parsed, view)?;
-    let mode = match (capture, list_shots) {
-        (Some(_), true) => return Err(ArgsError::CaptureAndList),
-        (Some(dir), false) => Mode::Capture(Capture {
+    let mode = match (capture, list_shots, cli) {
+        (Some(dir), false, false) => Mode::Capture(Capture {
             dir,
             never_ready,
             set,
         }),
-        (None, _) if never_ready => return Err(ArgsError::NeverReadyAlone),
-        (None, true) => Mode::ListShots(set),
-        (None, false) if set == ShotSet::Store => return Err(ArgsError::StoreAlone),
-        (None, false) => Mode::Window,
+        (None, _, _) if never_ready => return Err(ArgsError::NeverReadyAlone),
+        (None, true, false) => Mode::ListShots(set),
+        (None, false, _) if set != ShotSet::Review => return Err(ArgsError::SetAlone),
+        (None, false, true) => Mode::Cli,
+        (None, false, false) => Mode::Window,
+        (Some(_), ..) | (None, true, true) => return Err(ArgsError::TwoModes),
     };
     Ok(Request { args: parsed, mode })
 }

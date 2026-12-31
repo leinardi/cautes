@@ -553,6 +553,7 @@ impl Graph {
 
     /// Draws `layout` at `x`, `y`.
     fn put(snapshot: &gtk::Snapshot, layout: &pango::Layout, x: f32, y: f32, color: &gdk::RGBA) {
+        super::drawn::put(layout, x, y);
         snapshot.save();
         snapshot.translate(&graphene::Point::new(x, y));
         snapshot.append_layout(layout, color);
@@ -584,7 +585,7 @@ impl Graph {
     }
 
     /// Draws the whole graph.
-    fn draw(&self, snapshot: &gtk::Snapshot) {
+    pub(super) fn draw(&self, snapshot: &gtk::Snapshot) {
         let Some((length, from, to)) = self.window() else {
             return;
         };

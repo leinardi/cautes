@@ -22,6 +22,7 @@ mod cooling_card;
 mod cpu_chooser;
 mod cpu_map;
 mod derived_power_dialog;
+pub(crate) mod drawn;
 mod errors_section;
 mod events_section;
 pub(crate) mod graph;

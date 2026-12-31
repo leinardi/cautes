@@ -41,8 +41,9 @@ desktop.ini
 build/
 /builddir/
 
-# --- The demo's captures (make demo-capture) ---
+# --- The demo's captures (make demo-capture, make locale-screenshots) ---
 /_demo/
+/_locale-screenshots/
 /_radix-sweep/
 
 # --- Flatpak ---

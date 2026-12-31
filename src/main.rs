@@ -104,8 +104,9 @@ fn main() -> glib::ExitCode {
     let args: Vec<String> = env::args().collect();
     let command = cli::arguments(&args);
     // The commands for users take the locale of the environment, as GTK's `startup` does for the
-    // window, first of all, while this is the process's only thread.
-    if command.is_some() {
+    // window, first of all, while this is the process's only thread. So does the demo that prints
+    // what they print.
+    if command.is_some() || demo::prints_commands(&args) {
         set_locale();
     }
     // INFO for this crate and WARN for everything else; override with RUST_LOG.
@@ -143,19 +144,13 @@ fn main() -> glib::ExitCode {
             mode: demo::Mode::ListShots(set),
             ..
         })) => {
-            return match demo::capture::list(set) {
-                Ok(list) => match io::Write::write_all(&mut io::stdout(), list.as_bytes()) {
-                    Ok(()) => glib::ExitCode::SUCCESS,
-                    Err(error) => {
-                        tracing::error!("The list of the shots could not be written: {error}");
-                        glib::ExitCode::FAILURE
-                    }
-                },
-                Err(error) => {
-                    tracing::error!("The manifest of the capture is not valid: {error}");
-                    glib::ExitCode::FAILURE
-                }
-            };
+            return list_shots(set);
+        }
+        Some(Ok(demo::Request {
+            args: demo_args,
+            mode: demo::Mode::Cli,
+        })) => {
+            return print_commands(demo_args);
         }
         Some(Ok(demo::Request {
             args: demo_args,
@@ -163,7 +158,7 @@ fn main() -> glib::ExitCode {
         })) => {
             let capture = match mode {
                 demo::Mode::Capture(capture) => Some(capture),
-                demo::Mode::Window | demo::Mode::ListShots(_) => None,
+                demo::Mode::Window | demo::Mode::ListShots(_) | demo::Mode::Cli => None,
             };
             let backend = env::var_os("GSETTINGS_BACKEND");
             let prepared = demo::prepare(demo_args, backend.as_deref()).and_then(|session| {
@@ -211,6 +206,39 @@ fn main() -> glib::ExitCode {
             app.exit_code(code)
         }
         None => Application::new(paths::Paths::resolve(paths::profile())).run(),
+    }
+}
+
+/// Prints the names of the shots of `set` (`cautes demo --list-shots`).
+fn list_shots(set: demo::capture::manifest::ShotSet) -> glib::ExitCode {
+    match demo::capture::list(set) {
+        Ok(list) => match io::Write::write_all(&mut io::stdout(), list.as_bytes()) {
+            Ok(()) => glib::ExitCode::SUCCESS,
+            Err(error) => {
+                tracing::error!("The list of the shots could not be written: {error}");
+                glib::ExitCode::FAILURE
+            }
+        },
+        Err(error) => {
+            tracing::error!("The manifest of the capture is not valid: {error}");
+            glib::ExitCode::FAILURE
+        }
+    }
+}
+
+/// Prints what the commands print on the demo machine of `args` (`cautes demo --cli`).
+fn print_commands(args: demo::Args) -> glib::ExitCode {
+    init_i18n(Path::new(config::LOCALEDIR));
+    let backend = env::var_os("GSETTINGS_BACKEND");
+    let text = demo::prepare(args, backend.as_deref())
+        .map_err(|error| error.to_string())
+        .and_then(|session| demo::cli::text(&session, &time::now_local()));
+    match text {
+        Ok(text) => glib::ExitCode::from(cli::print(&text)),
+        Err(error) => {
+            tracing::error!("{error}");
+            glib::ExitCode::FAILURE
+        }
     }
 }
 
