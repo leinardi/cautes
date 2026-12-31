@@ -172,9 +172,9 @@ if [[ -n $language && $language != en ]]; then
 	for tool in msgfmt python3; do
 		command -v "$tool" >/dev/null || die "$tool is not installed"
 	done
-	hardware=$(translation Hardware)
+	history=$(translation History)
 	all_cores=$(translation 'All Cores')
-	expected=("--env=CAUTES_EXPECT_HARDWARE=$hardware" "--env=CAUTES_EXPECT_ALL_CORES=$all_cores")
+	expected=("--env=CAUTES_EXPECT_HISTORY=$history" "--env=CAUTES_EXPECT_ALL_CORES=$all_cores")
 fi
 
 readonly SOCKET=cautes-demo-capture

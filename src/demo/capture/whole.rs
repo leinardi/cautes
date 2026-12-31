@@ -25,9 +25,9 @@ use super::{Readiness, check};
 use crate::{widgets::drawn, window::Window};
 
 /// The variables with the translation of two labels of the first shot, as `scripts/demo-capture.sh`
-/// read them from the catalog: "Hardware", which Blueprint translates, and "All Cores", which Rust
+/// read them from the catalog: "History", which Blueprint translates, and "All Cores", which Rust
 /// does. A run without them, such as an English one, proves nothing.
-pub(super) const PROOF: [&str; 2] = ["CAUTES_EXPECT_HARDWARE", "CAUTES_EXPECT_ALL_CORES"];
+pub(super) const PROOF: [&str; 2] = ["CAUTES_EXPECT_HISTORY", "CAUTES_EXPECT_ALL_CORES"];
 
 /// The tallest a window grows: the compositor's output is a little taller.
 const MAX_HEIGHT: i32 = 7800;
@@ -56,7 +56,7 @@ pub(super) fn translated(window: &Window, expected: &[String]) -> Readiness {
     });
     check(
         shown.into_iter().all(|shown| shown),
-        "the window shows “Hardware” and “All Cores” as the catalog translates them",
+        "the window shows “History” and “All Cores” as the catalog translates them",
     )
 }
 

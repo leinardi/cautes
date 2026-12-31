@@ -161,7 +161,7 @@ page whole, wide and at 400 pixels, light (`LOCALE` in `src/demo/capture/manifes
 A page wider than its window, or one that does not come out whole, fails the run.
 
 An English window is as ready for its shot as a translated one, so the script reads two translations
-from the catalog and the application compares them with its labels before the first shot: "Hardware"
+from the catalog and the application compares them with its labels before the first shot: "History"
 in the view switcher, which comes from a template, and "All Cores" in the list of tests, which comes
 from Rust. The run fails when they differ, when the catalog does not have them, or when it leaves
 them in English.
