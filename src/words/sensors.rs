@@ -18,7 +18,7 @@
 use std::time::Duration;
 
 use crate::{
-    i18n::{gettext, gettext_f, ngettext_f},
+    i18n::{gettext, gettext_f, join_sentences, ngettext_f},
     words::format,
 };
 
@@ -136,8 +136,8 @@ pub(crate) fn labelled_input(name: &str, input: &str) -> String {
 /// An input of the derived power without a label: "fan1 of graphics card".
 pub(crate) fn bare_input(input: &str, device: &str) -> String {
     gettext_f(
-        // Translators: a sensor without a label, by its file name and its device's title in lower
-        // case, as in "fan1 of graphics card".
+        // Translators: a sensor without a label, by its file name and its device, as in "fan1 of
+        // graphics card".
         "{input} of {device}",
         &[("input", input), ("device", device)],
     )
@@ -263,15 +263,12 @@ pub(crate) fn hidden_toast(unpinned: bool) -> String {
     }
 }
 
-/// The body of the rename dialog: `original` is the driver's label or the input name.
+/// The body of the rename dialog: `original` is the driver's label or the input name, `device` the
+/// device as a sentence names it.
 pub(crate) fn rename_body(original: &str, input: &str, device: &str) -> String {
     gettext_f(
         "The driver calls it “{name}” ({input} of {device}). The new name is used everywhere in Cautes. Leave it empty to restore the driver’s name.",
-        &[
-            ("name", original),
-            ("input", input),
-            ("device", &device.to_lowercase()),
-        ],
+        &[("name", original), ("input", input), ("device", device)],
     )
 }
 
@@ -461,7 +458,7 @@ pub(crate) fn pinned_caption(range: PinnedRange, recorded: Duration) -> String {
     sentences.push(gettext(
         "Pinned sensors also appear in the live view of a test.",
     ));
-    sentences.join(" ")
+    join_sentences(sentences)
 }
 
 /// The accessible label of the pinned drawing: the range, and how much of it is recorded.
@@ -736,7 +733,7 @@ mod tests {
         assert_eq!(fans_at_zero(1), "1 fan input reads 0 RPM");
         assert_eq!(fans_at_zero(6), "6 fan inputs read 0 RPM");
         assert_eq!(
-            rename_body("Water In", "temp7", "Motherboard"),
+            rename_body("Water In", "temp7", "motherboard"),
             "The driver calls it “Water In” (temp7 of motherboard). The new name is used everywhere in Cautes. Leave it empty to restore the driver’s name."
         );
     }

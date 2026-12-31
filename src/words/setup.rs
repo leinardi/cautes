@@ -26,10 +26,11 @@ use std::{
 use engine::test::{ComputationSize, CoreOrder, CoreRef, InstructionSet, LoadPattern, Pattern};
 
 use crate::{
-    i18n::{gettext, gettext_f, ngettext_f},
+    i18n::{gettext, gettext_f, join_sentences, ngettext_f, pgettext},
     words::{
         format::{TemperatureUnit, cores, estimate, list, numbers, size, temperature},
         kinds,
+        run::result::dotted,
     },
 };
 
@@ -87,11 +88,7 @@ pub(crate) fn run_subtitle(
     if text.is_empty() {
         only_last
     } else {
-        gettext_f(
-            // Translators: two sentences of a subtitle, one after the other.
-            "{first} {second}",
-            &[("first", &text), ("second", &only_last)],
-        )
+        join_sentences([text, only_last])
     }
 }
 
@@ -277,8 +274,7 @@ pub(crate) fn skip_subtitle(skip: &BTreeSet<CoreRef>, packages: usize) -> String
             )
         })
         .collect();
-    // Translators: the separator between the packages of "Cores to Skip".
-    parts.join(&gettext(" · "))
+    dotted(&parts)
 }
 
 /// The subtitle of "Memory to Test, GiB": "Default: most of what is free. 34.2 GiB free of 64.0
@@ -392,31 +388,88 @@ pub(crate) fn stop_at(unit: TemperatureUnit) -> String {
 /// The drivers of memory modules' sensors: one device a module, shown as one group.
 pub(crate) const MEMORY_DRIVERS: [&str; 3] = ["spd5118", "jc42", "ee1004"];
 
+/// What a sensor's driver measures, where Cautes knows the driver.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Device {
+    Processor,
+    Motherboard,
+    MemoryModules,
+    NvmeDrive,
+    GraphicsCard,
+    ThermalZone,
+    PowerMeter,
+    Laptop,
+    WiFi,
+    Battery,
+    NetworkChip,
+}
+
+impl Device {
+    /// The device of `driver`.
+    fn of(driver: &str) -> Option<Self> {
+        Some(match driver {
+            driver if engine::plan::PROCESSOR_TEMPERATURE_DRIVERS.contains(&driver) => {
+                Self::Processor
+            }
+            driver
+                if driver.starts_with("nct")
+                    || driver.starts_with("it87")
+                    || driver.starts_with("asus") =>
+            {
+                Self::Motherboard
+            }
+            driver if MEMORY_DRIVERS.contains(&driver) => Self::MemoryModules,
+            "nvme" => Self::NvmeDrive,
+            "amdgpu" | "nouveau" | "i915" | "xe" | "radeon" => Self::GraphicsCard,
+            "acpitz" => Self::ThermalZone,
+            "acpi_power_meter" | "power_meter" => Self::PowerMeter,
+            "thinkpad" | "dell_smm" => Self::Laptop,
+            driver if driver.starts_with("iwlwifi") || driver.starts_with("mt7921") => Self::WiFi,
+            driver if driver.starts_with("BAT") => Self::Battery,
+            driver if driver.starts_with("r8169") => Self::NetworkChip,
+            _ => return None,
+        })
+    }
+}
+
 /// The title of the device a sensor belongs to, by its driver: "Processor", "Motherboard",
 /// "Memory modules" (ui.md, "Sensors of each machine"); a driver Cautes does not know is named as it
 /// is.
 pub(crate) fn device_title(driver: &str) -> String {
-    match driver {
-        driver if engine::plan::PROCESSOR_TEMPERATURE_DRIVERS.contains(&driver) => {
-            gettext("Processor")
-        }
-        driver
-            if driver.starts_with("nct")
-                || driver.starts_with("it87")
-                || driver.starts_with("asus") =>
-        {
-            gettext("Motherboard")
-        }
-        driver if MEMORY_DRIVERS.contains(&driver) => gettext("Memory modules"),
-        "nvme" => gettext("NVMe drive"),
-        "amdgpu" | "nouveau" | "i915" | "xe" | "radeon" => gettext("Graphics card"),
-        "acpitz" => gettext("ACPI thermal zone"),
-        "acpi_power_meter" | "power_meter" => gettext("Power meter"),
-        "thinkpad" | "dell_smm" => gettext("Laptop"),
-        driver if driver.starts_with("iwlwifi") || driver.starts_with("mt7921") => gettext("Wi-Fi"),
-        driver if driver.starts_with("BAT") => gettext("Battery"),
-        driver if driver.starts_with("r8169") => gettext("Network chip"),
-        other => other.to_owned(),
+    match Device::of(driver) {
+        Some(Device::Processor) => gettext("Processor"),
+        Some(Device::Motherboard) => gettext("Motherboard"),
+        Some(Device::MemoryModules) => gettext("Memory modules"),
+        Some(Device::NvmeDrive) => gettext("NVMe drive"),
+        Some(Device::GraphicsCard) => gettext("Graphics card"),
+        Some(Device::ThermalZone) => gettext("ACPI thermal zone"),
+        Some(Device::PowerMeter) => gettext("Power meter"),
+        Some(Device::Laptop) => gettext("Laptop"),
+        Some(Device::WiFi) => gettext("Wi-Fi"),
+        Some(Device::Battery) => gettext("Battery"),
+        Some(Device::NetworkChip) => gettext("Network chip"),
+        None => driver.to_owned(),
+    }
+}
+
+/// The same device inside a sentence, as in "fan1 of graphics card". Not the title in lower case:
+/// a name keeps its capitals ("NVMe drive"), and so does a German noun.
+pub(crate) fn device_in_sentence(driver: &str) -> String {
+    match Device::of(driver) {
+        // Translators: the messages with this context follow "of", as in "temp7 of motherboard" and
+        // "fan1 of graphics card", so they take the case your language needs there.
+        Some(Device::Processor) => pgettext("device in a sentence", "processor"),
+        Some(Device::Motherboard) => pgettext("device in a sentence", "motherboard"),
+        Some(Device::MemoryModules) => pgettext("device in a sentence", "memory modules"),
+        Some(Device::NvmeDrive) => pgettext("device in a sentence", "NVMe drive"),
+        Some(Device::GraphicsCard) => pgettext("device in a sentence", "graphics card"),
+        Some(Device::ThermalZone) => pgettext("device in a sentence", "ACPI thermal zone"),
+        Some(Device::PowerMeter) => pgettext("device in a sentence", "power meter"),
+        Some(Device::Laptop) => pgettext("device in a sentence", "laptop"),
+        Some(Device::WiFi) => pgettext("device in a sentence", "Wi-Fi"),
+        Some(Device::Battery) => pgettext("device in a sentence", "battery"),
+        Some(Device::NetworkChip) => pgettext("device in a sentence", "network chip"),
+        None => driver.to_owned(),
     }
 }
 
@@ -454,6 +507,23 @@ mod tests {
                 .contains("0.5 s of load and 0.5 s idle")
         );
         assert_eq!(load_pattern(LoadPattern::Steady), "Steady");
+    }
+
+    #[test]
+    fn a_device_keeps_its_capitals_in_a_sentence() {
+        for (driver, title, in_sentence) in [
+            ("k10temp", "Processor", "processor"),
+            ("nct6775", "Motherboard", "motherboard"),
+            ("jc42", "Memory modules", "memory modules"),
+            ("nvme", "NVMe drive", "NVMe drive"),
+            ("amdgpu", "Graphics card", "graphics card"),
+            ("acpitz", "ACPI thermal zone", "ACPI thermal zone"),
+            ("iwlwifi_1", "Wi-Fi", "Wi-Fi"),
+            ("a_driver", "a_driver", "a_driver"),
+        ] {
+            assert_eq!(device_title(driver), title);
+            assert_eq!(device_in_sentence(driver), in_sentence);
+        }
     }
 
     #[test]

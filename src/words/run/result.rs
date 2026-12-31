@@ -177,7 +177,7 @@ pub(crate) fn parameters_text(summary: &str, parameters: &[Parameter]) -> String
         .into_iter()
         .collect();
     parts.extend(parameters.iter().map(parameter));
-    parts.join(&pgettext("joins parts", ", "))
+    format::commas(&parts)
 }
 
 /// The row "When an error is found" and its value.
@@ -276,6 +276,8 @@ pub(crate) fn system(os: &str, kernel: &str) -> String {
 
 /// Parts joined by " · ", as "Board and firmware" and "Versions" join them.
 pub(crate) fn dotted(parts: &[String]) -> String {
+    // Translators: the separator between the parts of a line, as in "L3 32 MiB shared · L2 512 KiB
+    // per core" and "Package 1: cores 3 and 5 · Package 2: core 4".
     parts.join(&pgettext("joins parts of a line", " · "))
 }
 

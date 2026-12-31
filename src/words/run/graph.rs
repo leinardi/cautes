@@ -22,7 +22,7 @@ use engine::safety::{Limit, LimitSource};
 
 use super::{clock_time, temperature};
 use crate::{
-    i18n::{gettext, gettext_f},
+    i18n::{gettext, gettext_f, join_sentences},
     words::format::{self, TemperatureUnit},
 };
 
@@ -322,16 +322,13 @@ pub(crate) struct Marks {
 
 /// The caption under the graph (ui.md 2060 to 2063).
 pub(crate) fn caption(derived: Option<&str>, strip: bool, marks: Marks) -> String {
-    let mut caption = String::new();
+    let mut sentences = Vec::new();
     if let Some(inputs) = derived {
-        caption.push_str(&gettext_f(
-            "Derived power: {inputs}. ",
-            &[("inputs", inputs)],
-        ));
+        sentences.push(gettext_f("Derived power: {inputs}.", &[("inputs", inputs)]));
     }
     if strip {
-        caption.push_str(&gettext(
-            "The strip above shows the whole run: click it to move the view. ",
+        sentences.push(gettext(
+            "The strip above shows the whole run: click it to move the view.",
         ));
     }
     let kinds = match (marks.errors, marks.throttling) {
@@ -341,13 +338,13 @@ pub(crate) fn caption(derived: Option<&str>, strip: bool, marks: Marks) -> Strin
         (false, false) => None,
     };
     if let Some(kinds) = kinds {
-        caption.push_str(&gettext_f(
-            "Marks at the top: {kinds}. ",
+        sentences.push(gettext_f(
+            "Marks at the top: {kinds}.",
             &[("kinds", &kinds)],
         ));
     }
-    caption.push_str(&gettext("Point at the graph for the values at a moment."));
-    caption
+    sentences.push(gettext("Point at the graph for the values at a moment."));
+    join_sentences(sentences)
 }
 
 #[cfg(test)]

@@ -346,6 +346,12 @@ pub(crate) fn list(items: &[String]) -> String {
     }
 }
 
+/// Items one after the other, with no "and": "Memory, Cooling".
+pub(crate) fn commas(items: &[String]) -> String {
+    // Translators: the separator between the items of a line, as in "10 minutes, all cores, AVX2".
+    items.join(&pgettext("joins parts", ", "))
+}
+
 /// The numbers as a list of words.
 pub(crate) fn numbers(numbers: &[u32]) -> String {
     let items: Vec<String> = numbers.iter().map(ToString::to_string).collect();

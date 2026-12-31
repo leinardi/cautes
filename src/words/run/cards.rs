@@ -26,7 +26,7 @@ use machine::sensors::ChannelKind;
 
 use super::{ghz, temperature, temperature_short};
 use crate::{
-    i18n::{gettext, gettext_f, ngettext_f},
+    i18n::{gettext, gettext_f, join_sentences, ngettext_f},
     words::{
         format::{self, TemperatureUnit},
         setup,
@@ -300,7 +300,7 @@ pub(crate) fn limit_sentence(
                 ),
                 None => gettext("The safety stop is off."),
             };
-            gettext_f("{limit} {then}", &[("limit", &limit), ("then", &then)])
+            join_sentences([limit, then])
         }
         (None, Some(stop)) => gettext_f(
             "This processor reports no limit. The test stops at {temperature}, set in Preferences.",

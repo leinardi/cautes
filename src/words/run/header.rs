@@ -205,9 +205,7 @@ pub(crate) fn no_errors() -> String {
 /// The "goes on" sentence of a run that has found an error and goes on (ui.md 1670 to 1677):
 /// "1 error on 1 core. The run is failed; the test goes on to find every failing core."
 pub(crate) fn goes_on(tally: Tally, kind: Kind) -> String {
-    let parts = tally
-        .parts(tally.on_cores())
-        .join(&pgettext("joins parts", ", "));
+    let parts = format::commas(&tally.parts(tally.on_cores()));
     let tail = match kind {
         Kind::Memory => {
             gettext("the test goes on through its pattern tests and rounds, to count every error.")

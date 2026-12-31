@@ -30,7 +30,7 @@ use super::{
     header::{Tally, capitalised, failure_parts},
 };
 use crate::{
-    i18n::{gettext, gettext_f, ngettext_f, pgettext},
+    i18n::{gettext, gettext_f, join_sentences, ngettext_f},
     words::{
         format::{self, DateCase, TemperatureUnit},
         interrupted::{self, Place},
@@ -162,11 +162,11 @@ pub(crate) fn sentence(outcome: &Outcome, facts: &Facts<'_>) -> String {
     match &outcome.verdict {
         Verdict::Passed => passed(outcome),
         Verdict::Failed => {
-            let mut sentence = failed(facts);
-            if let Some(then) = &outcome.then {
-                sentence.push_str(&then_sentence(then, outcome.duration, facts));
-            }
-            sentence
+            let then = outcome
+                .then
+                .as_ref()
+                .map(|then| then_sentence(then, outcome.duration, facts));
+            join_sentences(std::iter::once(failed(facts)).chain(then))
         }
         Verdict::Stopped => gettext_f(
             // Translators: {duration} is like "12 min".
@@ -181,7 +181,7 @@ pub(crate) fn sentence(outcome: &Outcome, facts: &Facts<'_>) -> String {
 /// "No errors in {duration}[ over {n} step(s)].[ {skipped}]".
 fn passed(outcome: &Outcome) -> String {
     let duration = format::duration(outcome.duration);
-    let mut sentence = if outcome.steps_ran + outcome.steps_skipped > 1 {
+    let sentence = if outcome.steps_ran + outcome.steps_skipped > 1 {
         let ran = outcome.steps_ran as u64;
         ngettext_f(
             "No errors in {duration} over {n} step.",
@@ -192,17 +192,16 @@ fn passed(outcome: &Outcome) -> String {
     } else {
         gettext_f("No errors in {duration}.", &[("duration", &duration)])
     };
-    if outcome.steps_skipped > 0 {
+    let skipped = (outcome.steps_skipped > 0).then(|| {
         let skipped = outcome.steps_skipped as u64;
-        sentence.push(' ');
-        sentence.push_str(&ngettext_f(
+        ngettext_f(
             "{n} step was skipped: not available on this machine.",
             "{n} steps were skipped: not available on this machine.",
             skipped,
             &[("n", &skipped.to_string())],
-        ));
-    }
-    sentence
+        )
+    });
+    join_sentences(std::iter::once(sentence).chain(skipped))
 }
 
 /// The fail sentence: "2 errors on 2 cores: core 3 (wrong result), core 5 (worker crashed)."
@@ -239,10 +238,7 @@ fn failed(facts: &Facts<'_>) -> String {
             // Translators: the errors and the cores they were on, as in "2 errors on 2 cores: core
             // 3 (wrong result), core 5 (worker crashed)".
             "{errors}: {cores}",
-            &[
-                ("errors", &on),
-                ("cores", &cores.join(&pgettext("joins parts", ", "))),
-            ],
+            &[("errors", &on), ("cores", &format::commas(&cores))],
         )
     });
     capitalised(&gettext_f(
@@ -264,26 +260,26 @@ pub(crate) fn error_kind(kind: ErrorKind) -> String {
     }
 }
 
-/// What followed the first error, appended to the fail sentence; `ended` is when the run ended.
+/// What followed the first error, the sentence after the fail sentence; `ended` is when the run ended.
 fn then_sentence(then: &Then, ended: Duration, facts: &Facts<'_>) -> String {
     let first_error = |after| {
         gettext_f(
-            " The run stopped at the first error, after {duration}.",
+            "The run stopped at the first error, after {duration}.",
             &[("duration", &format::duration(after))],
         )
     };
     match then {
         Then::Stopped { by, after } => match by {
             StopReason::User => gettext_f(
-                " Then stopped by you after {duration}.",
+                "Then stopped by you after {duration}.",
                 &[("duration", &format::duration(*after))],
             ),
             StopReason::WindowClosed => gettext_f(
-                " Then stopped after {duration}: the window was closed.",
+                "Then stopped after {duration}: the window was closed.",
                 &[("duration", &format::duration(*after))],
             ),
             StopReason::Quit => gettext_f(
-                " Then stopped after {duration}: Cautes was quit.",
+                "Then stopped after {duration}: Cautes was quit.",
                 &[("duration", &format::duration(*after))],
             ),
             StopReason::Safety(stop) => aborted(&safety_sentence(*stop, *after, facts.unit)),
@@ -291,21 +287,13 @@ fn then_sentence(then: &Then, ended: Duration, facts: &Facts<'_>) -> String {
         },
         Then::Aborted(reason) => aborted(&reason_sentence(*reason, ended, facts.unit)),
         Then::FirstError { after } => first_error(*after),
-        Then::Interrupted(interruption) => gettext_f(
-            // Translators: {sentence} is the sentence of an interrupted run, starting in lower
-            // case.
-            " Then interrupted: {sentence}",
-            &[(
-                "sentence",
-                &uncapitalised(&froze(interruption.after, facts.place)),
-            )],
-        ),
+        Then::Interrupted(interruption) => then_froze(interruption.after, facts.place),
     }
 }
 
-/// " Then aborted: {reason sentence}".
+/// "Then aborted: {reason sentence}".
 fn aborted(sentence: &str) -> String {
-    gettext_f(" Then aborted: {sentence}", &[("sentence", sentence)])
+    gettext_f("Then aborted: {sentence}", &[("sentence", sentence)])
 }
 
 /// "The machine froze or restarted {duration} into the run[, during {where}]."
@@ -328,12 +316,25 @@ fn froze(after: Duration, place: Option<&Place>) -> String {
     }
 }
 
-/// `text` with its first letter in lower case.
-fn uncapitalised(text: &str) -> String {
-    let mut chars = text.chars();
-    chars.next().map_or_else(String::new, |first| {
-        first.to_lowercase().chain(chars).collect()
-    })
+/// The same after an error: "Then interrupted: the machine froze or restarted {duration} into the
+/// run[, during {where}]."
+fn then_froze(after: Duration, place: Option<&Place>) -> String {
+    let duration = format::duration(after);
+    match place {
+        None => gettext_f(
+            "Then interrupted: the machine froze or restarted {duration} into the run.",
+            &[("duration", &duration)],
+        ),
+        Some(place) => gettext_f(
+            // Translators: {place} is where the run was, as in "Core by Core (step 2 of 4), Core
+            // 7 (CPUs 7 and 23) in round 2, 2 min 40 s into its turn".
+            "Then interrupted: the machine froze or restarted {duration} into the run, during {place}.",
+            &[
+                ("duration", &duration),
+                ("place", &interrupted::running_value(place)),
+            ],
+        ),
+    }
 }
 
 /// The dimmed note under the sentence (ui.md 1699 to 1705).

@@ -28,7 +28,7 @@ use engine::{
 use super::{ghz, verdict::error_kind};
 use crate::{
     cpu_map::{CoreKind, Thread},
-    i18n::{gettext, gettext_f, ngettext_f},
+    i18n::{gettext, gettext_f, join_sentences, ngettext_f},
     words::{format, setup},
 };
 
@@ -198,10 +198,7 @@ pub(crate) fn processor_subtitle(
         (None, None) => None,
     };
     match (what, readings) {
-        (Some(what), Some(readings)) => gettext_f(
-            "{what} {readings}",
-            &[("what", &what), ("readings", &readings)],
-        ),
+        (Some(what), Some(readings)) => join_sentences([what, readings]),
         (Some(part), None) | (None, Some(part)) => part,
         (None, None) => String::new(),
     }
@@ -395,15 +392,11 @@ pub(crate) fn memory_subtitle(after: Duration, bits: &[u32]) -> String {
     let cannot = gettext("The test cannot tell which module holds the address.");
     if bits.is_empty() {
         // A wrong word always has a differing bit; a malformed report shows no empty list.
-        return gettext_f(
-            "{first} {cannot}",
-            &[("first", &first), ("cannot", &cannot)],
-        );
+        return join_sentences([first, cannot]);
     }
-    gettext_f(
-        "{first} {bits}. {cannot}",
-        &[("first", &first), ("bits", &bits), ("cannot", &cannot)],
-    )
+    // Translators: the bits of a wrong word, as in "Bit 3, bit 17".
+    let bits = gettext_f("{bits}.", &[("bits", &bits)]);
+    join_sentences([first, bits, cannot])
 }
 
 /// An address: "0x7f3a5c2e1040".
