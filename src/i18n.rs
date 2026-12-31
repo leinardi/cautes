@@ -58,8 +58,8 @@ pub(crate) fn gettext(msgid: &str) -> String {
         return msgid.to_owned();
     }
     #[cfg(test)]
-    if fake::is_on() {
-        return fake::translation(msgid);
+    if let Some(translation) = fake::translation(msgid) {
+        return translation;
     }
     gettextrs::gettext(msgid)
 }
@@ -70,8 +70,8 @@ pub(crate) fn pgettext(context: &str, msgid: &str) -> String {
         return msgid.to_owned();
     }
     #[cfg(test)]
-    if fake::is_on() {
-        return fake::translation(msgid);
+    if let Some(translation) = fake::translation(msgid) {
+        return translation;
     }
     gettextrs::pgettext(context, msgid)
 }
@@ -83,8 +83,8 @@ pub(crate) fn ngettext(msgid: &str, plural: &str, count: u32) -> String {
         return english.to_owned();
     }
     #[cfg(test)]
-    if fake::is_on() {
-        return fake::translation(english);
+    if let Some(translation) = fake::translation(english) {
+        return translation;
     }
     gettextrs::ngettext(msgid, plural, count)
 }
@@ -101,6 +101,21 @@ pub(crate) fn ngettext_f(msgid: &str, plural: &str, count: u64, args: &[(&str, &
     // largest one, which is a plural in every language.
     let selector = u32::try_from(count).unwrap_or(u32::MAX);
     substitute(&ngettext(msgid, plural, selector), args)
+}
+
+/// Sentences one after the other, the empty ones left out. How two sentences follow each other is
+/// the language's: Chinese puts no space between them.
+pub(crate) fn join_sentences(sentences: impl IntoIterator<Item = String>) -> String {
+    sentences
+        .into_iter()
+        .filter(|sentence| !sentence.is_empty())
+        .reduce(|first, second| {
+            // Translators: two sentences, one after the other. Keep the space if your language
+            // writes one there; Chinese does not: "{first}{second}".
+            let template = pgettext("two sentences", "{first} {second}");
+            substitute(&template, &[("first", &first), ("second", &second)])
+        })
+        .unwrap_or_default()
 }
 
 /// `template` with each `{name}` that `args` names replaced, in one pass: a value is never
@@ -129,39 +144,68 @@ fn substitute(template: &str, args: &[(&str, &str)]) -> String {
     out
 }
 
-/// A translation for the tests, which needs no catalogue and no locale: every message in brackets.
+/// Translations for the tests, which need no catalogue file and no locale.
 #[cfg(test)]
 pub(crate) mod fake {
     use std::cell::Cell;
 
+    /// The messages a fake translates, each with its translation.
+    type Catalogue = &'static [(&'static str, &'static str)];
+
+    #[derive(Clone, Copy)]
+    enum Fake {
+        /// Gettext itself, which gives the message as written without a catalogue.
+        Off,
+        /// Every message in brackets.
+        Brackets,
+        /// The messages of a catalogue, the rest as written.
+        Catalogue(Catalogue),
+    }
+
     thread_local! {
-        static ON: Cell<bool> = const { Cell::new(false) };
+        static FAKE: Cell<Fake> = const { Cell::new(Fake::Off) };
     }
 
     struct Guard {
-        before: bool,
+        before: Fake,
     }
 
     impl Drop for Guard {
         fn drop(&mut self) {
-            ON.set(self.before);
+            FAKE.set(self.before);
         }
     }
 
-    /// What `work` returns, every message it asks for on this thread in brackets.
-    pub(crate) fn translated<T>(work: impl FnOnce() -> T) -> T {
+    fn with<T>(fake: Fake, work: impl FnOnce() -> T) -> T {
         let _guard = Guard {
-            before: ON.replace(true),
+            before: FAKE.replace(fake),
         };
         work()
     }
 
-    pub(super) fn is_on() -> bool {
-        ON.get()
+    /// What `work` returns, every message it asks for on this thread in brackets.
+    pub(crate) fn translated<T>(work: impl FnOnce() -> T) -> T {
+        with(Fake::Brackets, work)
     }
 
-    pub(super) fn translation(msgid: &str) -> String {
-        format!("⟦{msgid}⟧")
+    /// What `work` returns, the messages of `catalogue` translated on this thread.
+    pub(crate) fn with_catalogue<T>(catalogue: Catalogue, work: impl FnOnce() -> T) -> T {
+        with(Fake::Catalogue(catalogue), work)
+    }
+
+    /// The translation of `msgid`; none while no fake is in use.
+    pub(super) fn translation(msgid: &str) -> Option<String> {
+        match FAKE.get() {
+            Fake::Off => None,
+            Fake::Brackets => Some(format!("⟦{msgid}⟧")),
+            Fake::Catalogue(catalogue) => Some(
+                catalogue
+                    .iter()
+                    .find(|(message, _)| *message == msgid)
+                    .map_or(msgid, |(_, translation)| translation)
+                    .to_owned(),
+            ),
+        }
     }
 
     /// Whether `text` holds a message that was translated.
@@ -203,6 +247,19 @@ mod tests {
         assert_eq!(
             counted("{n} step", "{n} steps", 2, &[("n", "2")]),
             "2 steps"
+        );
+    }
+
+    #[test]
+    fn sentences_follow_each_other() {
+        let join = |sentences: &[&str]| {
+            join_sentences(sentences.iter().map(|sentence| (*sentence).to_owned()))
+        };
+        assert_eq!(join(&[]), "");
+        assert_eq!(join(&["One."]), "One.");
+        assert_eq!(
+            join(&["One.", "", "Two {n}.", "Three."]),
+            "One. Two {n}. Three."
         );
     }
 

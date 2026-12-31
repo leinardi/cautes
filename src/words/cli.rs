@@ -20,33 +20,18 @@
 use crate::{
     cli::Command,
     i18n::{gettext, gettext_f, ngettext_f},
+    words::columns::{display_width, padded, wrapped},
 };
 
 /// The widest option the descriptions of a help are aligned after.
 const OPTION_COLUMN: usize = 30;
 
-/// The width a help's paragraphs are wrapped at.
+/// The width a help is wrapped at.
 const HELP_WIDTH: usize = 80;
 
-/// `text` in lines of at most [`HELP_WIDTH`] characters, broken between words.
-fn wrapped(text: &str) -> Vec<String> {
-    let mut lines = Vec::new();
-    let mut line = String::new();
-    for word in text.split_whitespace() {
-        if !line.is_empty() && line.chars().count() + 1 + word.chars().count() > HELP_WIDTH {
-            lines.push(std::mem::take(&mut line));
-        }
-        if !line.is_empty() {
-            line.push(' ');
-        }
-        line.push_str(word);
-    }
-    lines.push(line);
-    lines
-}
-
 /// A help text: the synopsis, what the command does, its options and a last paragraph, laid out
-/// with the options' descriptions aligned.
+/// with the options' descriptions aligned. Only a synopsis or an option's name can pass
+/// [`HELP_WIDTH`]: they stay whole.
 fn help_text(
     synopsis: &[&str],
     about: &str,
@@ -55,7 +40,7 @@ fn help_text(
     last: Option<&str>,
 ) -> String {
     let usage = gettext("Usage:");
-    let indent = " ".repeat(usage.chars().count());
+    let indent = " ".repeat(display_width(&usage));
     let mut lines: Vec<String> = synopsis
         .iter()
         .enumerate()
@@ -69,31 +54,32 @@ fn help_text(
         })
         .collect();
     lines.push(String::new());
-    lines.extend(wrapped(about));
+    lines.extend(wrapped(about, HELP_WIDTH));
     lines.push(String::new());
     lines.push(heading.to_owned());
     // The longest options take a line of their own, so the descriptions stay in a narrow column.
     let width = options
         .iter()
-        .map(|(option, _)| option.chars().count())
+        .map(|(option, _)| display_width(option))
         .filter(|width| *width <= OPTION_COLUMN)
         .max()
         .unwrap_or(0);
+    // Two spaces before the option, three after its column.
+    let column = 2 + width + 3;
     for (option, description) in options {
-        let count = option.chars().count();
-        if count > width {
+        let mut lead = format!("  {}   ", padded(option, width));
+        if display_width(option) > width {
             lines.push(format!("  {option}"));
-            lines.push(format!("  {}   {description}", " ".repeat(width)));
-        } else {
-            lines.push(format!(
-                "  {option}{}   {description}",
-                " ".repeat(width - count)
-            ));
+            lead = " ".repeat(column);
+        }
+        for line in wrapped(description, HELP_WIDTH - column) {
+            lines.push(format!("{lead}{line}"));
+            lead = " ".repeat(column);
         }
     }
     if let Some(last) = last {
         lines.push(String::new());
-        lines.extend(wrapped(last));
+        lines.extend(wrapped(last, HELP_WIDTH));
     }
     lines.join("\n")
 }
@@ -141,9 +127,9 @@ fn run_help(options: &str) -> String {
         &[
             (
                 "TEST",
-                "all-cores, core-by-core, processor-diagnostic, memory,".to_owned(),
+                "all-cores, core-by-core, processor-diagnostic, memory, cooling, processor-and-memory"
+                    .to_owned(),
             ),
-            ("", "cooling, processor-and-memory".to_owned()),
             (
                 "--sequence NAME",
                 gettext(
@@ -571,6 +557,7 @@ pub(crate) fn history_columns() -> [String; 6] {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::i18n::fake;
 
     #[test]
     fn every_command_has_its_help() {
@@ -584,5 +571,112 @@ mod tests {
             lines_dropped(2),
             "2 lines of progress were not printed: the output did not take them in time"
         );
+    }
+
+    /// The English description of `--sequence`, which its translations below replace.
+    const SEQUENCE: &str =
+        "A sequence of yours, Quick Check, Overnight or Undervolt Check, or a sequence file";
+
+    /// The lines of `cautes run --help` of the option `option`: its own, and the ones that
+    /// continue its description.
+    fn lines_of<'help>(help: &'help str, option: &str) -> Vec<&'help str> {
+        help.lines()
+            .skip_while(|line| !line.starts_with(&format!("  {option}")))
+            .enumerate()
+            .take_while(|(index, line)| *index == 0 || line.starts_with("    "))
+            .map(|(_, line)| line)
+            .collect()
+    }
+
+    /// Checks that no line of `help` passes 80 columns, but a synopsis or an option's own line.
+    fn assert_fits(help: &str) {
+        for line in help.lines() {
+            let whole = line.contains("cautes ") && line.ends_with(']')
+                || line.starts_with("  -") && !line.trim_start().contains("  ");
+            assert!(whole || display_width(line) <= HELP_WIDTH, "{line}");
+        }
+    }
+
+    #[test]
+    fn the_descriptions_of_the_options_wrap_in_their_column() {
+        for command in Command::ALL {
+            assert_fits(&help(command, "com.leinardi.Cautes"));
+        }
+        let english = help(Command::Run, "com.leinardi.Cautes");
+        let column = english
+            .lines()
+            .find_map(|line| line.find("How long, in minutes"))
+            .expect("the description of --minutes");
+        let lines = lines_of(&english, "--sequence NAME");
+        assert!(lines.len() > 1, "{lines:?}");
+        // An option on a line of its own has its description below, in the same column.
+        let order = lines_of(&english, "--order");
+        assert_eq!(
+            order[1],
+            format!("{}The order of the cores", " ".repeat(column))
+        );
+
+        let latin: &[(&str, &str)] = &[(
+            SEQUENCE,
+            "Eine eigene Sequenz, Schnellprüfung, Über Nacht oder Unterspannungsprüfung, oder der Pfad einer Sequenzdatei mit den Schritten",
+        )];
+        let chinese: &[(&str, &str)] = &[(
+            SEQUENCE,
+            "您自己的序列、快速检查、通宵测试或降压检查，也可以是一个序列文件的路径，其中保存了要依次运行的全部步骤",
+        )];
+        for catalogue in [latin, chinese] {
+            let help =
+                fake::with_catalogue(catalogue, || help(Command::Run, "com.leinardi.Cautes"));
+            assert_fits(&help);
+            let lines = lines_of(&help, "--sequence NAME");
+            assert!(lines.len() > 2, "{lines:?}");
+            let (first, rest) = lines.split_first().expect("the option's line");
+            let mut description = first[column..].to_owned();
+            for line in rest {
+                let (indent, text) = line.split_at(column);
+                assert!(indent.trim().is_empty() && !text.starts_with(' '), "{line}");
+                description.push_str(text);
+            }
+            assert_eq!(
+                description.replace(' ', ""),
+                catalogue[0].1.replace(' ', ""),
+                "nothing is lost"
+            );
+        }
+    }
+
+    #[test]
+    fn the_english_help_of_run() {
+        let help = help(Command::Run, "com.leinardi.Cautes");
+        let start = "Usage: cautes run TEST [OPTIONS]
+       cautes run --sequence NAME [OPTIONS]
+
+Runs a test or a sequence as the window does, with the window’s sensor settings
+and safety preferences, and keeps it in the history. The safety options below
+override a preference for this run only. Ctrl+C stops it, as the Stop button
+does. It is refused while another run is active.
+
+Options:
+  TEST                            all-cores, core-by-core, processor-diagnostic,
+                                  memory, cooling, processor-and-memory
+  --sequence NAME                 A sequence of yours, Quick Check, Overnight or
+                                  Undervolt Check, or a sequence file
+  --duration TIME                 How long, as 45m, 2h or 1h30m
+  --minutes N                     How long, in minutes
+  --rounds N                      How many rounds
+  --until-stopped                 Until Ctrl+C
+  --cpus LIST                     The CPUs, as 0-3,8
+  --size all|small|medium|large   The computation size
+  --instruction-set automatic|sse2|avx2|avx512
+                                  The instruction set
+";
+        let end = "
+  --no-temperature-stop           No temperature stop
+  --json                          JSON lines instead of text
+
+Exit status: 0 passed, 1 error, 2 failed, 3 another verdict, 4 refused, 5 not
+saved, 64 usage error.";
+        assert!(help.starts_with(start), "{help}");
+        assert!(help.ends_with(end), "{help}");
     }
 }

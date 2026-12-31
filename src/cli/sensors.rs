@@ -42,7 +42,12 @@ use crate::{
     sensors_view_model::{
         GroupView, Input, RowKind, RowView, SensorsView, current_sensors, sensors_view,
     },
-    words::{cli as words, format::TemperatureUnit, sensors as sensor_words},
+    words::{
+        cli as words,
+        columns::{display_width, padded},
+        format::TemperatureUnit,
+        sensors as sensor_words,
+    },
 };
 
 /// The format of the JSON.
@@ -223,14 +228,14 @@ pub(crate) fn text(view: &SensorsView, statistics: bool) -> String {
         .groups
         .iter()
         .flat_map(rows)
-        .map(|row| row.name.chars().count())
+        .map(|row| display_width(&row.name))
         .max()
         .unwrap_or(0);
     let value_width = view
         .groups
         .iter()
         .flat_map(rows)
-        .map(|row| row.now.label.chars().count())
+        .map(|row| display_width(&row.now.label))
         .max()
         .unwrap_or(0);
     let mut lines = Vec::new();
@@ -270,8 +275,8 @@ pub(crate) fn text(view: &SensorsView, statistics: bool) -> String {
 fn row_line(row: &RowView, width: usize, value_width: usize, statistics: bool) -> String {
     let mut line = format!(
         "  {}  {}",
-        pad(&row.name, width),
-        pad(&row.now.label, value_width)
+        padded(&row.name, width),
+        padded(&row.now.label, value_width)
     );
     if statistics && !row.minimum.is_empty() {
         line.push_str("  ");
@@ -282,12 +287,6 @@ fn row_line(row: &RowView, width: usize, value_width: usize, statistics: bool) -
         line.push_str(&words::hidden_mark());
     }
     line.trim_end().to_owned()
-}
-
-/// `text` followed by spaces up to `width` characters.
-pub(crate) fn pad(text: &str, width: usize) -> String {
-    let count = text.chars().count();
-    format!("{text}{}", " ".repeat(width.saturating_sub(count)))
 }
 
 /// The channel of `id` among `sensors`, where its identity names one.

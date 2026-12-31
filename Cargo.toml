@@ -118,6 +118,8 @@ wayland-scanner = "0.31.11"
 # The errors of src/tray/launch.rs, taken over from GX52.
 thiserror = "2"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+# The columns a text takes in a terminal, where a Chinese character takes two (src/words/columns.rs).
+unicode-width = "0.2"
 # The support report's archive, a .tar.gz (src/report/archive.rs): pure Rust, flate2 on its
 # miniz_oxide backend.
 tar = { version = "0.4", default-features = false }

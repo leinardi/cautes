@@ -21,13 +21,16 @@ use std::time::Duration;
 
 use engine::{cooling::Limit, driver::ramtest::Reread, record::Privacy};
 
-use crate::i18n::{gettext, gettext_f, ngettext_f, pgettext};
+use crate::{
+    i18n::{gettext, gettext_f, join_sentences, ngettext_f, pgettext},
+    words::columns::{display_width, padded},
+};
 
 /// The indentation of a block's lines.
 const INDENT: &str = "  ";
 /// The indentation of a serial number's line and of a memory error's details.
 const DEEP: &str = "    ";
-/// The width a memory error's detail label is padded to.
+/// The width a memory error's detail labels are padded to, unless one is longer.
 const LABEL_WIDTH: usize = 15;
 /// The spaces between the longest sensor name and its values.
 const SENSOR_GAP: usize = 2;
@@ -138,9 +141,12 @@ pub(crate) fn text(run: &Shared, privacy: Privacy, version: &str) -> String {
             match &error.details {
                 Details::Line(line) => lines.push(format!("{INDENT}{line}")),
                 Details::Labelled(rows) => {
-                    lines.extend(rows.iter().map(|(label, value)| {
-                        format!("{DEEP}{}{value}", padded(label, LABEL_WIDTH))
-                    }));
+                    let longest = rows.iter().map(|(label, _)| display_width(label)).max();
+                    let width = LABEL_WIDTH.max(longest.unwrap_or_default() + 1);
+                    lines
+                        .extend(rows.iter().map(|(label, value)| {
+                            format!("{DEEP}{}{value}", padded(label, width))
+                        }));
                 }
                 Details::None => {}
             }
@@ -170,7 +176,7 @@ pub(crate) fn text(run: &Shared, privacy: Privacy, version: &str) -> String {
         let names = sensor_names(&run.sensors);
         let width = names
             .iter()
-            .map(|name| name.chars().count())
+            .map(|name| display_width(name))
             .max()
             .unwrap_or_default()
             + SENSOR_GAP;
@@ -197,12 +203,6 @@ fn block(heading: String, lines: impl IntoIterator<Item = String>) -> Vec<String
     std::iter::once(heading)
         .chain(lines.into_iter().map(|line| format!("{INDENT}{line}")))
         .collect()
-}
-
-/// `text` padded with spaces to `width` characters; never cut.
-fn padded(text: &str, width: usize) -> String {
-    let count = text.chars().count();
-    format!("{text}{}", " ".repeat(width.saturating_sub(count)))
 }
 
 /// The sensors' names, each with its device where another row has the same name: "Tctl
@@ -232,7 +232,8 @@ fn sensor_names(sensors: &[SharedSensor]) -> Vec<String> {
 
 /// `line` with a full stop at its end, unless it has one.
 fn full_stop(line: &str) -> String {
-    if line.ends_with('.') {
+    // The full-width stop ends a sentence in Chinese.
+    if line.ends_with(['.', '。']) {
         line.to_owned()
     } else {
         gettext_f("{line}.", &[("line", line)])
@@ -353,7 +354,7 @@ pub(crate) fn cooling_line(
         Limit::Power => gettext("power"),
         Limit::Clock => gettext("clock"),
     };
-    let mut line = if inferred {
+    let limited = if inferred {
         gettext_f("Limited by {limit} (inferred).", &[("limit", &limit)])
     } else {
         gettext_f("Limited by {limit}.", &[("limit", &limit)])
@@ -370,15 +371,13 @@ pub(crate) fn cooling_line(
         (None, Some(highest)) => Some(gettext_f("Highest {highest}.", &[("highest", highest)])),
         (None, None) => None,
     };
-    for part in clocks.into_iter().chain(not_settled.map(|maximum| {
+    let not_settled = not_settled.map(|maximum| {
         gettext_f(
             "Did not settle within {n} min.",
             &[("n", &maximum.as_secs().div_ceil(60).to_string())],
         )
-    })) {
-        line = gettext_f("{line} {part}", &[("line", &line), ("part", &part)]);
-    }
-    line
+    });
+    join_sentences([Some(limited), clocks, not_settled].into_iter().flatten())
 }
 
 /// The heading of the machine.
