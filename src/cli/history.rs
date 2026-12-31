@@ -26,7 +26,7 @@ use engine::{
 };
 use jiff::ZonedDateTime;
 
-use super::{Command, sensors::pad};
+use super::Command;
 use crate::{
     config,
     history::scan,
@@ -35,7 +35,13 @@ use crate::{
     run,
     run_view_model::share::shared,
     sensor_settings::SensorSettings,
-    words::{cli as words, format::TemperatureUnit, share},
+    words::{
+        cli as words,
+        columns::{display_width, padded},
+        errors,
+        format::TemperatureUnit,
+        share,
+    },
 };
 
 /// The format of the JSON list.
@@ -101,7 +107,7 @@ pub(crate) fn run(args: &[String]) -> u8 {
     if options.json {
         return match record::export(&entry.directory, options.privacy) {
             Ok(bytes) => super::print(&String::from_utf8_lossy(&bytes)),
-            Err(error) => super::error(Command::History, &error.to_string()),
+            Err(error) => super::error(Command::History, &errors::record(&error)),
         };
     }
     match shared_text(
@@ -143,7 +149,7 @@ pub(crate) fn list_text(listed: &[Entry], now: &ZonedDateTime) -> String {
     let mut widths = [0; 6];
     for line in &table {
         for (width, cell) in widths.iter_mut().zip(line) {
-            *width = (*width).max(cell.chars().count());
+            *width = (*width).max(display_width(cell));
         }
     }
     let mut text = String::new();
@@ -151,7 +157,7 @@ pub(crate) fn list_text(listed: &[Entry], now: &ZonedDateTime) -> String {
         let padded: Vec<String> = line
             .iter()
             .zip(widths)
-            .map(|(cell, width)| pad(cell, width))
+            .map(|(cell, width)| padded(cell, width))
             .collect();
         text.push_str(padded.join("  ").trim_end());
         text.push('\n');
@@ -190,7 +196,7 @@ pub(crate) fn shared_text(
     now: &ZonedDateTime,
     privacy: Privacy,
 ) -> Result<String, String> {
-    let past = run::replay(directory, inventory).map_err(|error| error.to_string())?;
+    let past = run::replay(directory, inventory).map_err(|error| errors::record(&error))?;
     Ok(share::text(
         &shared(&past, unit, settings, now),
         privacy,
@@ -206,7 +212,10 @@ mod tests {
     use jiff::{Timestamp, tz::TimeZone};
 
     use super::*;
-    use crate::demo::{Machine, pins::pins_of, private::private, seed};
+    use crate::{
+        demo::{Machine, pins::pins_of, private::private, seed},
+        i18n::fake,
+    };
 
     /// The demo's start, as its other tests have it.
     const STARTED: u64 = 1_796_116_500_000;
@@ -293,6 +302,11 @@ mod tests {
                 assert!(line.ends_with(&entry.name), "{line}");
             }
             let json = list_json(&listed);
+            assert_eq!(
+                fake::translated(|| list_json(&listed)),
+                json,
+                "the JSON is in English whatever the language"
+            );
             assert_eq!(json["format"], 1);
             assert_eq!(json["runs"].as_array().map(Vec::len), Some(rows.len()));
             for (run, entry) in json["runs"].as_array().expect("runs").iter().zip(&listed) {
@@ -362,5 +376,34 @@ mod tests {
     fn an_empty_history_says_so() {
         assert_eq!(list_text(&[], &now()), format!("{}\n", words::no_runs()));
         assert_eq!(list_json(&[])["runs"], serde_json::json!([]));
+    }
+
+    #[test]
+    fn the_columns_line_up_in_chinese() {
+        let runs = tempfile::TempDir::new().expect("a temporary directory");
+        seeded(Machine::Desktop, runs.path());
+        let listed = scan(runs.path()).listed;
+        let text = fake::with_catalogue(
+            &[
+                ("Date", "日期"),
+                ("Duration", "持续时间"),
+                ("Verdict", "结论"),
+                ("Failed", "失败"),
+                ("Identifier", "标识符"),
+            ],
+            || list_text(&listed, &now()),
+        );
+        let (header, rows) = text.split_once('\n').expect("a header");
+        let column = |line: &str, cell: &str| {
+            display_width(&line[..line.rfind(cell).unwrap_or_else(|| panic!("{cell}: {line}"))])
+        };
+        assert!(rows.contains("失败"), "{text}");
+        for (line, entry) in rows.lines().zip(&listed) {
+            assert_eq!(
+                column(line, &entry.name),
+                column(header, "标识符"),
+                "{text}"
+            );
+        }
     }
 }

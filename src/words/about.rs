@@ -15,23 +15,27 @@
 
 //! The words of the About dialog (ui.md, "About dialog") that are not in the metainfo.
 
-use crate::{i18n::gettext_f, words::kinds::EngineVersions};
+use crate::{
+    i18n::{gettext, gettext_f},
+    words::kinds::EngineVersions,
+};
 
 /// The comments under the application's name.
 pub(crate) fn comments() -> String {
-    gettextrs::gettext(
+    gettext(
         "Test whether the processor and the memory work correctly under load, and watch the sensors meanwhile. The processor tests run on Mlucas, with changes by the Cautes project, and on OpenDCDiag.",
     )
 }
 
 /// "© 2018–2026 Roberto Leinardi".
 pub(crate) fn copyright() -> String {
-    gettextrs::gettext("© 2018–2026 Roberto Leinardi")
+    gettext("© 2018–2026 Roberto Leinardi")
 }
 
 /// The acknowledgement section of the engines.
 pub(crate) fn test_engines() -> String {
-    gettextrs::gettext("Test Engines")
+    // Translators: the programs that run the tests, such as Mlucas.
+    gettext("Test Engines")
 }
 
 /// "Mlucas 21.0.2, development snapshot 0149b46, by Ernst W. Mayer, with changes by the Cautes
@@ -56,12 +60,12 @@ pub(crate) fn opendcdiag(versions: &EngineVersions) -> String {
 
 /// The title of Mlucas's legal section.
 pub(crate) fn mlucas_legal() -> String {
-    gettextrs::gettext("Mlucas, with changes by the Cautes project")
+    gettext("Mlucas, with changes by the Cautes project")
 }
 
 /// The translators' credits, which each translation fills in.
 pub(crate) fn translator_credits() -> String {
     // Translators: Replace "translator-credits" with your name/username, and optionally an email
     // or URL.
-    gettextrs::gettext("translator-credits")
+    gettext("translator-credits")
 }

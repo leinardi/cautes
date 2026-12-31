@@ -30,6 +30,7 @@ use jiff::tz::TimeZone;
 use crate::{
     application::Application,
     config,
+    i18n::{gettext, join_sentences},
     retest::Offer,
     run::{Notes, Past},
     run_view_model::{self, FinishedInput},
@@ -122,7 +123,7 @@ impl ResultPage {
     /// `retest` is what "Retest Affected Cores…" offers on this machine.
     pub(crate) fn new(past: Past, zone: TimeZone, app: &Application, retest: &Offer) -> Self {
         let page: Self = glib::Object::builder()
-            .property("title", &past.info.title)
+            .property("title", past.title())
             .build();
         let imp = page.imp();
         let rerun = past.outline.request.is_some();
@@ -232,7 +233,7 @@ impl ResultPage {
         let now = time::now().to_zoned_datetime(zone);
         let chosen: Value = imp.chosen.get();
         let shown = run_view_model::finished(&FinishedInput {
-            title: &past.info.title,
+            title: &past.title(),
             state: &past.state,
             outline: &past.outline,
             snapshot: &past.snapshot,
@@ -303,8 +304,8 @@ impl ResultPage {
         let alert =
             adw::AlertDialog::new(Some(&words::delete_heading()), Some(&words::delete_body()));
         alert.add_responses(&[
-            ("cancel", &gettextrs::gettext("Cancel")),
-            ("delete", &gettextrs::gettext("Delete")),
+            ("cancel", &gettext("Cancel")),
+            ("delete", &gettext("Delete")),
         ]);
         alert.set_response_appearance("delete", adw::ResponseAppearance::Destructive);
         alert.set_default_response(Some("cancel"));
@@ -355,12 +356,13 @@ impl ResultPage {
 /// The note under the verdict of a record that does not hold the whole run; none for one that
 /// does.
 fn note(notes: Notes) -> Option<String> {
-    let lines: Vec<String> = [
-        notes.partial.then(words::partial_note),
-        notes.log_cut.then(words::log_cut_note),
-    ]
-    .into_iter()
-    .flatten()
-    .collect();
-    (!lines.is_empty()).then(|| lines.join(" "))
+    let note = join_sentences(
+        [
+            notes.partial.then(words::partial_note),
+            notes.log_cut.then(words::log_cut_note),
+        ]
+        .into_iter()
+        .flatten(),
+    );
+    (!note.is_empty()).then_some(note)
 }

@@ -41,7 +41,7 @@ use crate::{
         format::TemperatureUnit,
         run::{self as run_words, cards, map as map_words},
         sensors::{self as words, BatteryState, Fact, PinnedRange},
-        setup::{MEMORY_DRIVERS, device_title},
+        setup::{MEMORY_DRIVERS, device_in_sentence, device_title},
     },
 };
 
@@ -392,7 +392,7 @@ fn device_groups(
     names: &mut Names,
 ) -> Vec<GroupView> {
     // The memory modules of one driver are one group; other devices of one title are numbered.
-    let mut order: Vec<(String, String, Vec<Device<'_>>)> = Vec::new();
+    let mut order: Vec<(String, DeviceName, Vec<Device<'_>>)> = Vec::new();
     for device in devices {
         let driver = device
             .driver
@@ -400,7 +400,7 @@ fn device_groups(
             .cloned()
             .unwrap_or_else(|| device.hwmon.clone());
         let chip = chip_name(&driver, device.device.value().map(String::as_str));
-        let title = device_title(&driver);
+        let name = DeviceName::of(&driver);
         let key = if MEMORY_DRIVERS.contains(&driver.as_str()) {
             format!("memory:{driver}")
         } else {
@@ -416,28 +416,53 @@ fn device_groups(
         };
         match order.iter_mut().find(|(other, _, _)| *other == key) {
             Some((_, _, members)) => members.push(entry),
-            None => order.push((key, title, vec![entry])),
+            None => order.push((key, name, vec![entry])),
         }
     }
     let mut numbers: BTreeMap<String, u32> = BTreeMap::new();
-    for (_, title, _) in &order {
-        *numbers.entry(title.clone()).or_default() += 1;
+    for (_, name, _) in &order {
+        *numbers.entry(name.title.clone()).or_default() += 1;
     }
     let mut seen: BTreeMap<String, u32> = BTreeMap::new();
     order
         .into_iter()
-        .filter_map(|(key, title, members)| {
-            let title = if numbers.get(&title).copied().unwrap_or(0) > 1 {
-                let number = seen.entry(title.clone()).or_default();
-                let numbered = words::numbered_device(&title, *number);
+        .filter_map(|(key, name, members)| {
+            let name = if numbers.get(&name.title).copied().unwrap_or(0) > 1 {
+                let number = seen.entry(name.title.clone()).or_default();
+                let numbered = name.numbered(*number);
                 *number += 1;
                 numbered
             } else {
-                title
+                name
             };
-            group(input, sensors, key, title, &members, names)
+            group(input, sensors, key, name, &members, names)
         })
         .collect()
+}
+
+/// How the view names a device.
+struct DeviceName {
+    /// Its title: "Motherboard 1".
+    title: String,
+    /// The same inside a sentence: "motherboard 1".
+    in_sentence: String,
+}
+
+impl DeviceName {
+    fn of(driver: &str) -> Self {
+        Self {
+            title: device_title(driver),
+            in_sentence: device_in_sentence(driver),
+        }
+    }
+
+    /// The name of one of several devices of a title.
+    fn numbered(&self, number: u32) -> Self {
+        Self {
+            title: words::numbered_device(&self.title, number),
+            in_sentence: words::numbered_device(&self.in_sentence, number),
+        }
+    }
 }
 
 /// A device's group, or none when it has no visible sensor.
@@ -445,7 +470,7 @@ fn group(
     input: &Input<'_>,
     sensors: &Sensors,
     key: String,
-    title: String,
+    name: DeviceName,
     members: &[Device<'_>],
     names: &mut Names,
 ) -> Option<GroupView> {
@@ -457,7 +482,7 @@ fn group(
         for channel in member.hwmon.channels.value().into_iter().flatten() {
             values_count += 1;
             let address = several.then_some(member.chip.as_str());
-            let Some(row) = row(input, sensors, channel, &title, address, names) else {
+            let Some(row) = row(input, sensors, channel, &name, address, names) else {
                 continue;
             };
             if channel.kind == ChannelKind::Fan && channel.value.value() == Some(&0) {
@@ -485,7 +510,7 @@ fn group(
     }
     Some(GroupView {
         key,
-        title,
+        title: name.title,
         caption: caption.clone(),
         rows,
         zero,
@@ -497,7 +522,7 @@ fn row(
     input: &Input<'_>,
     sensors: &Sensors,
     channel: &Channel,
-    device: &str,
+    device: &DeviceName,
     address: Option<&str>,
     names: &mut Names,
 ) -> Option<RowView> {
@@ -513,9 +538,10 @@ fn row(
     let name = user_name.map_or_else(|| original.clone(), str::to_owned);
     let hidden = id.is_some_and(|id| input.settings.is_hidden(id));
     if let Some(id) = id {
-        names
-            .sensors
-            .insert(id.clone(), (name.clone(), device.to_owned(), channel.kind));
+        names.sensors.insert(
+            id.clone(),
+            (name.clone(), device.title.clone(), channel.kind),
+        );
     }
     if hidden {
         names.hidden += 1;
@@ -561,7 +587,7 @@ fn row(
     );
     Some(RowView {
         pinned: id.is_some_and(|id| input.settings.is_pinned(id)),
-        rename_body: words::rename_body(&original, &input_name, device),
+        rename_body: words::rename_body(&original, &input_name, &device.in_sentence),
         target,
         name,
         subtitle: words::joined(&subtitle),

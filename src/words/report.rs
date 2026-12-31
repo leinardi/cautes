@@ -17,9 +17,7 @@
 //! the surfaces that offer it, its toasts and `cautes report`'s messages. The report's own files are
 //! in English, for whoever reads the issue (`crate::report`).
 
-use gettextrs::gettext;
-
-use crate::i18n::{gettext_f, ngettext_f};
+use crate::i18n::{gettext, gettext_f, ngettext_f};
 
 /// The menu item, the buttons and the alert's response that open the dialog.
 pub(crate) fn action() -> String {
@@ -58,11 +56,13 @@ pub(crate) fn saving_label() -> String {
 
 /// The group of what every report holds.
 pub(crate) fn always_included() -> String {
+    // Translators: the heading of what every support report holds.
     gettext("Always Included")
 }
 
 /// The group of what the user may add.
 pub(crate) fn optional() -> String {
+    // Translators: the heading of what you may add to a support report.
     gettext("Optional")
 }
 
@@ -99,6 +99,7 @@ pub(crate) fn system_summary(
 
 /// The row of the hardware.
 pub(crate) fn hardware_title() -> String {
+    // Translators: the view that describes the machine, and its row in a support report.
     gettext("Hardware")
 }
 

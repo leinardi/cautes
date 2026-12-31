@@ -24,7 +24,7 @@ use engine::{
 };
 
 use crate::{
-    i18n::{gettext_f, ngettext_f},
+    i18n::{gettext, gettext_f, ngettext_f},
     words::{
         format::{self, TemperatureUnit},
         kinds, sequences, test_view,
@@ -33,15 +33,15 @@ use crate::{
 
 /// The tray item's title, its tooltip: "Cautes".
 pub(crate) fn title() -> String {
-    gettextrs::gettext("Cautes")
+    gettext("Cautes")
 }
 
 /// "Hide Cautes" while the window is shown, "Show Cautes" while it is hidden.
 pub(crate) fn toggle(window_shown: bool) -> String {
     if window_shown {
-        gettextrs::gettext("Hide Cautes")
+        gettext("Hide Cautes")
     } else {
-        gettextrs::gettext("Show Cautes")
+        gettext("Show Cautes")
     }
 }
 
@@ -95,7 +95,7 @@ pub(crate) fn last_run(verdict: &Verdict, title: &str) -> String {
 
 /// The status line otherwise.
 pub(crate) fn no_test() -> String {
-    gettextrs::gettext("No test running")
+    gettext("No test running")
 }
 
 /// The temperature line: "Hottest: Tctl 52.3 °C".
@@ -113,17 +113,18 @@ pub(crate) fn hottest(name: &str, celsius: f64, unit: TemperatureUnit) -> String
 
 /// "Stop Test".
 pub(crate) fn stop_test() -> String {
-    gettextrs::gettext("Stop Test")
+    gettext("Stop Test")
 }
 
 /// "Stopping…", disabled.
 pub(crate) fn stopping() -> String {
-    gettextrs::gettext("Stopping…")
+    // Translators: the button or the menu item while a test is ending.
+    gettext("Stopping…")
 }
 
 /// The submenu "Start".
 pub(crate) fn start() -> String {
-    gettextrs::gettext("Start")
+    gettext("Start")
 }
 
 /// A built-in sequence's item: "Quick Check", "Overnight", "Undervolt Check".
@@ -145,5 +146,5 @@ pub(crate) fn test(kind: Kind, test: &Test) -> String {
 
 /// "Quit".
 pub(crate) fn quit() -> String {
-    gettextrs::gettext("Quit")
+    gettext("Quit")
 }

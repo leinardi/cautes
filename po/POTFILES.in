@@ -39,6 +39,7 @@ src/words/about.rs
 src/words/background.rs
 src/words/cli.rs
 src/words/cpu_map.rs
+src/words/errors.rs
 src/words/format.rs
 src/words/hardware.rs
 src/words/history.rs

@@ -19,44 +19,53 @@
 use engine::{
     inventory::Engine,
     plan::Unavailable,
+    record::Origin,
     test::{InstructionSet, Kind},
 };
 
 use machine::features::MlucasBuild;
 
-use crate::i18n::gettext_f;
+use crate::{
+    i18n::{gettext, gettext_f},
+    words::format,
+};
 
 /// The test's title: "All Cores".
 pub(crate) fn title(kind: Kind) -> String {
     match kind {
-        Kind::AllCores => gettextrs::gettext("All Cores"),
-        Kind::CoreByCore => gettextrs::gettext("Core by Core"),
-        Kind::ProcessorDiagnostic => gettextrs::gettext("Processor Diagnostic"),
-        Kind::Memory => gettextrs::gettext("Memory"),
-        Kind::Cooling => gettextrs::gettext("Cooling"),
-        Kind::ProcessorAndMemory => gettextrs::gettext("Processor and Memory"),
+        // Translators: the title of the test that loads every core at once.
+        Kind::AllCores => gettext("All Cores"),
+        // Translators: the title of the test that loads one core after the other.
+        Kind::CoreByCore => gettext("Core by Core"),
+        // Translators: the title of the test that runs OpenDCDiag.
+        Kind::ProcessorDiagnostic => gettext("Processor Diagnostic"),
+        Kind::Memory => gettext("Memory"),
+        // Translators: the title of the test of the machine’s cooling, and the heading of its
+        // result.
+        Kind::Cooling => gettext("Cooling"),
+        Kind::ProcessorAndMemory => gettext("Processor and Memory"),
     }
 }
 
 /// The test's summary, the subtitle of its row in the Test view.
 pub(crate) fn summary(kind: Kind) -> String {
     match kind {
-        Kind::AllCores => gettextrs::gettext(
-            "Every logical CPU at once: the most load and heat. A result per logical CPU.",
-        ),
-        Kind::CoreByCore => gettextrs::gettext(
+        Kind::AllCores => {
+            gettext("Every logical CPU at once: the most load and heat. A result per logical CPU.")
+        }
+        Kind::CoreByCore => gettext(
             "One core at a time, at its highest clock and voltage, where many undervolts fail.",
         ),
-        Kind::ProcessorDiagnostic => gettextrs::gettext(
+        Kind::ProcessorDiagnostic => gettext(
             "Many small tests of instruction groups: less heat, the most detailed error reports.",
         ),
-        Kind::Memory => gettextrs::gettext(
-            "Writes patterns over most of the free memory and reads them back, in rounds.",
-        ),
-        Kind::Cooling => gettextrs::gettext(
+        Kind::Memory => {
+            gettext("Writes patterns over most of the free memory and reads them back, in rounds.")
+        }
+        Kind::Cooling => gettext(
             "Full load until the temperatures settle. Tells which limit holds the processor back.",
         ),
-        Kind::ProcessorAndMemory => gettextrs::gettext(
+        Kind::ProcessorAndMemory => gettext(
             "Large computations next to the memory test, for a machine that fails only when everything is hot.",
         ),
     }
@@ -65,22 +74,22 @@ pub(crate) fn summary(kind: Kind) -> String {
 /// The test's longer description, on its setup page.
 pub(crate) fn description(kind: Kind) -> String {
     match kind {
-        Kind::AllCores => gettextrs::gettext(
+        Kind::AllCores => gettext(
             "One verifying worker runs on every logical CPU at the same time. Each computes something whose answer is known; a wrong answer, a crash or a hang is an error, named by the CPU it ran on.",
         ),
-        Kind::CoreByCore => gettextrs::gettext(
+        Kind::CoreByCore => gettext(
             "Loads one physical core at a time and steps through the cores. A core that works alone runs at its highest clock and voltage, which is where many undervolted processors fail.",
         ),
-        Kind::ProcessorDiagnostic => gettextrs::gettext(
+        Kind::ProcessorDiagnostic => gettext(
             "A battery of many small tests, each for a group of instructions. Less heat than the other tests, and the most detailed error reports: the failing test, the expected and the actual value.",
         ),
-        Kind::Memory => gettextrs::gettext(
+        Kind::Memory => gettext(
             "Eight pattern tests over most of the free memory, in rounds. An error reports the address and the bits that differed. The test cannot tell which module holds that address.",
         ),
-        Kind::Cooling => gettextrs::gettext(
+        Kind::Cooling => gettext(
             "The hottest load on every logical CPU until the slowest temperature stops rising. Under full load a processor reaches one of three limits within seconds, so the result names the limit and what the processor sustained there, not a maximum temperature. It also checks its computations.",
         ),
-        Kind::ProcessorAndMemory => gettextrs::gettext(
+        Kind::ProcessorAndMemory => gettext(
             "The processor test with large computations, next to the memory test. For a machine that fails only when everything is hot.",
         ),
     }
@@ -195,7 +204,7 @@ pub(crate) fn opendcdiag_name(versions: &EngineVersions) -> String {
 
 /// The memory engine without its version: "Cautes memory engine".
 pub(crate) fn memory_engine() -> String {
-    gettextrs::gettext("Cautes memory engine")
+    gettext("Cautes memory engine")
 }
 
 /// The memory engine by its version: "Cautes memory engine 1.0.0".
@@ -220,10 +229,22 @@ pub(crate) const fn build(build: MlucasBuild) -> &'static str {
 /// An instruction set's name: "AVX2"; "Automatic" for the processor's choice.
 pub(crate) fn instruction_set(set: InstructionSet) -> String {
     match set {
-        InstructionSet::Automatic => gettextrs::gettext("Automatic"),
+        // Translators: the choice of the instruction set: the widest this processor has.
+        InstructionSet::Automatic => gettext("Automatic"),
         InstructionSet::Sse2 => "SSE2".to_owned(),
         InstructionSet::Avx2 => "AVX2".to_owned(),
         InstructionSet::Avx512 => "AVX-512".to_owned(),
+    }
+}
+
+/// The title of a run as it is shown. Its record keeps it in English (`stored`): the title of a test
+/// and of a built-in sequence is translated, the name of a sequence of the user's is theirs. A record
+/// from before the origin was kept does not tell the two apart, so its title stays as it is.
+pub(crate) fn run_title(origin: Option<Origin>, stored: &str) -> String {
+    match origin {
+        Some(Origin::Test(kind)) => title(kind),
+        Some(Origin::BuiltIn(built_in)) => super::sequences::name(&built_in.sequence()),
+        Some(Origin::Sequence) | None => stored.to_owned(),
     }
 }
 
@@ -238,41 +259,33 @@ pub(crate) fn unavailable(reason: &Unavailable) -> String {
         ),
         Unavailable::DiagnosticFlags { missing } => {
             if missing.iter().any(|flag| flag == "avx2") {
-                gettextrs::gettext(
-                    "Needs a 64-bit x86 processor with AVX2. This one has SSE2 only.",
-                )
+                gettext("Needs a 64-bit x86 processor with AVX2. This one has SSE2 only.")
             } else {
                 let flags: Vec<String> = missing.iter().map(|flag| flag.to_uppercase()).collect();
                 gettext_f(
                     // Translators: {flags} are instruction set extensions, as in "FMA, BMI2".
                     "Needs a 64-bit x86 processor with AVX2. This one lacks {flags}.",
-                    &[("flags", &flags.join(", "))],
+                    &[("flags", &format::commas(&flags))],
                 )
             }
         }
-        Unavailable::DiagnosticNotX86 => gettextrs::gettext(
-            "Needs a 64-bit x86 processor with AVX2. This one is not an x86 processor.",
-        ),
-        Unavailable::ProcessorUnknown => {
-            gettextrs::gettext("The processor could not be identified.")
+        Unavailable::DiagnosticNotX86 => {
+            gettext("Needs a 64-bit x86 processor with AVX2. This one is not an x86 processor.")
         }
-        Unavailable::NoMlucasBuild => {
-            gettextrs::gettext("No build of Mlucas runs on this processor.")
-        }
+        Unavailable::ProcessorUnknown => gettext("The processor could not be identified."),
+        Unavailable::NoMlucasBuild => gettext("No build of Mlucas runs on this processor."),
         Unavailable::InstructionSetMissing(set) => gettext_f(
             // Translators: {set} is an instruction set, as in "AVX-512".
             "This processor has no {set}.",
             &[("set", &instruction_set(*set))],
         ),
         Unavailable::NoTemperatureSensor => {
-            gettextrs::gettext("Needs a processor temperature sensor, and this machine has none.")
+            gettext("Needs a processor temperature sensor, and this machine has none.")
         }
-        Unavailable::TopologyUnknown => gettextrs::gettext("The logical CPUs could not be read."),
-        Unavailable::NoCpus => {
-            gettextrs::gettext("None of the chosen logical CPUs is available to Cautes.")
-        }
-        Unavailable::MemoryUnknown => gettextrs::gettext("The free memory could not be read."),
-        Unavailable::LittleMemory => gettextrs::gettext("Too little memory is free to test."),
+        Unavailable::TopologyUnknown => gettext("The logical CPUs could not be read."),
+        Unavailable::NoCpus => gettext("None of the chosen logical CPUs is available to Cautes."),
+        Unavailable::MemoryUnknown => gettext("The free memory could not be read."),
+        Unavailable::LittleMemory => gettext("Too little memory is free to test."),
     }
 }
 
@@ -281,7 +294,9 @@ fn engine_name(engine: Engine) -> String {
     match engine {
         Engine::Mlucas(_) => "Mlucas".to_owned(),
         Engine::OpenDcDiag => "OpenDCDiag".to_owned(),
-        Engine::Ramtest => gettextrs::gettext("Cautes memory"),
+        // Translators: the name of Cautes’s own memory test engine, as in "The Cautes memory engine
+        // is not installed".
+        Engine::Ramtest => gettext("Cautes memory"),
     }
 }
 

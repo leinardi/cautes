@@ -1600,6 +1600,8 @@ fn foreign_record(
 ) -> engine::record::Recorder {
     let info = engine::record::RunInfo {
         title: title.to_owned(),
+        // Only a sequence of the user's is shown by its stored title.
+        origin: Some(engine::record::Origin::Sequence),
         started_unix_ms,
         ..info.clone()
     };

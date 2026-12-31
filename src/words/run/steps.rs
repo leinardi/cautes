@@ -18,7 +18,7 @@
 use engine::state::{StepState, Verdict};
 
 use super::{Glyph, Tone};
-use crate::i18n::gettext_f;
+use crate::i18n::{gettext, gettext_f};
 
 /// How a step's pill looks.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -81,7 +81,7 @@ pub(crate) fn skipped_label(step: usize, title: &str) -> String {
 
 /// A skipped step's tooltip; the others have the step's summary.
 pub(crate) fn skipped_tooltip() -> String {
-    gettextrs::gettext("Skipped: not available on this machine")
+    gettext("Skipped: not available on this machine")
 }
 
 #[cfg(test)]

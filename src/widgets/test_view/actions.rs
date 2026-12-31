@@ -28,7 +28,7 @@ use gtk::{
 
 use super::TestView;
 use crate::{
-    config, sequences, settings, test_view_model::kind_at, window::Window,
+    config, i18n::gettext, sequences, settings, test_view_model::kind_at, window::Window,
     words::test_view as words,
 };
 
@@ -116,24 +116,26 @@ pub(super) fn sequence_menu(target: &str, built_in: bool) -> gio::Menu {
         item
     };
     let start = gio::Menu::new();
-    start.append_item(&item(gettextrs::gettext("Start"), "test.start-sequence"));
+    // Translators: a button (a verb): starts a test or a sequence. In the tray menu, the submenu
+    // that lists them.
+    start.append_item(&item(gettext("Start"), "test.start-sequence"));
     let others = gio::Menu::new();
     let open = if built_in {
-        gettextrs::gettext("View")
+        // Translators: a menu item (a verb): opens a built-in sequence, which cannot be changed.
+        gettext("View")
     } else {
-        gettextrs::gettext("Edit")
+        // Translators: a menu item (a verb): opens a sequence to change it.
+        gettext("Edit")
     };
     others.append_item(&item(open, "test.open-sequence"));
-    others.append_item(&item(
-        gettextrs::gettext("Duplicate"),
-        "test.duplicate-sequence",
-    ));
+    // Translators: a menu item (a verb): makes a copy of a sequence.
+    others.append_item(&item(gettext("Duplicate"), "test.duplicate-sequence"));
     let delete = if built_in {
         DELETE_BUILT_IN
     } else {
         "test.delete-sequence"
     };
-    others.append_item(&item(gettextrs::gettext("Delete"), delete));
+    others.append_item(&item(gettext("Delete"), delete));
     let menu = gio::Menu::new();
     menu.append_section(None, &start);
     menu.append_section(None, &others);
@@ -331,8 +333,8 @@ impl TestView {
             Some(&words::delete_body()),
         );
         alert.add_responses(&[
-            ("cancel", &gettextrs::gettext("Cancel")),
-            ("delete", &gettextrs::gettext("Delete")),
+            ("cancel", &gettext("Cancel")),
+            ("delete", &gettext("Delete")),
         ]);
         alert.set_response_appearance("delete", adw::ResponseAppearance::Destructive);
         alert.set_default_response(Some("cancel"));

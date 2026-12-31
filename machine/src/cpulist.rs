@@ -33,6 +33,14 @@ pub struct ParseCpuListError {
     list: String,
 }
 
+impl ParseCpuListError {
+    /// The text that is not a CPU list.
+    #[must_use]
+    pub fn list(&self) -> &str {
+        &self.list
+    }
+}
+
 impl CpuList {
     /// The number of CPUs in the list.
     #[must_use]

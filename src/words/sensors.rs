@@ -18,18 +18,18 @@
 use std::time::Duration;
 
 use crate::{
-    i18n::{gettext_f, ngettext_f},
+    i18n::{gettext, gettext_f, join_sentences, ngettext_f, pgettext},
     words::format,
 };
 
 /// The empty state's title.
 pub(crate) fn empty_title() -> String {
-    gettextrs::gettext("No Sensors on This Machine")
+    gettext("No Sensors on This Machine")
 }
 
 /// The empty state's description.
 pub(crate) fn empty_description() -> String {
-    gettextrs::gettext(
+    gettext(
         "The system exposes no temperature, fan, voltage or power sensor here, which is usual in a virtual machine. Tests still run, and still check every result. If this machine should have sensors, a support report helps find out why it shows none.",
     )
 }
@@ -92,17 +92,17 @@ pub(crate) fn numbered_device(title: &str, number: u32) -> String {
 
 /// The group of the derived power.
 pub(crate) fn derived_group() -> String {
-    gettextrs::gettext("Derived")
+    gettext("Derived")
 }
 
 /// The derived power group's caption.
 pub(crate) fn derived_caption() -> String {
-    gettextrs::gettext("Set up by you · 1 value")
+    gettext("Set up by you · 1 value")
 }
 
 /// The derived power's own name.
 pub(crate) fn derived_power() -> String {
-    gettextrs::gettext("Derived power")
+    gettext("Derived power")
 }
 
 /// The part of a subtitle that names a renamed sensor's original name.
@@ -112,7 +112,7 @@ pub(crate) fn renamed_from(original: &str) -> String {
 
 /// The part of a subtitle of a sensor the driver gives no label.
 pub(crate) fn no_label() -> String {
-    gettextrs::gettext("no label from the driver")
+    gettext("no label from the driver")
 }
 
 /// The part of a subtitle of a sensor whose reported limit was discarded.
@@ -136,8 +136,8 @@ pub(crate) fn labelled_input(name: &str, input: &str) -> String {
 /// An input of the derived power without a label: "fan1 of graphics card".
 pub(crate) fn bare_input(input: &str, device: &str) -> String {
     gettext_f(
-        // Translators: a sensor without a label, by its file name and its device's title in lower
-        // case, as in "fan1 of graphics card".
+        // Translators: a sensor without a label, by its file name and its device, as in "fan1 of
+        // graphics card".
         "{input} of {device}",
         &[("input", input), ("device", device)],
     )
@@ -150,32 +150,34 @@ pub(crate) fn joined(parts: &[String]) -> String {
 
 /// A sensor present without a value.
 pub(crate) fn no_value_now() -> String {
-    gettextrs::gettext("No value right now")
+    gettext("No value right now")
 }
 
 /// Its tooltip.
 pub(crate) fn no_value_tooltip() -> String {
-    gettextrs::gettext("The sensor is present but reports nothing right now")
+    gettext("The sensor is present but reports nothing right now")
 }
 
 /// A limit's tooltip.
 pub(crate) fn limit_tooltip() -> String {
-    gettextrs::gettext("Reported by the sensor")
+    gettext("Reported by the sensor")
 }
 
 /// A sensor without a limit.
 pub(crate) fn no_limit() -> String {
-    gettextrs::gettext("None")
+    pgettext("no limit", "None")
 }
 
 /// Its tooltip.
 pub(crate) fn no_limit_tooltip() -> String {
-    gettextrs::gettext("The sensor reports no limit")
+    gettext("The sensor reports no limit")
 }
 
 /// A discarded limit.
 pub(crate) fn discarded() -> String {
-    gettextrs::gettext("Discarded")
+    // Translators: the limit a sensor reports is not plausible, so Cautes does not use it. Agrees
+    // with "limit".
+    gettext("Discarded")
 }
 
 /// Its tooltip.
@@ -188,7 +190,7 @@ pub(crate) fn discarded_tooltip(raw: &str) -> String {
 
 /// The tooltip of a row Cautes cannot tell from another.
 pub(crate) fn ambiguous() -> String {
-    gettextrs::gettext(
+    gettext(
         "Two devices of this driver give this sensor the same name, so Cautes cannot rename, hide or pin it",
     )
 }
@@ -203,6 +205,7 @@ pub(crate) fn narrow_line(range: Option<(&str, &str)>, limit: Option<&str>) -> S
     });
     match (range, limit) {
         (Some(range), Some(limit)) => gettext_f(
+            // Translators: {range} is like "Min 43.8 °C · max 44.2 °C".
             "{range} · limit {limit}",
             &[("range", &range), ("limit", limit)],
         ),
@@ -224,54 +227,53 @@ pub(crate) fn fans_at_zero(count: u64) -> String {
 
 /// Its caption.
 pub(crate) fn fans_at_zero_caption() -> String {
-    gettextrs::gettext("Nothing is connected to them, or the fan is stopped.")
+    gettext("Nothing is connected to them, or the fan is stopped.")
 }
 
 /// Its button: "Show" while closed, "Hide" while open.
 pub(crate) fn fans_button(open: bool) -> String {
     if open {
-        gettextrs::gettext("Hide")
+        // Translators: a button or a menu item (a verb).
+        gettext("Hide")
     } else {
-        gettextrs::gettext("Show")
+        gettext("Show")
     }
 }
 
 /// The pin's tooltip.
 pub(crate) fn pin_tooltip(pinned: bool) -> String {
     if pinned {
-        gettextrs::gettext("Unpin")
+        // Translators: the button that removes a sensor from the pinned graphs.
+        gettext("Unpin")
     } else {
-        gettextrs::gettext("Pin: graph it here and in the live view of a test")
+        gettext("Pin: graph it here and in the live view of a test")
     }
 }
 
 /// The menu's "Hide" or "Show".
 pub(crate) fn hide_item(hidden: bool) -> String {
     if hidden {
-        gettextrs::gettext("Show")
+        gettext("Show")
     } else {
-        gettextrs::gettext("Hide")
+        gettext("Hide")
     }
 }
 
 /// The toast of a hide.
 pub(crate) fn hidden_toast(unpinned: bool) -> String {
     if unpinned {
-        gettextrs::gettext("Sensor hidden and unpinned")
+        gettext("Sensor hidden and unpinned")
     } else {
-        gettextrs::gettext("Sensor hidden")
+        gettext("Sensor hidden")
     }
 }
 
-/// The body of the rename dialog: `original` is the driver's label or the input name.
+/// The body of the rename dialog: `original` is the driver's label or the input name, `device` the
+/// device as a sentence names it.
 pub(crate) fn rename_body(original: &str, input: &str, device: &str) -> String {
     gettext_f(
         "The driver calls it “{name}” ({input} of {device}). The new name is used everywhere in Cautes. Leave it empty to restore the driver’s name.",
-        &[
-            ("name", original),
-            ("input", input),
-            ("device", &device.to_lowercase()),
-        ],
+        &[("name", original), ("input", input), ("device", device)],
     )
 }
 
@@ -294,12 +296,12 @@ pub(crate) fn panel_title(name: &str, device: &str) -> String {
 
 /// A pinned panel of a sensor without a value now.
 pub(crate) fn panel_no_value_now() -> String {
-    gettextrs::gettext("This sensor has no value right now")
+    gettext("This sensor has no value right now")
 }
 
 /// A pinned panel without a value in the time shown.
 pub(crate) fn panel_no_value() -> String {
-    gettextrs::gettext("No value in this time")
+    gettext("No value in this time")
 }
 
 /// How far back the pinned graph goes (ui.md, "Pinned sensors card"): one setting for every
@@ -351,16 +353,17 @@ impl PinnedRange {
 /// A choice of the pinned graph's switch: "5 Minutes", "30 Minutes", "1 Hour".
 pub(crate) fn pinned_range(range: PinnedRange) -> String {
     match range {
-        PinnedRange::FiveMinutes => gettextrs::gettext("5 Minutes"),
-        PinnedRange::ThirtyMinutes => gettextrs::gettext("30 Minutes"),
-        PinnedRange::OneHour => gettextrs::gettext("1 Hour"),
+        PinnedRange::FiveMinutes => gettext("5 Minutes"),
+        PinnedRange::ThirtyMinutes => gettext("30 Minutes"),
+        PinnedRange::OneHour => gettext("1 Hour"),
     }
 }
 
 /// The labels of the time axis, newest first: "now", "−1 min", "−30 min", "−1 h".
 pub(crate) fn axis_label(minutes: u64) -> String {
     if minutes == 0 {
-        gettextrs::gettext("now")
+        // Translators: the right end of a graph’s time axis: the present moment.
+        gettext("now")
     } else if minutes.is_multiple_of(60) {
         gettext_f(
             // Translators: hours before now on the time axis, as in "−1 h".
@@ -380,7 +383,7 @@ pub(crate) fn axis_label(minutes: u64) -> String {
 /// ten seconds.
 pub(crate) fn readout_title(ago: Duration, about: bool) -> String {
     if ago.is_zero() {
-        gettextrs::gettext("Now")
+        gettext("Now")
     } else if about {
         gettext_f(
             // Translators: the time of a point of the pinned graph that stands for ten seconds.
@@ -394,17 +397,18 @@ pub(crate) fn readout_title(ago: Duration, about: bool) -> String {
 
 /// A missing value in the readout.
 pub(crate) fn readout_no_value() -> String {
-    gettextrs::gettext("No value")
+    gettext("No value")
 }
 
 /// The readout's value where Cautes was not open.
 pub(crate) fn readout_not_recorded() -> String {
-    gettextrs::gettext("Not recorded")
+    // Translators: no value was recorded at this moment of the graph.
+    gettext("Not recorded")
 }
 
 /// The readout's note where Cautes was not open.
 pub(crate) fn readout_not_open() -> String {
-    gettextrs::gettext("Cautes was not open")
+    gettext("Cautes was not open")
 }
 
 /// The readout's note where a point stands for ten seconds.
@@ -426,16 +430,16 @@ pub(crate) fn readout_range(low: &str, high: &str) -> String {
 
 /// The label of the time before Cautes was open, on the graph.
 pub(crate) fn not_recorded_label() -> String {
-    gettextrs::gettext("Not recorded: Cautes was not open")
+    gettext("Not recorded: Cautes was not open")
 }
 
 /// The caption under the pinned graph: the range, the time not recorded, the points of ten
 /// seconds, and where else the pinned sensors appear.
 pub(crate) fn pinned_caption(range: PinnedRange, recorded: Duration) -> String {
     let mut sentences = vec![match range {
-        PinnedRange::FiveMinutes => gettextrs::gettext("The last 5 minutes."),
-        PinnedRange::ThirtyMinutes => gettextrs::gettext("The last 30 minutes."),
-        PinnedRange::OneHour => gettextrs::gettext("The last hour."),
+        PinnedRange::FiveMinutes => gettext("The last 5 minutes."),
+        PinnedRange::ThirtyMinutes => gettext("The last 30 minutes."),
+        PinnedRange::OneHour => gettext("The last hour."),
     }];
     let missing = range.span().saturating_sub(recorded);
     if !missing.is_zero() {
@@ -458,10 +462,10 @@ pub(crate) fn pinned_caption(range: PinnedRange, recorded: Duration) -> String {
             &[("seconds", &crate::sensor_feed::SPAN.to_string())],
         ));
     }
-    sentences.push(gettextrs::gettext(
+    sentences.push(gettext(
         "Pinned sensors also appear in the live view of a test.",
     ));
-    sentences.join(" ")
+    join_sentences(sentences)
 }
 
 /// The accessible label of the pinned drawing: the range, and how much of it is recorded.
@@ -469,13 +473,9 @@ pub(crate) fn pinned_drawing(range: PinnedRange, recorded: Duration) -> String {
     let missing = !range.span().saturating_sub(recorded).is_zero();
     let open = format::duration(recorded);
     match (range, missing) {
-        (PinnedRange::FiveMinutes, false) => {
-            gettextrs::gettext("Pinned sensors over the last 5 minutes")
-        }
-        (PinnedRange::ThirtyMinutes, false) => {
-            gettextrs::gettext("Pinned sensors over the last 30 minutes")
-        }
-        (PinnedRange::OneHour, false) => gettextrs::gettext("Pinned sensors over the last hour"),
+        (PinnedRange::FiveMinutes, false) => gettext("Pinned sensors over the last 5 minutes"),
+        (PinnedRange::ThirtyMinutes, false) => gettext("Pinned sensors over the last 30 minutes"),
+        (PinnedRange::OneHour, false) => gettext("Pinned sensors over the last hour"),
         (PinnedRange::FiveMinutes, true) => gettext_f(
             "Pinned sensors over the last 5 minutes, recorded for the last {duration}",
             &[("duration", &open)],
@@ -525,11 +525,9 @@ pub(crate) fn axis_watts(watts: f64) -> String {
 /// The note under the map.
 pub(crate) fn map_note(clocks: bool, core_temperatures: bool) -> String {
     match (clocks, core_temperatures) {
-        (false, _) => gettextrs::gettext("This machine exposes no clock information."),
-        (true, true) => {
-            gettextrs::gettext("Clock of every logical CPU in GHz, temperature per core.")
-        }
-        (true, false) => gettextrs::gettext("Clock of every logical CPU in GHz."),
+        (false, _) => gettext("This machine exposes no clock information."),
+        (true, true) => gettext("Clock of every logical CPU in GHz, temperature per core."),
+        (true, false) => gettext("Clock of every logical CPU in GHz."),
     }
 }
 
@@ -566,12 +564,16 @@ pub(crate) fn cell_tooltip(
 /// The label of a fact of the Processor card.
 pub(crate) fn fact_label(fact: Fact) -> String {
     match fact {
-        Fact::FrequencyDriver => gettextrs::gettext("Frequency driver"),
-        Fact::PowerMode => gettextrs::gettext("Power mode"),
-        Fact::Battery => gettextrs::gettext("Battery"),
-        Fact::Throttling => gettextrs::gettext("Throttling"),
-        Fact::MachineChecks => gettextrs::gettext("Machine checks"),
-        Fact::MemoryErrors => gettextrs::gettext("Memory errors"),
+        Fact::FrequencyDriver => gettext("Frequency driver"),
+        // Translators: the power profile of the system, such as "Balanced".
+        Fact::PowerMode => gettext("Power mode"),
+        // Translators: a laptop’s battery.
+        Fact::Battery => gettext("Battery"),
+        Fact::Throttling => gettext("Throttling"),
+        // Translators: the number of errors the processor has reported to the kernel.
+        Fact::MachineChecks => gettext("Machine checks"),
+        // Translators: the number of memory errors the system has reported.
+        Fact::MemoryErrors => gettext("Memory errors"),
     }
 }
 
@@ -594,12 +596,13 @@ pub(crate) enum Fact {
 
 /// The frequency driver where the machine does not tell it.
 pub(crate) fn not_exposed() -> String {
-    gettextrs::gettext("Not exposed in this virtual machine")
+    gettext("Not exposed in this virtual machine")
 }
 
 /// The power mode while the power saver is on.
 pub(crate) fn power_saver() -> String {
-    gettextrs::gettext("Power Saver")
+    // Translators: the name of the power profile that saves energy.
+    gettext("Power Saver")
 }
 
 /// What a battery is doing.
@@ -625,10 +628,12 @@ pub(crate) fn battery(state: BatteryState, capacity: Option<u8>, mains: bool) ->
         BatteryState::Charging => gettext_f("Charging, {n} %", &[("n", percent)]),
         BatteryState::Discharging => gettext_f("Discharging, {n} %", &[("n", percent)]),
         BatteryState::NotCharging => gettext_f("Not charging, {n} %", &[("n", percent)]),
-        BatteryState::Full => gettextrs::gettext("Full"),
+        // Translators: the state of a battery: fully charged.
+        BatteryState::Full => gettext("Full"),
         BatteryState::Unknown => gettext_f("{n} %", &[("n", percent)]),
     };
     if mains {
+        // Translators: {state} is the state of the battery, as in "Charging, 84 %".
         gettext_f("{state} · on mains power", &[("state", &text)])
     } else {
         text
@@ -647,39 +652,41 @@ pub(crate) fn throttling(events: u64) -> String {
 
 /// A count since boot: "0 since boot".
 pub(crate) fn since_boot(count: u64) -> String {
+    // Translators: how many times since the machine started.
     gettext_f("{n} since boot", &[("n", &format::integer(count))])
 }
 
 /// Machine checks where they are not counted.
 pub(crate) fn machine_checks_not_counted() -> String {
-    gettextrs::gettext("Not counted on this machine")
+    gettext("Not counted on this machine")
 }
 
 /// Memory errors where they are not reported.
 pub(crate) fn memory_errors_not_reported() -> String {
-    gettextrs::gettext("Not reported by this machine")
+    gettext("Not reported by this machine")
 }
 
 /// The heading of the row that offers derived power.
 pub(crate) fn power_not_measured() -> String {
-    gettextrs::gettext("Power: Not Measured")
+    gettext("Power: Not Measured")
 }
 
 /// Its caption.
 pub(crate) fn derived_offer() -> String {
-    gettextrs::gettext(
+    gettext(
         "This machine has no power sensor. If you know which current and voltage sensors belong to the processor’s regulator, Cautes can show their product.",
     )
 }
 
 /// The toast of a reset of the statistics.
 pub(crate) fn statistics_reset() -> String {
-    gettextrs::gettext("Statistics reset")
+    // Translators: a toast: the minimum, average and maximum of every sensor start again.
+    gettext("Statistics reset")
 }
 
 /// The toast of the derived power set up.
 pub(crate) fn derived_set_up() -> String {
-    gettextrs::gettext("Derived power set up")
+    gettext("Derived power set up")
 }
 
 /// An item of the Derived Power dialog's lists: "CPU Core Voltage (in0) · 1.387 V".
@@ -699,7 +706,7 @@ pub(crate) fn derived_now(power: &str, current: &str, voltage: &str) -> String {
 
 /// The toast of the derived power turned off.
 pub(crate) fn derived_off() -> String {
-    gettextrs::gettext("Derived power turned off")
+    gettext("Derived power turned off")
 }
 
 #[cfg(test)]
@@ -742,7 +749,7 @@ mod tests {
         assert_eq!(fans_at_zero(1), "1 fan input reads 0 RPM");
         assert_eq!(fans_at_zero(6), "6 fan inputs read 0 RPM");
         assert_eq!(
-            rename_body("Water In", "temp7", "Motherboard"),
+            rename_body("Water In", "temp7", "motherboard"),
             "The driver calls it “Water In” (temp7 of motherboard). The new name is used everywhere in Cautes. Leave it empty to restore the driver’s name."
         );
     }

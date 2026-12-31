@@ -172,3 +172,35 @@ fn the_dialog_s_words_and_the_file_name() {
         "cautes-result-2026-11-30.json"
     );
 }
+
+/// The columns count what the text takes on screen, and a label wider than its column keeps its
+/// distance from the value.
+#[test]
+fn wide_characters_and_long_labels_line_up() {
+    let mut run = run();
+    run.sensors[0].name = "处理器温度".to_owned();
+    run.sensors[1].name = "风扇".to_owned();
+    run.errors[0].details = Details::Labelled(vec![
+        ("Unterschiedliche Bits....".to_owned(), "bit 14".to_owned()),
+        ("地址".to_owned(), "0x7f3a5c2e1040".to_owned()),
+    ]);
+    let text = text(&run, Privacy::default(), "1.0.0");
+    let column = |before: &str, value: &str| {
+        let line = text
+            .lines()
+            .find(|line| line.trim_start().starts_with(before))
+            .unwrap_or_else(|| panic!("no line {before}: {text}"));
+        display_width(&line[..line.find(value).expect("the value")])
+    };
+    assert_eq!(column("处理器温度", "1"), column("风扇", "3,264"), "{text}");
+    assert_eq!(column("处理器温度", "1"), 2 + 10 + SENSOR_GAP, "{text}");
+    assert_eq!(column("Unterschiedliche", "bit 14"), 4 + 25 + 1, "{text}");
+    assert_eq!(column("地址", "0x7f"), 4 + 25 + 1, "{text}");
+}
+
+#[test]
+fn a_line_has_one_full_stop() {
+    assert_eq!(full_stop("An error"), "An error.");
+    assert_eq!(full_stop("An error."), "An error.");
+    assert_eq!(full_stop("一个错误。"), "一个错误。");
+}

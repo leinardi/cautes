@@ -33,10 +33,12 @@ use gtk::{
 
 use super::TestView;
 use crate::{
-    config, settings,
+    config,
+    i18n::gettext,
+    settings,
     start::{self, Prepared, StartInput},
     time,
-    words::{sequences as sequence_words, warnings as words},
+    words::{kinds, warnings as words},
 };
 
 /// What a start runs, and whether it asks first.
@@ -226,12 +228,7 @@ impl TestView {
         let running = prepared.already_running();
         let quick_check =
             prepared.request.origin == engine::record::Origin::BuiltIn(BuiltIn::QuickCheck);
-        let name = match prepared.request.origin {
-            engine::record::Origin::BuiltIn(built_in) => sequence_words::name(&built_in.sequence()),
-            engine::record::Origin::Sequence | engine::record::Origin::Test(_) => {
-                prepared.request.title.clone()
-            }
-        };
+        let name = kinds::run_title(Some(prepared.request.origin), &prepared.request.title);
         let alert = adw::AlertDialog::new(
             Some(&words::start_heading(quick_check, &name)),
             Some(&words::start_body(running)),
@@ -252,8 +249,8 @@ impl TestView {
         }
         alert.set_extra_child(Some(&list));
         alert.add_responses(&[
-            ("cancel", &gettextrs::gettext("Cancel")),
-            ("start", &gettextrs::gettext("Start Anyway")),
+            ("cancel", &gettext("Cancel")),
+            ("start", &gettext("Start Anyway")),
         ]);
         alert.set_response_appearance("start", adw::ResponseAppearance::Suggested);
         alert.set_response_enabled("start", !running);

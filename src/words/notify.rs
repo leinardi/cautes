@@ -19,13 +19,13 @@
 use engine::state::AbortReason;
 
 use crate::{
-    i18n::{gettext_f, ngettext_f},
+    i18n::{gettext, gettext_f, ngettext_f},
     words::{format, run::verdict},
 };
 
 /// "Cautes Keeps Testing".
 pub(crate) fn keeps_testing_title() -> String {
-    gettextrs::gettext("Cautes Keeps Testing")
+    gettext("Cautes Keeps Testing")
 }
 
 /// The body of "Cautes Keeps Testing".
@@ -49,7 +49,8 @@ pub(crate) fn error_found_on_core(core: u32) -> String {
 
 /// The first error's title for a memory error or one reported by the kernel.
 pub(crate) fn error_found() -> String {
-    gettextrs::gettext("Error Found")
+    // Translators: the title of a notification.
+    gettext("Error Found")
 }
 
 /// What the run does after its first error.
@@ -69,12 +70,10 @@ pub(crate) enum AfterError {
 /// failing core."
 pub(crate) fn first_error_body(short: &str, after: AfterError) -> String {
     let after = match after {
-        AfterError::Stops => gettextrs::gettext("The test stops."),
-        AfterError::Processor => {
-            gettextrs::gettext("The test continues, to find every failing core.")
-        }
-        AfterError::Memory => gettextrs::gettext("The test goes on, to count every error."),
-        AfterError::Kernel => gettextrs::gettext("The test continues."),
+        AfterError::Stops => gettext("The test stops."),
+        AfterError::Processor => gettext("The test continues, to find every failing core."),
+        AfterError::Memory => gettext("The test goes on, to count every error."),
+        AfterError::Kernel => gettext("The test continues."),
     };
     gettext_f(
         // Translators: the body of a run's first error: the error's short text, then what the run
@@ -86,12 +85,14 @@ pub(crate) fn first_error_body(short: &str, after: AfterError) -> String {
 
 /// "Test Passed".
 pub(crate) fn passed() -> String {
-    gettextrs::gettext("Test Passed")
+    // Translators: the title of a notification.
+    gettext("Test Passed")
 }
 
 /// "Test Stopped".
 pub(crate) fn stopped() -> String {
-    gettextrs::gettext("Test Stopped")
+    // Translators: the title of a notification.
+    gettext("Test Stopped")
 }
 
 /// "Test Failed: 1 Error", "Test Failed: 3 Errors".
@@ -126,10 +127,11 @@ pub(crate) fn end_body(title: &str, sentence: &str) -> String {
 
 /// The button "Show".
 pub(crate) fn show() -> String {
-    gettextrs::gettext("Show")
+    // Translators: a button or a menu item (a verb): shows what is hidden, or Cautes’s window.
+    gettext("Show")
 }
 
 /// The button "Stop Test".
 pub(crate) fn stop_test() -> String {
-    gettextrs::gettext("Stop Test")
+    gettext("Stop Test")
 }

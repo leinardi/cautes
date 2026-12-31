@@ -21,7 +21,10 @@ use machine::sensors::{Channel, ChannelKind, SensorId, Sensors};
 
 use crate::{
     sensor_settings::SensorSettings,
-    words::{sensors as words, setup::device_title},
+    words::{
+        sensors as words,
+        setup::{device_in_sentence, device_title},
+    },
 };
 
 /// A sensor as a snapshot names it.
@@ -39,6 +42,8 @@ pub(crate) struct Named {
     pub(crate) input: String,
     /// Its device's title: "Motherboard".
     pub(crate) device: String,
+    /// The same inside a sentence: "motherboard".
+    pub(crate) device_in_sentence: String,
 }
 
 impl Named {
@@ -52,6 +57,7 @@ impl Named {
                 labelled: channel.label.value().is_some(),
                 input: channel.input_name(),
                 device: device_title(driver),
+                device_in_sentence: device_in_sentence(driver),
             },
             None => Self {
                 id: id.clone(),
@@ -60,6 +66,7 @@ impl Named {
                 labelled: false,
                 input: id.channel.clone(),
                 device: device_title(&id.driver),
+                device_in_sentence: device_in_sentence(&id.driver),
             },
         }
     }
@@ -81,7 +88,7 @@ impl Named {
         if self.labelled {
             words::labelled_input(&self.name, &self.input)
         } else {
-            words::bare_input(&self.input, &self.device.to_lowercase())
+            words::bare_input(&self.input, &self.device_in_sentence)
         }
     }
 }
@@ -127,6 +134,7 @@ mod tests {
             labelled: true,
             input: "in0".to_owned(),
             device: "Motherboard".to_owned(),
+            device_in_sentence: "motherboard".to_owned(),
         };
         assert_eq!(labelled.input_text(), "CPU Core Voltage (in0)");
         let bare = Named {
@@ -134,6 +142,7 @@ mod tests {
             labelled: false,
             input: "fan1".to_owned(),
             device: "Graphics card".to_owned(),
+            device_in_sentence: "graphics card".to_owned(),
             ..labelled.clone()
         };
         assert_eq!(bare.input_text(), "fan1 of graphics card");

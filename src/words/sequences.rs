@@ -24,16 +24,20 @@ use engine::{
 };
 
 use crate::{
-    i18n::{gettext_f, ngettext_f},
+    i18n::{gettext, gettext_f, join_sentences, ngettext_f},
     words::{format, kinds},
 };
 
 /// The sequence's name: a built-in one's translated, the user's as they wrote it.
 pub(crate) fn name(sequence: &Sequence) -> String {
     match sequence.built_in() {
-        Some(BuiltIn::QuickCheck) => gettextrs::gettext("Quick Check"),
-        Some(BuiltIn::Overnight) => gettextrs::gettext("Overnight"),
-        Some(BuiltIn::UndervoltCheck) => gettextrs::gettext("Undervolt Check"),
+        // Translators: the name of a built-in sequence.
+        Some(BuiltIn::QuickCheck) => gettext("Quick Check"),
+        // Translators: the name of a built-in sequence that runs for a night.
+        Some(BuiltIn::Overnight) => gettext("Overnight"),
+        // Translators: the name of a built-in sequence for a processor that runs at a lower voltage
+        // than its maker set.
+        Some(BuiltIn::UndervoltCheck) => gettext("Undervolt Check"),
         None => sequence.name().to_owned(),
     }
 }
@@ -43,11 +47,12 @@ pub(crate) fn name(sequence: &Sequence) -> String {
 pub(crate) fn subtitle(sequence: &Sequence, estimate: &SequenceEstimate) -> String {
     let steps = steps(sequence);
     let length = if runs_nothing(sequence, estimate) {
-        gettextrs::gettext("not available on this machine")
+        gettext("not available on this machine")
     } else {
         match estimate.total {
             Some(total) => format::about(total),
-            None => gettextrs::gettext("until stopped"),
+            // Translators: how long a test runs, inside a line, as in "All Cores, until stopped".
+            None => gettext("until stopped"),
         }
     };
     if sequence.built_in().is_some() {
@@ -90,7 +95,7 @@ fn steps(sequence: &Sequence) -> String {
         .iter()
         .map(|step| kinds::title(step.kind()))
         .collect();
-    let mut steps = titles.join(&gettextrs::gettext(", "));
+    let mut steps = format::commas(&titles);
     let repeat = u64::from(sequence.repeat().get());
     if repeat > 1 {
         steps = ngettext_f(
@@ -129,7 +134,8 @@ pub(crate) fn numbered_name(name: &str, number: u32) -> String {
 
 /// The name a sequence gets when its name is left empty and it never had one (rule 19).
 pub(crate) fn fallback_name() -> String {
-    gettextrs::gettext("Sequence")
+    // Translators: the name a sequence gets when you give it none.
+    gettext("Sequence")
 }
 
 /// The fixed times a step's summary names in hours: the 1 and 8 of the row "Run".
@@ -187,7 +193,8 @@ pub(crate) fn length(test: &Test) -> String {
             "Until the temperatures settle, at most {maximum} min",
             &[("maximum", &maximum.get().to_string())],
         ),
-        (_, Length::UntilStopped) => gettextrs::gettext("Until stopped"),
+        // Translators: a choice of how long a test runs: until you stop it.
+        (_, Length::UntilStopped) => gettext("Until stopped"),
         (_, Length::Rounds(rounds)) => {
             let rounds = u64::from(rounds.get());
             ngettext_f(
@@ -245,18 +252,18 @@ pub(crate) fn step_caption(summary: &str, estimate: Option<Duration>) -> String 
 
 /// The caption of a step whose test is unavailable here.
 pub(crate) fn step_skipped() -> String {
-    gettextrs::gettext("Not available on this machine: skipped")
+    gettext("Not available on this machine: skipped")
 }
 
 /// The total line of the sequence page (ui.md 1429 to 1435): "About 2 h 04 min in all, 2 times
 /// through. One step is skipped on this machine."
 pub(crate) fn total(sequence: &Sequence, estimate: &SequenceEstimate) -> String {
     if runs_nothing(sequence, estimate) {
-        return gettextrs::gettext("No step of this sequence can run on this machine.");
+        return gettext("No step of this sequence can run on this machine.");
     }
     let repeat = u64::from(sequence.repeat().get());
     let line = match estimate.total {
-        None => gettextrs::gettext("Runs until stopped: the last step has no end."),
+        None => gettext("Runs until stopped: the last step has no end."),
         Some(total) if repeat > 1 => ngettext_f(
             "About {estimate} in all, {n} time through.",
             "About {estimate} in all, {n} times through.",
@@ -283,11 +290,7 @@ pub(crate) fn total(sequence: &Sequence, estimate: &SequenceEstimate) -> String 
         skipped,
         &[("n", &skipped.to_string())],
     );
-    gettext_f(
-        // Translators: two sentences of the total line, one after the other.
-        "{first} {second}",
-        &[("first", &line), ("second", &note)],
-    )
+    join_sentences([line, note])
 }
 
 #[cfg(test)]

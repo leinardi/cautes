@@ -26,7 +26,7 @@ use machine::sensors::ChannelKind;
 
 use super::{ghz, temperature, temperature_short};
 use crate::{
-    i18n::{gettext_f, ngettext_f},
+    i18n::{gettext, gettext_f, join_sentences, ngettext_f, pgettext},
     words::{
         format::{self, TemperatureUnit},
         setup,
@@ -41,12 +41,14 @@ const TIB_FROM_GIB: u64 = 1024;
 
 /// The memory card's heading.
 pub(crate) fn memory_heading() -> String {
-    gettextrs::gettext("Memory Test")
+    // Translators: the heading of the card about the memory test while it runs.
+    gettext("Memory Test")
 }
 
 /// Over the bar while the memory is taken: "Taken 15.0 GiB of 30.0 GiB".
 pub(crate) fn taken(taken: u64, size: u64) -> String {
     gettext_f(
+        // Translators: the memory the test has taken so far, of the amount it wants.
         "Taken {x} of {y}",
         &[("x", &format::size(taken)), ("y", &format::size(size))],
     )
@@ -54,7 +56,7 @@ pub(crate) fn taken(taken: u64, size: u64) -> String {
 
 /// The accessible label of that bar.
 pub(crate) fn taken_bar() -> String {
-    gettextrs::gettext("Memory taken so far")
+    gettext("Memory taken so far")
 }
 
 /// The six values of the memory card.
@@ -77,12 +79,14 @@ pub(crate) enum MemoryValue {
 /// A value's dimmed label.
 pub(crate) fn memory_label(value: MemoryValue) -> String {
     match value {
-        MemoryValue::UnderTest => gettextrs::gettext("Under test"),
-        MemoryValue::Locked => gettextrs::gettext("Locked in place"),
-        MemoryValue::PatternTest => gettextrs::gettext("Pattern test"),
-        MemoryValue::Throughput => gettextrs::gettext("Throughput"),
-        MemoryValue::Errors => gettextrs::gettext("Errors"),
-        MemoryValue::System => gettextrs::gettext("System memory"),
+        // Translators: the label of the amount of memory being tested.
+        MemoryValue::UnderTest => gettext("Under test"),
+        MemoryValue::Locked => gettext("Locked in place"),
+        MemoryValue::PatternTest => gettext("Pattern test"),
+        // Translators: how much memory the test moves in a second.
+        MemoryValue::Throughput => gettext("Throughput"),
+        MemoryValue::Errors => gettext("Errors"),
+        MemoryValue::System => gettext("System memory"),
     }
 }
 
@@ -96,19 +100,19 @@ pub(crate) fn free_when_started(free: u64) -> String {
 
 /// The line under "Locked in place".
 pub(crate) fn locked_line() -> String {
-    gettextrs::gettext(
+    gettext(
         "Normal: the system lets a program lock little memory. The rest is tested all the same.",
     )
 }
 
 /// The placeholder of "Pattern test" and "Throughput" while the memory is taken.
 pub(crate) fn not_started() -> String {
-    gettextrs::gettext("Not started: taking the memory")
+    gettext("Not started: taking the memory")
 }
 
 /// "Pattern test" in Processor and Memory.
 pub(crate) fn all_eight() -> String {
-    gettextrs::gettext("All eight, in turn")
+    gettext("All eight, in turn")
 }
 
 /// "Pattern test" in Memory: "5 of 8: Block sequential"; `position` counts from 1.
@@ -154,8 +158,10 @@ pub(crate) fn moved(bytes: u64, live: bool) -> String {
         gettext_f("{value} GiB", &[("value", &format::decimal(gib(bytes), 0))])
     };
     if live {
+        // Translators: how much memory the test wrote and read until now.
         gettext_f("{amount} moved so far", &[("amount", &amount)])
     } else {
+        // Translators: how much memory the test wrote and read, as in "1.25 TiB moved".
         gettext_f("{amount} moved", &[("amount", &amount)])
     }
 }
@@ -173,7 +179,7 @@ fn gib(bytes: u64) -> f64 {
 /// "Errors": "None" or the number.
 pub(crate) fn errors(count: u64) -> String {
     if count == 0 {
-        gettextrs::gettext("None")
+        pgettext("no errors in a run", "None")
     } else {
         format::integer(count)
     }
@@ -181,7 +187,7 @@ pub(crate) fn errors(count: u64) -> String {
 
 /// The line under "Errors" when there are any.
 pub(crate) fn see_below() -> String {
-    gettextrs::gettext("See the list below")
+    gettext("See the list below")
 }
 
 /// "System memory": "27.4 GiB available".
@@ -196,9 +202,10 @@ pub(crate) fn available(kib: u64) -> String {
 /// 2.6 %". The pressure is the share of time stalled, in percent.
 pub(crate) fn swap(used_kib: u64, total_kib: u64, pressure: f64) -> String {
     let pressure = if pressure > 0.0 {
+        // Translators: how much time programs waited for memory; completes "pressure …".
         gettext_f("Some: {p} %", &[("p", &format::decimal(pressure, 1))])
     } else {
-        gettextrs::gettext("None")
+        pgettext("no memory pressure", "None")
     };
     if total_kib == 0 {
         return gettext_f("No swap · pressure {pressure}", &[("pressure", &pressure)]);
@@ -220,19 +227,21 @@ pub(crate) fn swap(used_kib: u64, total_kib: u64, pressure: f64) -> String {
 /// The package card's heading.
 pub(crate) fn package_heading(done: bool) -> String {
     if done {
-        gettextrs::gettext("Package During the Run")
+        gettext("Package During the Run")
     } else {
-        gettextrs::gettext("Package")
+        // Translators: a processor package: the chip in its socket. Not a software package.
+        gettext("Package")
     }
 }
 
 /// The label "Temperature".
 pub(crate) fn temperature_label() -> String {
-    gettextrs::gettext("Temperature")
+    gettext("Temperature")
 }
 
 /// The caption under the live temperature: "Tctl, now".
 pub(crate) fn temperature_now(sensor: &str) -> String {
+    // Translators: the value of the sensor now.
     gettext_f("{sensor}, now", &[("sensor", sensor)])
 }
 
@@ -247,12 +256,13 @@ pub(crate) fn temperature_highest(sensor: &str, average: i64, unit: TemperatureU
 
 /// The placeholder of a temperature that cannot be read.
 pub(crate) fn not_measured() -> String {
-    gettextrs::gettext("Not measured")
+    // Translators: the temperature or the power is not measured.
+    gettext("Not measured")
 }
 
 /// The sentence of a machine without a temperature sensor.
 pub(crate) fn no_temperature_sensor() -> String {
-    gettextrs::gettext("This machine has no temperature sensor.")
+    gettext("This machine has no temperature sensor.")
 }
 
 /// The low end of the temperature bar's scale: 20 °C, "20°" or "68°".
@@ -268,6 +278,7 @@ pub(crate) fn scale_high(limit: Limit, unit: TemperatureUnit) -> String {
     let value = temperature_short(limit.millidegrees, unit);
     match limit.source {
         LimitSource::Reported => gettext_f("Limit {value}", &[("value", &value)]),
+        // Translators: the temperature at which the test stops.
         LimitSource::User => gettext_f("Stop at {value}", &[("value", &value)]),
     }
 }
@@ -290,7 +301,7 @@ pub(crate) fn limit_sentence(
                 Some(Limit {
                     source: LimitSource::Reported,
                     ..
-                }) => gettextrs::gettext("The test stops there."),
+                }) => gettext("The test stops there."),
                 Some(Limit {
                     millidegrees,
                     source: LimitSource::User,
@@ -298,15 +309,15 @@ pub(crate) fn limit_sentence(
                     "The test stops at {temperature}, set in Preferences.",
                     &[("temperature", &temperature(millidegrees, unit))],
                 ),
-                None => gettextrs::gettext("The safety stop is off."),
+                None => gettext("The safety stop is off."),
             };
-            gettext_f("{limit} {then}", &[("limit", &limit), ("then", &then)])
+            join_sentences([limit, then])
         }
         (None, Some(stop)) => gettext_f(
             "This processor reports no limit. The test stops at {temperature}, set in Preferences.",
             &[("temperature", &temperature(stop.millidegrees, unit))],
         ),
-        (None, None) => gettextrs::gettext(
+        (None, None) => gettext(
             "This processor reports no limit, and none is set: only its own protection applies.",
         ),
     }
@@ -314,17 +325,19 @@ pub(crate) fn limit_sentence(
 
 /// The label "Clock".
 pub(crate) fn clock_label() -> String {
-    gettextrs::gettext("Clock")
+    // Translators: the clock frequency of the processor, never a clock that shows the time.
+    gettext("Clock")
 }
 
 /// The placeholder of a machine without clock information.
 pub(crate) fn not_known() -> String {
-    gettextrs::gettext("Not known")
+    // Translators: the clock is not known. Agrees with "clock".
+    gettext("Not known")
 }
 
 /// Its sentence.
 pub(crate) fn no_clock_information() -> String {
-    gettextrs::gettext("This machine exposes no clock information.")
+    gettext("This machine exposes no clock information.")
 }
 
 /// The clock's value: "3.70", or "2.80 / 2.00" for performance and efficiency cores.
@@ -361,15 +374,15 @@ pub(crate) const PEAK_MARGIN_KHZ: u64 = 40_000;
 
 /// The label of the clock against its peak.
 pub(crate) fn peak_label() -> String {
-    gettextrs::gettext("Clock against its peak")
+    gettext("Clock against its peak")
 }
 
 /// "At its peak" or "Below its peak".
 pub(crate) fn peak_value(clock_khz: u64, peak_khz: u64) -> String {
     if clock_khz + PEAK_MARGIN_KHZ < peak_khz {
-        gettextrs::gettext("Below its peak")
+        gettext("Below its peak")
     } else {
-        gettextrs::gettext("At its peak")
+        gettext("At its peak")
     }
 }
 
@@ -396,12 +409,15 @@ pub(crate) fn peak_line(clock_khz: u64, peak_khz: u64, done: bool) -> String {
 
 /// The label "Power" and its tag.
 pub(crate) fn power_label() -> String {
-    gettextrs::gettext("Power")
+    // Translators: electric power, in watts.
+    gettext("Power")
 }
 
 /// The tag of derived power.
 pub(crate) fn derived_tag() -> String {
-    gettextrs::gettext("Derived")
+    // Translators: electric power that Cautes computes from a current and a voltage. Agrees with
+    // "power".
+    gettext("Derived")
 }
 
 /// A power in whole watts, as the package card shows it: "162 W".
@@ -444,6 +460,9 @@ pub(crate) fn power_sensor(sensor: &str, device: &str, done: bool) -> String {
 /// `line` with ", average" on a finished run.
 fn average(line: String, done: bool) -> String {
     if done {
+        // Translators: the line under an average power, in watts. {line} says where the power
+        // comes from: a sensor, as in "Processors · Power meter", or the inputs of a derived
+        // power, as in "curr1 × in0".
         gettext_f("{line}, average", &[("line", &line)])
     } else {
         line
@@ -466,7 +485,7 @@ pub(crate) enum PowerNote {
 /// The line under "Not measured", with the hint of derived power where the board can give it.
 pub(crate) fn power_not_measured(note: PowerNote, derivable: bool) -> String {
     let sentence = match note {
-        PowerNote::NoSensor => gettextrs::gettext("This machine has no power sensor."),
+        PowerNote::NoSensor => gettext("This machine has no power sensor."),
         PowerNote::Limit(limit) => gettext_f(
             "This laptop reports its power limit ({limit}), not what it draws.",
             &[("limit", &watts(limit))],
@@ -475,7 +494,7 @@ pub(crate) fn power_not_measured(note: PowerNote, derivable: bool) -> String {
             "This laptop reports its power limits ({first}, then {then}), not what it draws.",
             &[("first", &watts(first)), ("then", &watts(then))],
         ),
-        PowerNote::NoSensors => gettextrs::gettext("No sensors on this machine."),
+        PowerNote::NoSensors => gettext("No sensors on this machine."),
     };
     if derivable {
         gettext_f(
@@ -489,12 +508,12 @@ pub(crate) fn power_not_measured(note: PowerNote, derivable: bool) -> String {
 
 /// The button that sets derived power up.
 pub(crate) fn set_up_derived() -> String {
-    gettextrs::gettext("Set Up Derived Power…")
+    gettext("Set Up Derived Power…")
 }
 
 /// The button that changes it.
 pub(crate) fn change_derived() -> String {
-    gettextrs::gettext("Change…")
+    gettext("Change…")
 }
 
 /// The inputs of derived power: "[{name}: ]{current} × {voltage}".
@@ -516,7 +535,8 @@ pub(crate) fn derived_line(inputs: &str, done: bool) -> String {
 
 /// The label "Throttling".
 pub(crate) fn throttling_label() -> String {
-    gettextrs::gettext("Throttling")
+    // Translators: the processor lowers its clock because of its temperature or its power.
+    gettext("Throttling")
 }
 
 /// The throttling's value and line: "None", "Counted by the processor: 0 events"; "14 s", "3
@@ -524,8 +544,8 @@ pub(crate) fn throttling_label() -> String {
 pub(crate) fn throttling(events: u64, time: Duration) -> (String, String) {
     if events == 0 {
         return (
-            gettextrs::gettext("None"),
-            gettextrs::gettext("Counted by the processor: 0 events"),
+            pgettext("no throttling", "None"),
+            gettext("Counted by the processor: 0 events"),
         );
     }
     (
@@ -541,32 +561,32 @@ pub(crate) fn throttling(events: u64, time: Duration) -> (String, String) {
 
 /// The pinned sensors card's heading.
 pub(crate) fn pinned_heading() -> String {
-    gettextrs::gettext("Pinned Sensors")
+    gettext("Pinned Sensors")
 }
 
 /// Its caption: "Last 5 minutes" live, "Whole run · highest value" done.
 pub(crate) fn pinned_caption(done: bool) -> String {
     if done {
-        gettextrs::gettext("Whole run · highest value")
+        gettext("Whole run · highest value")
     } else {
-        gettextrs::gettext("Last 5 minutes")
+        gettext("Last 5 minutes")
     }
 }
 
 /// The card with nothing pinned.
 pub(crate) fn nothing_pinned() -> String {
-    gettextrs::gettext("Pin sensors in the Sensors view to keep them in view here.")
+    gettext("Pin sensors in the Sensors view to keep them in view here.")
 }
 
 /// The placeholder of a sensor without a value.
 pub(crate) fn no_value_now() -> String {
-    gettextrs::gettext("No value right now")
+    gettext("No value right now")
 }
 
 /// The placeholder of a value a finished run's record does not hold: a sensor without a sample,
 /// a memory test that told nothing (ui.md, "Result page").
 pub(crate) fn not_recorded() -> String {
-    gettextrs::gettext("Not recorded for this run")
+    gettext("Not recorded for this run")
 }
 
 /// The placeholder of a sensor without a value: "No value right now" while live, "Not recorded
@@ -577,7 +597,7 @@ pub(crate) fn no_value(done: bool) -> String {
 
 /// The note that replaces the card on a machine without sensors.
 pub(crate) fn no_sensors() -> String {
-    gettextrs::gettext(
+    gettext(
         "This machine has no sensors: no temperature, clock or power to show. The test still checks every result.",
     )
 }

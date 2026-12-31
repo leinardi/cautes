@@ -26,13 +26,17 @@ use crate::schedule::Schedule;
 #[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
 pub enum OptionError {
     /// A number outside its range or off its step.
-    #[error("{option} must be {range}, not {value}")]
+    #[error("{quantity} must be {range}, not {value}")]
     OutOfRange {
-        /// The option.
-        option: &'static str,
+        /// What the number is of.
+        quantity: Quantity,
         /// The range and step, in words.
         range: &'static str,
-        /// The value given.
+        /// The lowest value.
+        low: u64,
+        /// The highest value.
+        high: u64,
+        /// The value given, in the unit of the range's ends.
         value: u64,
     },
     /// "For a number of rounds" on a test that runs for a time only.
@@ -54,9 +58,39 @@ pub enum OptionError {
     },
 }
 
+/// What a number of an option is of.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Quantity {
+    /// A test's time, in minutes.
+    Time,
+    /// A test's rounds.
+    Rounds,
+    /// Core by Core's time on each core, in seconds.
+    TimeOnEachCore,
+    /// The memory to test, in halves of a GiB.
+    Memory,
+    /// The memory test's threads.
+    Threads,
+    /// Cooling's longest time, in minutes.
+    MaximumTime,
+}
+
+impl fmt::Display for Quantity {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(match self {
+            Self::Time => "the time",
+            Self::Rounds => "the rounds",
+            Self::TimeOnEachCore => "the time on each core",
+            Self::Memory => "the memory to test",
+            Self::Threads => "the threads",
+            Self::MaximumTime => "the maximum time",
+        })
+    }
+}
+
 /// An inclusive range of a numeric option, with a step from its start.
 pub struct Range {
-    option: &'static str,
+    quantity: Quantity,
     words: &'static str,
     /// The lowest value.
     pub low: u64,
@@ -70,8 +104,10 @@ impl Range {
     fn check(&self, value: u64) -> Result<u64, OptionError> {
         if value < self.low || value > self.high || !(value - self.low).is_multiple_of(self.step) {
             return Err(OptionError::OutOfRange {
-                option: self.option,
+                quantity: self.quantity,
                 range: self.words,
+                low: self.low,
+                high: self.high,
                 value,
             });
         }
@@ -156,7 +192,7 @@ impl Minutes {
 
     /// The values it takes, in the unit it is given in.
     pub const RANGE: Range = Range {
-        option: "the time",
+        quantity: Quantity::Time,
         words: "1 to 2880 minutes",
         low: 1,
         high: 2880,
@@ -201,7 +237,7 @@ impl Rounds {
 
     /// The values it takes, in the unit it is given in.
     pub const RANGE: Range = Range {
-        option: "the rounds",
+        quantity: Quantity::Rounds,
         words: "1 to 100",
         low: 1,
         high: 100,
@@ -356,7 +392,7 @@ impl CoreTime {
 
     /// The values it takes, in the unit it is given in.
     pub const RANGE: Range = Range {
-        option: "the time on each core",
+        quantity: Quantity::TimeOnEachCore,
         words: "30 to 1800 seconds in steps of 30",
         low: 30,
         high: 1800,
@@ -499,7 +535,7 @@ pub struct MemorySize(u32);
 impl MemorySize {
     /// The values it takes, in the unit it is given in.
     pub const RANGE: Range = Range {
-        option: "the memory to test",
+        quantity: Quantity::Memory,
         words: "1 GiB to 1 PiB in steps of 0.5 GiB",
         low: 2,
         high: 2 << 20,
@@ -538,7 +574,7 @@ pub struct Threads(u32);
 impl Threads {
     /// The values it takes, in the unit it is given in.
     pub const RANGE: Range = Range {
-        option: "the threads",
+        quantity: Quantity::Threads,
         words: "1 to 8192",
         low: 1,
         high: 8192,
@@ -673,7 +709,7 @@ impl CoolingMaximum {
 
     /// The values it takes, in the unit it is given in.
     pub const RANGE: Range = Range {
-        option: "the maximum time",
+        quantity: Quantity::MaximumTime,
         words: "10 to 180 minutes in steps of 5",
         low: 10,
         high: 180,

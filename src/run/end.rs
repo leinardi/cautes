@@ -19,13 +19,13 @@
 use std::path::PathBuf;
 
 use engine::{
-    lock::{AcquireError, Refused},
+    lock::AcquireError,
     record::SaveError,
     session::{Ended, StartError},
     state::Outcome,
 };
 
-use crate::words::{kinds, run::verdict, warnings};
+use crate::words::{errors, run::verdict};
 
 /// How a run ended.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -72,19 +72,14 @@ pub(crate) fn of(returned: Result<&Ended, &StartError>, step: Option<(usize, usi
                 }
             },
         },
-        Err(StartError::Refused(reason)) => End::Refused(kinds::unavailable(reason)),
-        Err(StartError::Lock(AcquireError::Refused(Refused::AlreadyRunning))) => {
-            End::Refused(warnings::already_running())
+        Err(error @ (StartError::Refused(_) | StartError::Lock(AcquireError::Refused(_)))) => {
+            End::Refused(errors::start(error))
         }
-        Err(StartError::Lock(AcquireError::Refused(Refused::PreviousEnding))) => {
-            End::Refused(verdict::still_ending())
-        }
-        Err(StartError::Lock(AcquireError::Io { source, .. })) => {
-            End::Failed(verdict::start_failed_body(step, &source.to_string()))
-        }
-        Err(StartError::Record(error) | StartError::Start(error)) => {
-            End::Failed(verdict::start_failed_body(step, &error.to_string()))
-        }
+        Err(
+            error @ (StartError::Lock(AcquireError::Io { .. })
+            | StartError::Record(_)
+            | StartError::Start(_)),
+        ) => End::Failed(verdict::start_failed_body(step, &errors::start(error))),
     }
 }
 
@@ -92,7 +87,7 @@ pub(crate) fn of(returned: Result<&Ended, &StartError>, step: Option<(usize, usi
 mod tests {
     use std::{io, time::Duration};
 
-    use engine::{plan::Unavailable, record::WriterDone};
+    use engine::{lock::Refused, plan::Unavailable, record::WriterDone};
 
     use super::*;
 

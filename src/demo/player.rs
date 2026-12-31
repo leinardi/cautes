@@ -49,7 +49,10 @@ use super::{
     script::{ABORT_TAKES, Samples, Scenario, Scheduled, USER_STOP_TAKES},
     simulate::{self, Effect, Live, Simulated},
 };
-use crate::run::{Play, Returned};
+use crate::{
+    run::{Play, Returned},
+    words::kinds,
+};
 
 /// How often a waiting player looks at its stop and its commands, in real time.
 const POLL: Duration = Duration::from_millis(20);
@@ -320,9 +323,10 @@ impl Player {
         }
     }
 
-    /// The run's title: the test's or the sequence's.
-    pub(crate) fn title(&self) -> &str {
-        &self.scenario.planned.info.title
+    /// The run's title as it is shown: the test's or the sequence's.
+    pub(crate) fn title(&self) -> String {
+        let info = &self.scenario.planned.info;
+        kinds::run_title(info.origin, &info.title)
     }
 
     /// What the main loop keeps of it; its run number is the application's to fill.

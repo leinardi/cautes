@@ -35,6 +35,7 @@ use gtk::{
 use crate::{
     application::Application,
     config, history_index,
+    i18n::gettext,
     machine_reads::MachineReads,
     machine_source::MachineSource,
     sequences, settings, test_view_model,
@@ -759,7 +760,7 @@ fn page_row(title: &str, subtitle: &str, icon: &str) -> adw::ActionRow {
 fn waiting(row: adw::ActionRow) -> adw::ActionRow {
     row.set_activatable(false);
     let spinner = gtk::Spinner::builder().valign(gtk::Align::Center).build();
-    spinner.update_property(&[gtk::accessible::Property::Label(&gettextrs::gettext(
+    spinner.update_property(&[gtk::accessible::Property::Label(&gettext(
         "Checking this machine",
     ))]);
     crate::widgets::spin_while_animated(&spinner);
@@ -803,7 +804,7 @@ fn sequence_row(sequence: &SequenceRow) -> adw::ActionRow {
     let menu = actions::sequence_menu(&target, sequence.built_in());
     let button = gtk::MenuButton::builder()
         .icon_name("view-more-symbolic")
-        .tooltip_text(gettextrs::gettext("Sequence Menu"))
+        .tooltip_text(gettext("Sequence Menu"))
         .menu_model(&menu)
         .valign(gtk::Align::Center)
         .css_classes(["flat"])

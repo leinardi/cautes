@@ -30,7 +30,7 @@ use super::{
     header::{Tally, capitalised, failure_parts},
 };
 use crate::{
-    i18n::{gettext_f, ngettext_f},
+    i18n::{gettext, gettext_f, join_sentences, ngettext_f},
     words::{
         format::{self, DateCase, TemperatureUnit},
         interrupted::{self, Place},
@@ -51,15 +51,15 @@ pub(crate) fn look(verdict: &Verdict) -> (Glyph, Tone) {
 /// The verdict's title: "Passed", "Aborted: Temperature Limit".
 pub(crate) fn title(verdict: &Verdict) -> String {
     match verdict {
-        Verdict::Passed => gettextrs::gettext("Passed"),
-        Verdict::Failed => gettextrs::gettext("Failed"),
-        Verdict::Stopped => gettextrs::gettext("Stopped"),
+        Verdict::Passed => gettext("Passed"),
+        Verdict::Failed => gettext("Failed"),
+        Verdict::Stopped => gettext("Stopped"),
         Verdict::Aborted(reason) => gettext_f(
             // Translators: an aborted run, as in "Aborted: Temperature Limit".
             "Aborted: {reason}",
             &[("reason", &short_reason(*reason))],
         ),
-        Verdict::Interrupted(_) => gettextrs::gettext("Interrupted"),
+        Verdict::Interrupted(_) => gettext("Interrupted"),
     }
 }
 
@@ -68,29 +68,36 @@ pub(crate) fn title(verdict: &Verdict) -> String {
 pub(crate) fn short_reason(reason: AbortReason) -> String {
     match reason {
         AbortReason::Safety(stop) => safety_reason(stop),
-        AbortReason::Engine(Abort::NotStarted) => gettextrs::gettext("Engine Not Started"),
-        AbortReason::Engine(Abort::GuardFailed) => gettextrs::gettext("Supervisor Failed"),
-        AbortReason::Engine(Abort::ShortOfMemory) => gettextrs::gettext("Short of Memory"),
-        AbortReason::Engine(Abort::WorkerEnd) => gettextrs::gettext("Worker Did Not Exit"),
-        AbortReason::NothingVerified => gettextrs::gettext("Nothing Verified"),
+        AbortReason::Engine(Abort::NotStarted) => gettext("Engine Not Started"),
+        // Translators: the short reason of an aborted run: the process that watches the engine
+        // failed.
+        AbortReason::Engine(Abort::GuardFailed) => gettext("Supervisor Failed"),
+        AbortReason::Engine(Abort::ShortOfMemory) => gettext("Short of Memory"),
+        AbortReason::Engine(Abort::WorkerEnd) => gettext("Worker Did Not Exit"),
+        // Translators: the short reason of an aborted run: its engine checked no result.
+        AbortReason::NothingVerified => gettext("Nothing Verified"),
     }
 }
 
 /// The short reason of a safety stop: "Temperature Limit".
 pub(crate) fn safety_reason(stop: SafetyStop) -> String {
     match stop {
-        SafetyStop::Temperature { .. } => gettextrs::gettext("Temperature Limit"),
-        SafetyStop::Battery => gettextrs::gettext("Switched to Battery"),
-        SafetyStop::ShortOfMemory => gettextrs::gettext("Short of Memory"),
+        // Translators: the short reason of an aborted run: the processor reached the limit.
+        SafetyStop::Temperature { .. } => gettext("Temperature Limit"),
+        SafetyStop::Battery => gettext("Switched to Battery"),
+        SafetyStop::ShortOfMemory => gettext("Short of Memory"),
     }
 }
 
 /// The short reason of a safety stop in lower case, inside the event "Safety stop: …".
 pub(crate) fn safety_reason_lower(stop: SafetyStop) -> String {
     match stop {
-        SafetyStop::Temperature { .. } => gettextrs::gettext("temperature limit"),
-        SafetyStop::Battery => gettextrs::gettext("switched to battery"),
-        SafetyStop::ShortOfMemory => gettextrs::gettext("short of memory"),
+        // Translators: completes "Safety stop: …" in the list of events.
+        SafetyStop::Temperature { .. } => gettext("temperature limit"),
+        // Translators: completes "Safety stop: …" in the list of events.
+        SafetyStop::Battery => gettext("switched to battery"),
+        // Translators: completes "Safety stop: …" in the list of events.
+        SafetyStop::ShortOfMemory => gettext("short of memory"),
     }
 }
 
@@ -99,19 +106,17 @@ pub(crate) fn safety_reason_lower(stop: SafetyStop) -> String {
 pub(crate) fn reason_sentence(reason: AbortReason, at: Duration, unit: TemperatureUnit) -> String {
     match reason {
         AbortReason::Safety(stop) => safety_sentence(stop, at, unit),
-        AbortReason::Engine(Abort::NotStarted) => {
-            gettextrs::gettext("The engine could not be started.")
-        }
+        AbortReason::Engine(Abort::NotStarted) => gettext("The engine could not be started."),
         AbortReason::Engine(Abort::GuardFailed) => {
-            gettextrs::gettext("The engine’s supervisor process failed.")
+            gettext("The engine’s supervisor process failed.")
         }
-        AbortReason::Engine(Abort::ShortOfMemory) => gettextrs::gettext(
-            "The memory test gave its memory back: the system ran short of memory.",
-        ),
+        AbortReason::Engine(Abort::ShortOfMemory) => {
+            gettext("The memory test gave its memory back: the system ran short of memory.")
+        }
         AbortReason::Engine(Abort::WorkerEnd) => {
-            gettextrs::gettext("The memory worker reported its end but did not exit.")
+            gettext("The memory worker reported its end but did not exit.")
         }
-        AbortReason::NothingVerified => gettextrs::gettext(
+        AbortReason::NothingVerified => gettext(
             "The test ran to its end, but its engine verified no result, so it proves nothing.",
         ),
     }
@@ -140,9 +145,9 @@ pub(crate) fn safety_sentence(stop: SafetyStop, at: Duration, unit: TemperatureU
             "The laptop switched to battery {duration} into the run.",
             &[("duration", &format::duration(at))],
         ),
-        SafetyStop::ShortOfMemory => gettextrs::gettext(
-            "The system ran short of memory during the memory test: it started swapping.",
-        ),
+        SafetyStop::ShortOfMemory => {
+            gettext("The system ran short of memory during the memory test: it started swapping.")
+        }
     }
 }
 
@@ -164,11 +169,11 @@ pub(crate) fn sentence(outcome: &Outcome, facts: &Facts<'_>) -> String {
     match &outcome.verdict {
         Verdict::Passed => passed(outcome),
         Verdict::Failed => {
-            let mut sentence = failed(facts);
-            if let Some(then) = &outcome.then {
-                sentence.push_str(&then_sentence(then, outcome.duration, facts));
-            }
-            sentence
+            let then = outcome
+                .then
+                .as_ref()
+                .map(|then| then_sentence(then, outcome.duration, facts));
+            join_sentences(std::iter::once(failed(facts)).chain(then))
         }
         Verdict::Stopped => gettext_f(
             // Translators: {duration} is like "12 min".
@@ -183,7 +188,7 @@ pub(crate) fn sentence(outcome: &Outcome, facts: &Facts<'_>) -> String {
 /// "No errors in {duration}[ over {n} step(s)].[ {skipped}]".
 fn passed(outcome: &Outcome) -> String {
     let duration = format::duration(outcome.duration);
-    let mut sentence = if outcome.steps_ran + outcome.steps_skipped > 1 {
+    let sentence = if outcome.steps_ran + outcome.steps_skipped > 1 {
         let ran = outcome.steps_ran as u64;
         ngettext_f(
             "No errors in {duration} over {n} step.",
@@ -194,17 +199,16 @@ fn passed(outcome: &Outcome) -> String {
     } else {
         gettext_f("No errors in {duration}.", &[("duration", &duration)])
     };
-    if outcome.steps_skipped > 0 {
+    let skipped = (outcome.steps_skipped > 0).then(|| {
         let skipped = outcome.steps_skipped as u64;
-        sentence.push(' ');
-        sentence.push_str(&ngettext_f(
+        ngettext_f(
             "{n} step was skipped: not available on this machine.",
             "{n} steps were skipped: not available on this machine.",
             skipped,
             &[("n", &skipped.to_string())],
-        ));
-    }
-    sentence
+        )
+    });
+    join_sentences(std::iter::once(sentence).chain(skipped))
 }
 
 /// The fail sentence: "2 errors on 2 cores: core 3 (wrong result), core 5 (worker crashed)."
@@ -229,6 +233,8 @@ fn failed(facts: &Facts<'_>) -> String {
             &[("n", &format::integer(facts.tally.processor))],
         );
         let on = ngettext_f(
+            // Translators: {errors} is like "2 errors"; {k} is the number of cores they were on,
+            // and chooses the form.
             "{errors} on {k} core",
             "{errors} on {k} cores",
             facts.tally.cores,
@@ -241,13 +247,7 @@ fn failed(facts: &Facts<'_>) -> String {
             // Translators: the errors and the cores they were on, as in "2 errors on 2 cores: core
             // 3 (wrong result), core 5 (worker crashed)".
             "{errors}: {cores}",
-            &[
-                ("errors", &on),
-                (
-                    "cores",
-                    &cores.join(&gettextrs::pgettext("joins parts", ", ")),
-                ),
-            ],
+            &[("errors", &on), ("cores", &format::commas(&cores))],
         )
     });
     capitalised(&gettext_f(
@@ -260,35 +260,41 @@ fn failed(facts: &Facts<'_>) -> String {
 /// The kind of a processor error as the verdict and the errors name it: "wrong result".
 pub(crate) fn error_kind(kind: ErrorKind) -> String {
     match kind {
-        ErrorKind::WrongResult => gettextrs::gettext("wrong result"),
-        ErrorKind::Crash => gettextrs::gettext("worker crashed"),
-        ErrorKind::Hang => gettextrs::gettext("worker hung"),
-        ErrorKind::DiagnosticFailure => gettextrs::gettext("diagnostic test failed"),
-        ErrorKind::Memory => gettextrs::gettext("memory error"),
-        ErrorKind::ReportedByKernel => gettextrs::gettext("reported by the kernel"),
+        // Translators: the kind of an error, as in "core 3 (wrong result)".
+        ErrorKind::WrongResult => gettext("wrong result"),
+        // Translators: the kind of an error, as in "core 5 (worker crashed)": the process that
+        // computed on the core.
+        ErrorKind::Crash => gettext("worker crashed"),
+        // Translators: the kind of an error, as in "core 5 (worker hung)": the process made no
+        // progress.
+        ErrorKind::Hang => gettext("worker hung"),
+        ErrorKind::DiagnosticFailure => gettext("diagnostic test failed"),
+        // Translators: the kind of an error.
+        ErrorKind::Memory => gettext("memory error"),
+        ErrorKind::ReportedByKernel => gettext("reported by the kernel"),
     }
 }
 
-/// What followed the first error, appended to the fail sentence; `ended` is when the run ended.
+/// What followed the first error, the sentence after the fail sentence; `ended` is when the run ended.
 fn then_sentence(then: &Then, ended: Duration, facts: &Facts<'_>) -> String {
     let first_error = |after| {
         gettext_f(
-            " The run stopped at the first error, after {duration}.",
+            "The run stopped at the first error, after {duration}.",
             &[("duration", &format::duration(after))],
         )
     };
     match then {
         Then::Stopped { by, after } => match by {
             StopReason::User => gettext_f(
-                " Then stopped by you after {duration}.",
+                "Then stopped by you after {duration}.",
                 &[("duration", &format::duration(*after))],
             ),
             StopReason::WindowClosed => gettext_f(
-                " Then stopped after {duration}: the window was closed.",
+                "Then stopped after {duration}: the window was closed.",
                 &[("duration", &format::duration(*after))],
             ),
             StopReason::Quit => gettext_f(
-                " Then stopped after {duration}: Cautes was quit.",
+                "Then stopped after {duration}: Cautes was quit.",
                 &[("duration", &format::duration(*after))],
             ),
             StopReason::Safety(stop) => aborted(&safety_sentence(*stop, *after, facts.unit)),
@@ -296,21 +302,15 @@ fn then_sentence(then: &Then, ended: Duration, facts: &Facts<'_>) -> String {
         },
         Then::Aborted(reason) => aborted(&reason_sentence(*reason, ended, facts.unit)),
         Then::FirstError { after } => first_error(*after),
-        Then::Interrupted(interruption) => gettext_f(
-            // Translators: {sentence} is the sentence of an interrupted run, starting in lower
-            // case.
-            " Then interrupted: {sentence}",
-            &[(
-                "sentence",
-                &uncapitalised(&froze(interruption.after, facts.place)),
-            )],
-        ),
+        Then::Interrupted(interruption) => then_froze(interruption.after, facts.place),
     }
 }
 
-/// " Then aborted: {reason sentence}".
+/// "Then aborted: {reason sentence}".
 fn aborted(sentence: &str) -> String {
-    gettext_f(" Then aborted: {sentence}", &[("sentence", sentence)])
+    // Translators: {sentence} is a whole sentence, as in "The processor reached 90.1 °C, the limit
+    // set in Preferences."
+    gettext_f("Then aborted: {sentence}", &[("sentence", sentence)])
 }
 
 /// "The machine froze or restarted {duration} into the run[, during {where}]."
@@ -333,38 +333,51 @@ fn froze(after: Duration, place: Option<&Place>) -> String {
     }
 }
 
-/// `text` with its first letter in lower case.
-fn uncapitalised(text: &str) -> String {
-    let mut chars = text.chars();
-    chars.next().map_or_else(String::new, |first| {
-        first.to_lowercase().chain(chars).collect()
-    })
+/// The same after an error: "Then interrupted: the machine froze or restarted {duration} into the
+/// run[, during {where}]."
+fn then_froze(after: Duration, place: Option<&Place>) -> String {
+    let duration = format::duration(after);
+    match place {
+        None => gettext_f(
+            "Then interrupted: the machine froze or restarted {duration} into the run.",
+            &[("duration", &duration)],
+        ),
+        Some(place) => gettext_f(
+            // Translators: {place} is where the run was, as in "Core by Core (step 2 of 4), Core
+            // 7 (CPUs 7 and 23) in round 2, 2 min 40 s into its turn".
+            "Then interrupted: the machine froze or restarted {duration} into the run, during {place}.",
+            &[
+                ("duration", &duration),
+                ("place", &interrupted::running_value(place)),
+            ],
+        ),
+    }
 }
 
 /// The dimmed note under the sentence (ui.md 1699 to 1705).
 pub(crate) fn note(verdict: &Verdict, memory_errors: bool) -> String {
     match verdict {
-        Verdict::Passed => gettextrs::gettext(
+        Verdict::Passed => gettext(
             "No test can prove that a machine is stable. This one found no error in the time it ran.",
         ),
         Verdict::Failed if memory_errors => {
-            gettextrs::gettext("The memory test cannot tell which module holds a failing address.")
+            gettext("The memory test cannot tell which module holds a failing address.")
         }
-        Verdict::Failed => gettextrs::gettext(
-            "A run that has found an error is failed, whatever happens after it.",
-        ),
-        Verdict::Stopped => gettextrs::gettext("Not a pass: the test did not complete."),
+        Verdict::Failed => {
+            gettext("A run that has found an error is failed, whatever happens after it.")
+        }
+        Verdict::Stopped => gettext("Not a pass: the test did not complete."),
         Verdict::Aborted(AbortReason::Safety(_)) => {
-            gettextrs::gettext("Not a hardware fault: the test stopped to protect the machine.")
+            gettext("Not a hardware fault: the test stopped to protect the machine.")
         }
         Verdict::Aborted(AbortReason::Engine(_)) => {
-            gettextrs::gettext("Not a hardware fault: the test could not go on.")
+            gettext("Not a hardware fault: the test could not go on.")
         }
         Verdict::Aborted(AbortReason::NothingVerified) => {
-            gettextrs::gettext("Not a pass: the engine verified no result.")
+            gettext("Not a pass: the engine verified no result.")
         }
         Verdict::Interrupted(_) => {
-            gettextrs::gettext("For someone tuning a processor, a freeze is a result too.")
+            gettext("For someone tuning a processor, a freeze is a result too.")
         }
     }
 }
@@ -416,17 +429,17 @@ pub(crate) fn not_saved(reason: &str) -> String {
 /// The reason of a record not saved because the run was not over, which is a bug: shown as a
 /// record that could not be saved.
 pub(crate) fn not_over() -> String {
-    gettextrs::gettext("the run was not over")
+    gettext("the run was not over")
 }
 
 /// The toast when another run holds the lock while its engines are still ending.
 pub(crate) fn still_ending() -> String {
-    gettextrs::gettext("The previous test is still ending")
+    gettext("The previous test is still ending")
 }
 
 /// The heading of the alert when a run could not be started.
 pub(crate) fn start_failed_heading() -> String {
-    gettextrs::gettext("Could Not Start the Test")
+    gettext("Could Not Start the Test")
 }
 
 /// The body of that alert: the reason, and for a step of a sequence which step.
@@ -450,17 +463,17 @@ pub(crate) fn start_failed_body(step: Option<(usize, usize, &str)>, reason: &str
 /// The body of that alert when the run's thread ended without returning, a bug: the log says
 /// more.
 pub(crate) fn run_lost() -> String {
-    gettextrs::gettext("The test ended unexpectedly. The log has the details.")
+    gettext("The test ended unexpectedly. The log has the details.")
 }
 
 /// The reason a run cannot start without a runtime directory, where its lock lives.
 pub(crate) fn no_runtime_dir() -> String {
-    gettextrs::gettext("The runtime directory (XDG_RUNTIME_DIR) is not set.")
+    gettext("The runtime directory (XDG_RUNTIME_DIR) is not set.")
 }
 
 /// The response that closes that alert.
 pub(crate) fn start_failed_close() -> String {
-    gettextrs::gettext("Close")
+    gettext("Close")
 }
 
 #[cfg(test)]

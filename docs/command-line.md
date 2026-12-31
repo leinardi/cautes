@@ -40,6 +40,10 @@ Every command takes `--help` (or `-h`) and prints its options. `cautes help` lis
 commands, and `cautes help <command>` prints the help of one of them. Cautes has
 no translations yet, so the window and the commands are in English.
 
+With a translation, the commands follow the language of your desktop, as the window does. Some
+things stay in English in every language, so that a script and an issue read the same everywhere:
+the options and the values they take, everything `--json` prints, and the files of a support report.
+
 A mistake on the command line prints a message on standard error, as
 `cautes <command>: <message>`, followed by a hint to run `cautes <command> --help`. The exit
 status is then 64.
@@ -86,8 +90,15 @@ The other options of a test start from the test's defaults, not from what the Te
 `--sequence NAME` runs a sequence. NAME is a built-in sequence (Quick Check, Overnight or
 Undervolt Check), one of your own sequences by its name, or the path of a sequence file. Names
 are matched without regard to case, and the built-in ones also take the forms `quick-check`,
-`overnight` and `undervolt-check`. A built-in name is looked up first. If two of your sequences
-have the same name, give the file instead.
+`overnight` and `undervolt-check`. If two of your sequences have the same name, give the file
+instead. NAME is looked up in this order:
+
+1. a built-in sequence, by its English name or its form with dashes;
+2. your own sequences;
+3. a file at that path;
+4. a built-in sequence, by its name in your language.
+
+The first two forms of a built-in name mean the same in every language: use them in a script.
 
 Only one run can be active at a time. `cautes run` is refused, with exit status 4, while the
 window or another `cautes run` has a run going on.

@@ -125,7 +125,7 @@ fn everything() -> Sequence {
 
 fn field_error(text: &str) -> (String, String) {
     match from_toml(text) {
-        Err(ReadError::Field { path, message }) => (path, message),
+        Err(ReadError::Field { path, problem }) => (path, problem.to_string()),
         other => panic!("not a field error: {other:?}"),
     }
 }

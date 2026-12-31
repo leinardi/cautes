@@ -31,13 +31,13 @@ use engine::{
     plan::Span,
     process, record, retest,
     safety::TemperaturePreference,
-    sequence::{BuiltIn, file as sequence_file},
+    sequence::{BuiltIn, Sequence, file as sequence_file},
     session::{Request, SensorChoice},
     supervisor::FirstError,
     test::{
         ComputationSize, CoolingMaximum, CoreOrder, CoreRef, CoreThreads, CoreTime, CpuChoice,
-        InstructionSet, Kind, Length, LoadPattern, MemorySize, Minutes, Options, Pattern, Patterns,
-        Rounds, SettleSensor, Test, Threads,
+        InstructionSet, Kind, Length, LoadPattern, MemorySize, Minutes, OptionError, Options,
+        Pattern, Patterns, Rounds, SettleSensor, Test, Threads,
     },
 };
 use gtk::glib;
@@ -46,7 +46,7 @@ use machine::{cpulist::CpuList, sensors::SensorId};
 use crate::{
     config, paths, sensor_settings, sequences,
     start::{SafetySettings, StartInput},
-    words::{cli as words, retest as retest_words},
+    words::{cli as words, errors, kinds, retest as retest_words, sequences as sequence_words},
 };
 
 /// The temperature stop a user may set, in °C (ui.md, "Safety and Errors": "Stop At").
@@ -137,8 +137,8 @@ fn value(value: Option<&String>, wrong: impl FnOnce() -> String) -> Result<&str,
 }
 
 /// An engine's refusal of a value, as a usage error.
-fn refused(option: &str, error: &impl fmt::Display) -> Problem {
-    Problem::Usage(words::option_refused(option, &error.to_string()))
+fn refused(option: &str, error: &OptionError) -> Problem {
+    Problem::Usage(words::option_refused(option, &errors::option(error)))
 }
 
 /// A number of an option.
@@ -179,6 +179,16 @@ fn named<T: serde::de::DeserializeOwned>(
             .ok()
         })
         .ok_or_else(|| Problem::Usage(words::takes_name(option)))
+}
+
+/// The slug of a built-in sequence, as the command line takes it: `quick-check`.
+fn slug_of(built_in: BuiltIn) -> String {
+    match built_in {
+        BuiltIn::QuickCheck => "quick-check",
+        BuiltIn::Overnight => "overnight",
+        BuiltIn::UndervoltCheck => "undervolt-check",
+    }
+    .to_owned()
 }
 
 /// A load pattern by its name on the command line: `steady`, `load-and-idle` or `rapid`.
@@ -463,12 +473,14 @@ impl RunArgs {
         Ok(())
     }
 
-    /// For `cautes run`: `--sequence` names a sequence, the built-in ones by their name or slug
-    /// and the user's in `directory` by their name, else a sequence file.
+    /// For `cautes run`: `--sequence` names a sequence. In this order, so that a translation never
+    /// takes a name that means something else: a built-in sequence by its slug or its English name,
+    /// one of the user's in `directory` by its name, a sequence file, and a built-in sequence by its
+    /// name in the user's language.
     ///
     /// # Errors
     ///
-    /// [`Problem::Failed`] when no sequence has the name, or two of the user's do.
+    /// [`Problem::Failed`] when no sequence has the name, or two have it.
     pub(crate) fn resolve_sequence(&mut self, directory: &Path) -> Result<(), Problem> {
         let What::Sequence(name) = &self.what else {
             return Ok(());
@@ -494,7 +506,24 @@ impl RunArgs {
                 Ok(())
             }
             [] if Path::new(&name).is_file() => Ok(()),
-            [] => Err(Problem::Failed(words::no_sequence(&name))),
+            [] => {
+                let translated: Vec<BuiltIn> = sequences::built_ins()
+                    .iter()
+                    .filter(|sequence| same(&sequence_words::name(sequence)))
+                    .filter_map(Sequence::built_in)
+                    .collect();
+                match translated[..] {
+                    [one] => {
+                        self.what = What::BuiltIn(one);
+                        Ok(())
+                    }
+                    [] => Err(Problem::Failed(words::no_sequence(&name))),
+                    [_, _, ..] => {
+                        let slugs: Vec<String> = translated.into_iter().map(slug_of).collect();
+                        Err(Problem::Failed(words::two_built_ins(&name, &slugs)))
+                    }
+                }
+            }
             [_, _, ..] => Err(Problem::Failed(words::two_sequences(&name))),
         }
     }
@@ -529,7 +558,7 @@ impl RunArgs {
         let loaded = record::load(&entry.directory).map_err(|error| {
             Problem::Failed(words::file_problem(
                 &entry.directory.display().to_string(),
-                &error.to_string(),
+                &errors::record(&error),
             ))
         })?;
         let private = record::private(&entry.directory);
@@ -569,24 +598,25 @@ impl RunArgs {
         self.apply_cooling(kind, &mut options)?;
         let test = default
             .with_options(options)
-            .map_err(|error| Problem::Usage(error.to_string()))?;
+            .map_err(|error| Problem::Usage(errors::option(&error)))?;
         match (kind, self.length) {
             // Its rounds are the worker's, a span of the run (`RunArgs::span`), and Cooling ends
             // when its temperatures settle.
             (Kind::ProcessorAndMemory, Some(Length::Rounds(_))) | (_, None) => Ok(test),
             (Kind::Cooling, Some(_)) => Err(Problem::Usage(words::length_not_for_cooling(
-                &kind.to_string(),
+                &kinds::title(kind),
             ))),
             // As the row "Run" changes it, so an end given up for "Until stopped" is kept.
             (_, Some(length)) => test
                 .with_length(length)
-                .map_err(|error| Problem::Usage(error.to_string())),
+                .map_err(|error| Problem::Usage(errors::option(&error))),
         }
     }
 
     /// `--cpus`, `--size` and `--instruction-set`.
     fn apply_processor(&self, kind: Kind, options: &mut Options) -> Result<(), Problem> {
-        let not_for = |option: &str| Err(Problem::Usage(words::not_for(option, &kind.to_string())));
+        let not_for =
+            |option: &str| Err(Problem::Usage(words::not_for(option, &kinds::title(kind))));
         if let Some(cpus) = &self.cpus {
             let choice =
                 CpuChoice::only(cpus.clone()).map_err(|error| refused("--cpus", &error))?;
@@ -627,7 +657,7 @@ impl RunArgs {
 
     /// `--memory-gib`, `--threads` and `--patterns`.
     fn apply_memory(&self, kind: Kind, options: &mut Options) -> Result<(), Problem> {
-        let not_for = |option: &str| Problem::Usage(words::not_for(option, &kind.to_string()));
+        let not_for = |option: &str| Problem::Usage(words::not_for(option, &kinds::title(kind)));
         if let Some(size) = self.memory {
             match options {
                 Options::Memory(memory) => memory.size = Some(size),
@@ -666,7 +696,7 @@ impl RunArgs {
         let Options::CoreByCore { cores, .. } = options else {
             return Err(Problem::Usage(words::not_for(
                 "--time-on-each-core, --skip-cores, --order, --both-threads, --load-pattern",
-                &kind.to_string(),
+                &kinds::title(kind),
             )));
         };
         if let Some(time) = self.time_on_each_core {
@@ -695,7 +725,7 @@ impl RunArgs {
         let Options::Cooling { maximum, settle } = options else {
             return Err(Problem::Usage(words::not_for(
                 "--settle-sensor, --maximum-minutes",
-                &kind.to_string(),
+                &kinds::title(kind),
             )));
         };
         if let Some(chosen) = self.maximum {
@@ -731,7 +761,7 @@ impl RunArgs {
                 let sequence = sequence_file::load(path).map_err(|error| {
                     Problem::Failed(words::file_problem(
                         &path.display().to_string(),
-                        &error.to_string(),
+                        &errors::sequence_file(&error),
                     ))
                 })?;
                 StartInput::sequence(sequence, safety)
@@ -807,6 +837,7 @@ pub(crate) fn now_unix_ms() -> u64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::i18n::fake;
 
     pub(crate) fn strings(args: &[&str]) -> Vec<String> {
         args.iter().map(|arg| (*arg).to_owned()).collect()
@@ -1083,5 +1114,67 @@ mod tests {
         assert!(matches!(resolved("nothing"), Err(Problem::Failed(_))));
         sequence_file::save(&directory.path().join("b.toml"), &tuning).expect("saved");
         assert!(matches!(resolved(tuning.name()), Err(Problem::Failed(_))));
+    }
+
+    /// Only what nothing else means is looked up among the translated names.
+    #[test]
+    fn a_built_in_sequence_is_found_by_its_translated_name() {
+        for built_in in [
+            BuiltIn::QuickCheck,
+            BuiltIn::Overnight,
+            BuiltIn::UndervoltCheck,
+        ] {
+            assert_eq!(
+                named::<BuiltIn>("--sequence", Some(&slug_of(built_in)), "_"),
+                Ok(built_in)
+            );
+        }
+        let directory = tempfile::TempDir::new().expect("a temporary directory");
+        let tuning = crate::demo::seed::curve_tuning().expect("a valid sequence");
+        let stored = directory.path().join("a.toml");
+        sequence_file::save(&stored, &tuning).expect("saved");
+        let resolved = |name: &str| {
+            let mut args =
+                RunArgs::parse(&strings(&["--sequence", name]), Caller::User).expect("parsed");
+            args.resolve_sequence(directory.path()).map(|()| args.what)
+        };
+        fake::with_catalogue(&[("Overnight", "Über Nacht")], || {
+            let overnight = Ok(What::BuiltIn(BuiltIn::Overnight));
+            assert_eq!(resolved("über nacht"), overnight);
+            assert_eq!(resolved("Overnight"), overnight, "the English name");
+            assert_eq!(resolved("overnight"), overnight, "the slug");
+        });
+        assert!(resolved("Über Nacht").is_err(), "without a translation");
+        // The slug of another built-in sequence.
+        fake::with_catalogue(&[("Overnight", "quick-check")], || {
+            assert_eq!(
+                resolved("quick-check"),
+                Ok(What::BuiltIn(BuiltIn::QuickCheck))
+            );
+        });
+        // The name of one of the user's.
+        fake::with_catalogue(&[("Overnight", "Curve tuning")], || {
+            assert_eq!(resolved("curve tuning"), Ok(What::Sequence(stored.clone())));
+        });
+        // A file: this source, which is there while the tests run in the package's directory.
+        fake::with_catalogue(&[("Overnight", "Cargo.toml")], || {
+            assert_eq!(
+                resolved("Cargo.toml"),
+                Ok(What::Sequence(PathBuf::from("Cargo.toml")))
+            );
+        });
+        // Two built-in sequences.
+        fake::with_catalogue(
+            &[("Overnight", "Prüfung"), ("Quick Check", "Prüfung")],
+            || {
+                let Err(Problem::Failed(message)) = resolved("Prüfung") else {
+                    panic!("two sequences have the name");
+                };
+                assert!(
+                    message.contains("quick-check") && message.contains("overnight"),
+                    "{message}"
+                );
+            },
+        );
     }
 }

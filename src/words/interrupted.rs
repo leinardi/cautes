@@ -25,14 +25,14 @@ use jiff::{Timestamp, ZonedDateTime};
 use serde_json::Value;
 
 use crate::{
-    i18n::gettext_f,
+    i18n::{gettext, gettext_f, join_sentences, pgettext},
     sensor_settings::SensorSettings,
     words::{format, format::TemperatureUnit, kinds, run::cards::sensor_value},
 };
 
 /// The card's title.
 pub(crate) fn title() -> String {
-    gettextrs::gettext("The Last Test Did Not Finish")
+    gettext("The Last Test Did Not Finish")
 }
 
 /// What the run had found before the log ended.
@@ -52,23 +52,17 @@ pub(crate) fn text(run_title: &str, found: Found) -> String {
         &[("title", run_title)],
     );
     let meaning = match found {
-        Found::Nothing => {
-            gettextrs::gettext("For someone tuning a processor, that is a result too.")
-        }
-        Found::AnError => {
-            gettextrs::gettext("It had already found an error, so the run is failed.")
-        }
+        Found::Nothing => gettext("For someone tuning a processor, that is a result too."),
+        Found::AnError => gettext("It had already found an error, so the run is failed."),
     };
-    gettext_f(
-        // Translators: two sentences of the card, one after the other.
-        "{first} {second}",
-        &[("first", &what), ("second", &meaning)],
-    )
+    join_sentences([what, meaning])
 }
 
 /// The label of the pair that names the run.
 pub(crate) fn test_label() -> String {
-    gettextrs::gettext("Test")
+    // Translators: which test ran: the label of the interrupted run, and the heading in the shared
+    // text. In the window, the view where you start tests.
+    gettext("Test")
 }
 
 /// The value of the pair "Test": "Core by Core, started Today 14:05".
@@ -85,12 +79,13 @@ pub(crate) fn test_value(run_title: &str, started: Timestamp, now: &ZonedDateTim
 
 /// The label of the pair that says when the log ended.
 pub(crate) fn log_ended_label() -> String {
-    gettextrs::gettext("When the log ended")
+    gettext("When the log ended")
 }
 
 /// The value of the pair "When the log ended": "17 min 40 s into the run".
 pub(crate) fn log_ended_value(after: Duration) -> String {
     gettext_f(
+        // Translators: {duration} after the start of the run, as in "17 min 40 s into the run".
         "{duration} into the run",
         &[("duration", &format::duration(after))],
     )
@@ -98,7 +93,7 @@ pub(crate) fn log_ended_value(after: Duration) -> String {
 
 /// The label of the pair that says where the run was.
 pub(crate) fn running_label() -> String {
-    gettextrs::gettext("Running")
+    pgettext("what was running", "Running")
 }
 
 /// Where an interrupted run was, as its record tells it.
@@ -212,7 +207,8 @@ pub(crate) fn core_clock(core: u32) -> String {
 
 /// The name of the mean of the cores' clocks.
 pub(crate) fn mean_clock() -> String {
-    gettextrs::gettext("Mean clock")
+    // Translators: the average clock of all logical CPUs.
+    gettext("Mean clock")
 }
 
 /// A clock in GHz with two decimals: "4.68 GHz".
@@ -273,7 +269,8 @@ pub(crate) fn card(
     let started =
         Timestamp::from_millisecond(i64::try_from(info.started_unix_ms).unwrap_or(i64::MAX))
             .unwrap_or(Timestamp::UNIX_EPOCH);
-    let mut pairs = vec![(test_label(), test_value(&info.title, started, now))];
+    let title = kinds::run_title(info.origin, &info.title);
+    let mut pairs = vec![(test_label(), test_value(&title, started, now))];
     if let Some(after) = interruption
         .map(|interruption| interruption.after)
         .or(loaded.last_at)
@@ -319,7 +316,7 @@ pub(crate) fn card(
         }
     }
     Card {
-        text: text(&info.title, found),
+        text: text(&title, found),
         pairs,
         failed: matches!(found, Found::AnError),
     }
@@ -356,12 +353,14 @@ pub(crate) fn place_in(setup: &engine::state::Setup, interruption: &Interruption
 
 /// The name of the package temperature when no sensor names it.
 fn package_temperature() -> String {
-    gettextrs::gettext("package temperature")
+    // Translators: the last temperature of an interrupted run, as in "Last package temperature".
+    gettext("package temperature")
 }
 
 /// The name of the core voltage when no sensor names it.
 fn core_voltage() -> String {
-    gettextrs::gettext("core voltage")
+    // Translators: the last voltage of an interrupted run, as in "Last core voltage".
+    gettext("core voltage")
 }
 
 /// The value of a reading in a snapshot's JSON (`{"value": …}`).

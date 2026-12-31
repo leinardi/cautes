@@ -17,15 +17,15 @@
 
 use engine::{record::Keep, state::Verdict};
 
-use crate::i18n::{gettext_f, ngettext_f};
+use crate::i18n::{gettext, gettext_f, ngettext_f, pgettext};
 
 /// How long the runs are kept, inside the caption: "forever", "for a year".
 pub(crate) fn period(keep: Keep) -> String {
     match keep {
-        Keep::Forever => gettextrs::pgettext("runs kept", "forever"),
-        Keep::Year => gettextrs::pgettext("runs kept", "for a year"),
-        Keep::ThreeMonths => gettextrs::pgettext("runs kept", "for 3 months"),
-        Keep::Month => gettextrs::pgettext("runs kept", "for a month"),
+        Keep::Forever => pgettext("runs kept", "forever"),
+        Keep::Year => pgettext("runs kept", "for a year"),
+        Keep::ThreeMonths => pgettext("runs kept", "for 3 months"),
+        Keep::Month => pgettext("runs kept", "for a month"),
     }
 }
 
@@ -56,18 +56,25 @@ pub(crate) fn steps(steps: usize) -> String {
 /// The verdict's plain word in the table: an aborted run reads "Aborted", without its reason.
 pub(crate) fn verdict(verdict: &Verdict) -> String {
     match verdict {
-        Verdict::Passed => gettextrs::gettext("Passed"),
-        Verdict::Failed => gettextrs::gettext("Failed"),
-        Verdict::Stopped => gettextrs::gettext("Stopped"),
-        Verdict::Aborted(_) => gettextrs::gettext("Aborted"),
-        Verdict::Interrupted(_) => gettextrs::gettext("Interrupted"),
+        // Translators: the verdict of a run: the test passed. Agrees with "test".
+        Verdict::Passed => gettext("Passed"),
+        // Translators: the verdict of a run: the test failed. Agrees with "test".
+        Verdict::Failed => gettext("Failed"),
+        // Translators: the verdict of a run that you stopped. Agrees with "test".
+        Verdict::Stopped => gettext("Stopped"),
+        // Translators: the verdict of a run that the test itself ended: the run could not go on.
+        // Agrees with "test".
+        Verdict::Aborted(_) => gettext("Aborted"),
+        // Translators: the verdict of a run that a freeze or a restart of the machine cut short.
+        // Agrees with "test".
+        Verdict::Interrupted(_) => gettext("Interrupted"),
     }
 }
 
 /// The column "Errors": the number, or "None".
 pub(crate) fn errors(errors: u64) -> String {
     if errors == 0 {
-        gettextrs::pgettext("no errors in a run", "None")
+        pgettext("no errors in a run", "None")
     } else {
         errors.to_string()
     }
@@ -85,7 +92,8 @@ pub(crate) fn row_label(title: &str, date: &str, verdict: &str) -> String {
 /// The line under a run's title in a narrow window: "Mon 30 Nov 19:49 · 1 h 36 min · 1 error".
 pub(crate) fn narrow_line(date: &str, duration: &str, errors: u64) -> String {
     let errors = if errors == 0 {
-        gettextrs::gettext("no errors")
+        // Translators: a run without errors, inside a line, as in "8 min · no errors".
+        gettext("no errors")
     } else {
         ngettext_f(
             "{n} error",
@@ -103,25 +111,23 @@ pub(crate) fn narrow_line(date: &str, duration: &str, errors: u64) -> String {
 
 /// The heading of the alert of "Clear History…".
 pub(crate) fn clear_heading() -> String {
-    gettextrs::gettext("Clear the History?")
+    gettext("Clear the History?")
 }
 
 /// The body of the alert of "Clear History…".
 pub(crate) fn clear_body() -> String {
-    gettextrs::gettext(
-        "Every result on this machine is deleted, with its errors, graphs and events.",
-    )
+    gettext("Every result on this machine is deleted, with its errors, graphs and events.")
 }
 
 /// The destructive response of the alert.
 pub(crate) fn clear_response() -> String {
-    gettextrs::gettext("Clear History")
+    gettext("Clear History")
 }
 
 /// The toast once the history is cleared; `kept` runs were still being saved and stay.
 pub(crate) fn cleared(kept: usize) -> String {
     if kept == 0 {
-        return gettextrs::gettext("History cleared");
+        return gettext("History cleared");
     }
     let count = u64::try_from(kept).unwrap_or(u64::MAX);
     ngettext_f(
@@ -134,12 +140,12 @@ pub(crate) fn cleared(kept: usize) -> String {
 
 /// The toast when some runs were deleted and others could not be.
 pub(crate) fn partly_cleared() -> String {
-    gettextrs::gettext("Part of the history could not be cleared")
+    gettext("Part of the history could not be cleared")
 }
 
 /// The toast when the history could not be cleared at all.
 pub(crate) fn not_cleared() -> String {
-    gettextrs::gettext("The history could not be cleared")
+    gettext("The history could not be cleared")
 }
 
 #[cfg(test)]

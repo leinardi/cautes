@@ -65,6 +65,7 @@ use self::{
 use crate::{
     cli::hardware,
     hardware_view_model::{Installed, Serials},
+    i18n,
     log::{self, Ring},
     sensor_settings::SensorSettings,
     words::format::TemperatureUnit,
@@ -298,14 +299,18 @@ fn readme(summary: &str, now: &Zoned, runs: usize, removed: Removed) -> String {
     text
 }
 
-/// Makes the report of `request`. It blocks on file I/O and reads the machine: run it off the
-/// main thread.
+/// Makes the report of `request`, every file of it in English: who reads it is not who made it. It
+/// blocks on file I/O and reads the machine: run it off the main thread.
 ///
 /// # Errors
 ///
 /// A [`ReportError`]: the capture did not pass its checks, a file holds a private value, the
 /// archive is too large or could not be written.
 pub(crate) fn build(request: &Request) -> Result<Report, ReportError> {
+    i18n::in_english(|| build_in_english(request))
+}
+
+fn build_in_english(request: &Request) -> Result<Report, ReportError> {
     let summary = summary::text(&summary::Facts::read(&request.root, &request.libexec));
     let mut capture = capture::record(&request.root, Snapshot::read);
     let os_release = request
@@ -517,7 +522,8 @@ fn scan(files: &[(String, Vec<u8>)], private: &PrivateValues) -> Result<(), Repo
     Ok(())
 }
 
-/// The summary at the top of the README, for About's Troubleshooting. It blocks on file I/O.
+/// The summary at the top of the README, for About's Troubleshooting: in English there too. It
+/// blocks on file I/O.
 pub(crate) fn summary_of_this_machine(libexec: &Path) -> String {
-    summary::text(&summary::Facts::read(&Root::live("/"), libexec))
+    i18n::in_english(|| summary::text(&summary::Facts::read(&Root::live("/"), libexec)))
 }

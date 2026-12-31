@@ -491,7 +491,7 @@ impl Application {
         let Some(demo) = self.imp().demo.get() else {
             return;
         };
-        let title = player.title().to_owned();
+        let title = player.title();
         let playing = player.playing();
         // The writer of the run before, if it still writes, is waited for by the next reseeding.
         self.keep_writer();

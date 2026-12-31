@@ -34,6 +34,7 @@ use engine::{
 };
 
 use super::{Outline, Snapshot, reduce::Reducer};
+use crate::words::kinds;
 
 /// What a past run's page notes about its record.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -69,6 +70,13 @@ pub(crate) struct Past {
     pub(crate) notes: Notes,
     /// `private.json`: what a shared result may name of the machine, when the record kept it.
     pub(crate) private: Option<record::RunPrivate>,
+}
+
+impl Past {
+    /// Its title as it is shown.
+    pub(crate) fn title(&self) -> String {
+        kinds::run_title(self.info.origin, &self.info.title)
+    }
 }
 
 /// One item of a record, in the order the recorder took it.

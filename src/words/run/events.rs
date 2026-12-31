@@ -25,13 +25,14 @@ use super::{
     verdict::{self, safety_reason_lower},
 };
 use crate::{
-    i18n::{gettext_f, ngettext_f},
+    i18n::{gettext, gettext_f, ngettext_f},
     words::{format, test_view::verdict_word},
 };
 
 /// The section's heading.
 pub(crate) fn heading() -> String {
-    gettextrs::gettext("Events")
+    // Translators: the log of what happened in a run.
+    gettext("Events")
 }
 
 /// How many lines the section shows before "Show All {n} Events".
@@ -50,7 +51,7 @@ pub(crate) fn show_all(count: usize) -> String {
 
 /// The button that goes back to the newest lines.
 pub(crate) fn show_fewer() -> String {
-    gettextrs::gettext("Show Fewer")
+    gettext("Show Fewer")
 }
 
 /// What a line needs beside its kind.
@@ -72,6 +73,7 @@ pub(crate) struct Context<'run> {
 pub(crate) fn text(kind: &LogKind, context: &Context<'_>) -> String {
     let several = context.rounds.filter(|rounds| *rounds > 1);
     match kind {
+        // Translators: an event: {title} is the title of the test or of the sequence that started.
         LogKind::Started => gettext_f("Started {title}", &[("title", context.title)]),
         LogKind::TurnEnded {
             core,
@@ -120,6 +122,7 @@ pub(crate) fn text(kind: &LogKind, context: &Context<'_>) -> String {
             ],
         ),
         LogKind::StepFinished { step } => gettext_f(
+            // Translators: an event: {title} is the title of the test.
             "Step {i} finished: {title}",
             &[
                 ("i", &(step + 1).to_string()),
@@ -137,7 +140,7 @@ pub(crate) fn text(kind: &LogKind, context: &Context<'_>) -> String {
         LogKind::Throttled { duration } => super::graph::throttled(*duration),
         LogKind::Stop(reason) => stop(*reason),
         LogKind::SwitchedToBattery => {
-            gettextrs::gettext("Switched to battery; the safety stop is off, so the test goes on")
+            gettext("Switched to battery; the safety stop is off, so the test goes on")
         }
         LogKind::Ended(verdict) => gettext_f(
             // Translators: {verdict} is "passed", "failed", "stopped", "aborted" or "interrupted".
@@ -155,17 +158,18 @@ fn step_title<'run>(context: &Context<'run>, step: usize) -> &'run str {
 /// The line of a stop: "Stop requested by you", "Safety stop: temperature limit".
 pub(crate) fn stop(reason: StopReason) -> String {
     match reason {
-        StopReason::User => gettextrs::gettext("Stop requested by you"),
-        StopReason::WindowClosed => gettextrs::gettext("Stopped: the window was closed"),
-        StopReason::Quit => gettextrs::gettext("Stopped: Cautes was quit"),
+        StopReason::User => gettext("Stop requested by you"),
+        StopReason::WindowClosed => gettext("Stopped: the window was closed"),
+        StopReason::Quit => gettext("Stopped: Cautes was quit"),
         StopReason::Safety(stop) => safety(stop),
-        StopReason::FirstError => gettextrs::gettext("Stopped at the first error"),
+        StopReason::FirstError => gettext("Stopped at the first error"),
     }
 }
 
 /// "Safety stop: {reason in lower case}".
 fn safety(stop: SafetyStop) -> String {
     gettext_f(
+        // Translators: {reason} is "temperature limit", "switched to battery" or "short of memory".
         "Safety stop: {reason}",
         &[("reason", &safety_reason_lower(stop))],
     )
