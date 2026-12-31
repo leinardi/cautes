@@ -278,7 +278,10 @@ impl StressRun {
         if self.busy() {
             return false;
         }
-        self.begin(&request.title);
+        self.begin(&crate::words::kinds::run_title(
+            Some(request.origin),
+            &request.title,
+        ));
         let number = self.number();
         glib::spawn_future_local(clone!(
             #[weak(rename_to = run)]
@@ -302,7 +305,7 @@ impl StressRun {
         true
     }
 
-    /// Starts `runner` as it is: the demo's scripts and the tests. Refused, touching nothing,
+    /// Starts `runner` as it is, under the title it shows: the demo's scripts and the tests. Refused, touching nothing,
     /// while a run is busy.
     pub(crate) fn start_runner(&self, title: &str, runner: Runner) -> bool {
         if self.busy() {

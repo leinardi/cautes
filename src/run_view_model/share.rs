@@ -43,7 +43,7 @@ pub(crate) fn shared(
         .and_then(|millis| Timestamp::from_millisecond(millis).ok())
         .unwrap_or(Timestamp::UNIX_EPOCH);
     let shown = finished(&FinishedInput {
-        title: &past.info.title,
+        title: &past.title(),
         state: &past.state,
         outline: &past.outline,
         snapshot: &past.snapshot,
@@ -101,7 +101,7 @@ pub(crate) fn shared(
         })
         .collect();
     Shared {
-        title: past.info.title.clone(),
+        title: past.title(),
         verdict,
         sentence,
         started: format::absolute_date(started, now.time_zone()),

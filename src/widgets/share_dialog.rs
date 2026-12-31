@@ -107,7 +107,7 @@ impl ShareDialog {
     /// its toasts on `window`.
     pub(crate) fn new(past: Rc<Past>, zone: TimeZone, app: &Application, window: &Window) -> Self {
         let dialog: Self = glib::Object::builder()
-            .property("title", words::dialog_title(&past.info.title))
+            .property("title", words::dialog_title(&past.title()))
             .build();
         let imp = dialog.imp();
         imp.paragraph.set_label(&words::paragraph());

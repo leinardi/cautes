@@ -123,7 +123,7 @@ impl ResultPage {
     /// `retest` is what "Retest Affected Cores…" offers on this machine.
     pub(crate) fn new(past: Past, zone: TimeZone, app: &Application, retest: &Offer) -> Self {
         let page: Self = glib::Object::builder()
-            .property("title", &past.info.title)
+            .property("title", past.title())
             .build();
         let imp = page.imp();
         let rerun = past.outline.request.is_some();
@@ -233,7 +233,7 @@ impl ResultPage {
         let now = time::now().to_zoned_datetime(zone);
         let chosen: Value = imp.chosen.get();
         let shown = run_view_model::finished(&FinishedInput {
-            title: &past.info.title,
+            title: &past.title(),
             state: &past.state,
             outline: &past.outline,
             snapshot: &past.snapshot,

@@ -19,6 +19,7 @@
 use engine::{
     inventory::Engine,
     plan::Unavailable,
+    record::Origin,
     test::{InstructionSet, Kind},
 };
 
@@ -227,6 +228,17 @@ pub(crate) fn instruction_set(set: InstructionSet) -> String {
         InstructionSet::Sse2 => "SSE2".to_owned(),
         InstructionSet::Avx2 => "AVX2".to_owned(),
         InstructionSet::Avx512 => "AVX-512".to_owned(),
+    }
+}
+
+/// The title of a run as it is shown. Its record keeps it in English (`stored`): the title of a test
+/// and of a built-in sequence is translated, the name of a sequence of the user's is theirs. A record
+/// from before the origin was kept does not tell the two apart, so its title stays as it is.
+pub(crate) fn run_title(origin: Option<Origin>, stored: &str) -> String {
+    match origin {
+        Some(Origin::Test(kind)) => title(kind),
+        Some(Origin::BuiltIn(built_in)) => super::sequences::name(&built_in.sequence()),
+        Some(Origin::Sequence) | None => stored.to_owned(),
     }
 }
 

@@ -26,7 +26,7 @@ use jiff::{Timestamp, ZonedDateTime};
 
 use crate::words::{
     format::{self, DateCase},
-    history as words,
+    history as words, kinds,
     run::{Glyph, Tone, verdict},
     sequences,
 };
@@ -87,14 +87,15 @@ pub(crate) fn rows(entries: &[Entry], now: &ZonedDateTime) -> Vec<Row> {
                 .saturating_add(counts.memory)
                 .saturating_add(counts.kernel);
             let verdict_word = words::verdict(&outcome.verdict);
+            let title = kinds::run_title(info.origin, &info.title);
             Some(Row {
                 directory: entry.directory.clone(),
                 position: 0,
                 started_unix_ms: info.started_unix_ms,
                 narrow: words::narrow_line(&date, &duration_text, errors),
-                label: words::row_label(&info.title, &date, &verdict_word),
+                label: words::row_label(&title, &date, &verdict_word),
                 date,
-                title: info.title.clone(),
+                title,
                 caption: caption(entry),
                 duration: outcome.duration,
                 duration_text,

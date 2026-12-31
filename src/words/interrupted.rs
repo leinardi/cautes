@@ -265,7 +265,8 @@ pub(crate) fn card(
     let started =
         Timestamp::from_millisecond(i64::try_from(info.started_unix_ms).unwrap_or(i64::MAX))
             .unwrap_or(Timestamp::UNIX_EPOCH);
-    let mut pairs = vec![(test_label(), test_value(&info.title, started, now))];
+    let title = kinds::run_title(info.origin, &info.title);
+    let mut pairs = vec![(test_label(), test_value(&title, started, now))];
     if let Some(after) = interruption
         .map(|interruption| interruption.after)
         .or(loaded.last_at)
@@ -311,7 +312,7 @@ pub(crate) fn card(
         }
     }
     Card {
-        text: text(&info.title, found),
+        text: text(&title, found),
         pairs,
         failed: matches!(found, Found::AnError),
     }
