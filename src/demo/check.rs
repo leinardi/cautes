@@ -1685,6 +1685,7 @@ fn the_history_lists_sorts_follows_and_clears() {
     assert!(ordered(&started, false), "{started:?}");
     assert_eq!(view.caption(), "5 runs on this machine, kept forever.");
     the_history_sorts(&window, &view, &sort_button);
+    the_history_makes_room(&view);
     // The narrow layout: the run and its verdict, the rest under the title.
     view.set_narrow(true);
     assert_eq!(view.visible_columns(), [Column::Title, Column::Verdict]);
@@ -1700,6 +1701,37 @@ fn the_history_lists_sorts_follows_and_clears() {
     the_history_follows_its_records(&app, &window, &view);
     the_history_clears(&app, &window, &view, &sort_button);
     window.destroy();
+}
+
+/// A column widens for a text longer than the template's width holds, as in a translation, and is
+/// as it was without it.
+fn the_history_makes_room(view: &crate::widgets::HistoryView) {
+    use crate::history_model::Column;
+    let columns = [
+        Column::Date,
+        Column::Duration,
+        Column::Verdict,
+        Column::Errors,
+    ];
+    let widths = || columns.map(|column| view.column_width(column));
+    let rows = view.shown();
+    let before = widths();
+    let mut long = rows.clone();
+    let row = long.first_mut().expect("a run");
+    for text in [
+        &mut row.date,
+        &mut row.duration_text,
+        &mut row.verdict_word,
+        &mut row.errors_text,
+    ] {
+        *text = "a text longer than any column of the table".to_owned();
+    }
+    view.fit_columns(&long);
+    for (wide, narrow) in widths().into_iter().zip(before) {
+        assert!(wide > narrow, "{wide} px is not wider than {narrow} px");
+    }
+    view.fit_columns(&rows);
+    assert_eq!(widths(), before);
 }
 
 /// The History view's headers and sort menu: each key both ways (ui.md, "Sorting").

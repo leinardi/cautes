@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cautes\n"
 "Report-Msgid-Bugs-To: https://github.com/leinardi/cautes/issues\n"
-"POT-Creation-Date: 2026-12-31 18:40+0100\n"
+"POT-Creation-Date: 2026-12-31 20:58+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -181,7 +181,6 @@ msgstr ""
 #. unit.
 #: data/resources/ui/preferences-dialog.blp src/words/hardware.rs
 #: src/words/run/cards.rs src/words/run/errors.rs src/words/run/graph.rs
-#: src/words/run/map.rs
 msgid "Temperature"
 msgstr ""
 
@@ -3564,7 +3563,6 @@ msgstr ""
 
 #. Translators: the clock frequency of the processor, never a clock that shows the time.
 #: src/words/run/cards.rs src/words/run/errors.rs src/words/run/graph.rs
-#: src/words/run/map.rs
 msgid "Clock"
 msgstr ""
 
@@ -4713,6 +4711,20 @@ msgstr ""
 #. Translators: a button: the test goes on.
 #: src/words/run/header.rs
 msgid "Keep Testing"
+msgstr ""
+
+#. Translators: the messages with this context are choices of what the CPU map shows, in a row
+#. of four with "Self-Tests" and "Load" that has 330 pixels in a narrow window. Abbreviate
+#. them, as in "Temp.", where the four together are longer than about 35 letters; the line
+#. above says "clock in GHz" and "temperature per core" in full.
+#: src/words/run/map.rs
+msgctxt "value on the CPU map"
+msgid "Clock"
+msgstr ""
+
+#: src/words/run/map.rs
+msgctxt "value on the CPU map"
+msgid "Temperature"
 msgstr ""
 
 #. Translators: a choice of what the CPU map shows: the checks each logical CPU has

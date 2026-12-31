@@ -38,6 +38,8 @@ const PLOT: f32 = 64.0;
 const PANEL_GAP: f32 = 10.0;
 /// The time axis.
 const AXIS_ROW: f32 = 18.0;
+/// The least space between two labels of the time axis.
+const LABEL_GAP: f32 = 4.0;
 
 mod imp {
     use std::cell::{Cell, RefCell};
@@ -347,7 +349,9 @@ impl PinnedGraph {
             }
             top = frame_bottom + PANEL_GAP;
         }
-        // The time axis: a label a step, "now" on the right.
+        // The time axis: a label a step, "now" on the right. A label that would touch the one to its
+        // right, as beside a long word for "now", is left out.
+        let mut labels = Vec::new();
         let step = time.range.tick_minutes(imp.narrow.get());
         let minutes = time.range.span().as_secs() / 60;
         for minute in (0..=minutes).step_by(usize::try_from(step).unwrap_or(1)) {
@@ -358,6 +362,9 @@ impl PinnedGraph {
             #[expect(clippy::cast_precision_loss, reason = "a text's width in pixels")]
             let label_width = extent.width() as f32;
             let x = (x - label_width / 2.0).clamp(left - label_width / 2.0, right - label_width);
+            labels.push((label, x, label_width));
+        }
+        for (label, x) in apart(labels) {
             Self::text(snapshot, &label, x, top, &dim);
         }
         drop(panels);
@@ -556,7 +563,43 @@ impl PinnedGraph {
     }
 }
 
+/// The labels that stand apart, of `labels` from right to left, each with its left edge and its width:
+/// one that would touch the last kept is left out, and the first always stays.
+fn apart<T>(labels: Vec<(T, f32, f32)>) -> Vec<(T, f32)> {
+    let mut free = f32::INFINITY;
+    labels
+        .into_iter()
+        .filter_map(|(label, x, width)| {
+            (x + width + LABEL_GAP <= free).then(|| {
+                free = x;
+                (label, x)
+            })
+        })
+        .collect()
+}
+
 /// The note of a panel without a scale.
 fn note_or_empty(note: Option<&str>) -> &str {
     note.unwrap_or_default()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_label_that_touches_the_one_to_its_right_is_left_out() {
+        // "adesso", "−1 min" under it, "−2 min" and "−3 min" with room.
+        let labels = vec![
+            ("now", 270.0, 30.0),
+            ("1", 240.0, 32.0),
+            ("2", 180.0, 32.0),
+            ("3", 120.0, 32.0),
+        ];
+        assert_eq!(apart(labels), [("now", 270.0), ("2", 180.0), ("3", 120.0)]);
+        assert_eq!(
+            apart(vec![("now", 270.0, 30.0), ("1", 230.0, 36.0)]),
+            [("now", 270.0), ("1", 230.0)]
+        );
+    }
 }
