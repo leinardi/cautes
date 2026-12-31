@@ -3764,8 +3764,9 @@ Columns, in order (Main 206-219, 2053-2054, cautes.css 291):
 
 Each row is activatable as a whole; its accessible label is "<title>, <date>, <verdict word>", for
 example "Core by Core, Mon 30 Nov 19:49, Failed". Activating it opens the result page. There is no
-selection, no row menu and no per-row button. In a wide window the columns are 150 px, the remaining
-width, 120 px, 150 px and 70 px wide; the header "Errors" is end-aligned like its values, the Date,
+selection, no row menu and no per-row button. In a wide window the columns are at least 150 px, the
+remaining width, 120 px, 150 px and 70 px wide; all but the second grow when a text or their header
+needs more, as in some translations. The header "Errors" is end-aligned like its values, the Date,
 Duration and Errors cells use tabular numerals, and the title and the caption under it are cut with
 an ellipsis when they do not fit. (cautes.css 42, 51, 247-253, 291)
 
