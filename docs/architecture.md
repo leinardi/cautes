@@ -2236,7 +2236,7 @@ GSETTINGS_BACKEND=memory meson devenv -C _build ./src/cautes demo --machine d --
   in "…" because they have no room. `cautes demo --cli` prints what `cautes history`, `cautes
   sensors` and `cautes hardware` print on a demo machine and its history, through the commands' own
   models (`src/demo/cli.rs`). How a language is reviewed with them is in
-  [release.md](internal/release.md#pages-in-one-language).
+  [release.md](https://github.com/leinardi/cautes/blob/main/docs/internal/release.md#pages-in-one-language).
 
 ## Decided during implementation
 
