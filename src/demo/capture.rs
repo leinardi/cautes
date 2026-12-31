@@ -24,14 +24,18 @@
 //! when a shot is never ready it fails, naming the shot and the condition, and the process exits
 //! with 1 (docs/architecture.md, "The demo mode"). With `--store` it takes the store listing's
 //! screenshots instead ([`manifest::STORE`]), each under its own name and without the stripes of
-//! a Devel build's header bar.
+//! a Devel build's header bar; with `--locale` the shots that show a translation whole
+//! ([`manifest::locale`]), `cut.txt`, the labels cut off on them, and `text.txt`, the
+//! texts they show.
 
 mod driver;
 pub(crate) mod manifest;
+mod whole;
 
 use std::{
     cell::{Cell, RefCell},
-    fs,
+    collections::BTreeSet,
+    fs, io,
     path::{Path, PathBuf},
     rc::Rc,
     time::Duration,
@@ -74,6 +78,12 @@ const POLL_INTERVAL: Duration = Duration::from_millis(50);
 /// The name of the shot `--never-ready` adds.
 const NEVER_READY: &str = "never-ready";
 
+/// The list of the labels cut off on the shots of a translation, beside them.
+const CUT_LIST: &str = "cut.txt";
+
+/// The list of the texts on the shots of a translation, each with the first shot it is on.
+const TEXT_LIST: &str = "text.txt";
+
 /// The condition of the shot `--never-ready` adds.
 const NEVER_READY_CONDITION: &str = "the condition of --never-ready, which never holds";
 
@@ -87,6 +97,11 @@ struct Requested {
     result: Cell<bool>,
     /// The dialog, or the alert of the scenario `start-failed`.
     dialog: Cell<bool>,
+    /// How much taller than the shot's window the page needs, for a shot of a translation.
+    grown: Cell<i32>,
+    /// Whether the shot shows a translation: a page too wide for its window is captured as it is,
+    /// for the list beside the shots.
+    translation: Cell<bool>,
 }
 
 impl Requested {
@@ -94,6 +109,8 @@ impl Requested {
     fn reset(&self) {
         self.result.set(false);
         self.dialog.set(false);
+        self.grown.set(0);
+        self.translation.set(false);
     }
 }
 
@@ -104,6 +121,8 @@ enum Planned {
     Shot(Shot),
     /// A screenshot of the store listing.
     Store(StoreShot),
+    /// A shot that shows a translation whole.
+    Locale(Shot),
     /// The last shot `--never-ready` adds, whose readiness never holds.
     NeverReady,
 }
@@ -112,7 +131,7 @@ impl Planned {
     /// Its PNG's name without the extension.
     fn name(self) -> String {
         match self {
-            Self::Shot(shot) => shot.name(),
+            Self::Shot(shot) | Self::Locale(shot) => shot.name(),
             Self::Store(store) => store.name.to_owned(),
             Self::NeverReady => NEVER_READY.to_owned(),
         }
@@ -121,7 +140,7 @@ impl Planned {
     /// The shot it sets up, if any.
     const fn shot(self) -> Option<Shot> {
         match self {
-            Self::Shot(shot) => Some(shot),
+            Self::Shot(shot) | Self::Locale(shot) => Some(shot),
             Self::Store(store) => Some(store.shot()),
             Self::NeverReady => None,
         }
@@ -130,14 +149,14 @@ impl Planned {
     /// How long it may take to become ready.
     const fn timeout(self) -> Duration {
         match self {
-            Self::Shot(_) | Self::Store(_) => SHOT_TIMEOUT,
+            Self::Shot(_) | Self::Store(_) | Self::Locale(_) => SHOT_TIMEOUT,
             Self::NeverReady => NEVER_READY_TIMEOUT,
         }
     }
 }
 
-/// The shots of a run of `set`, in order: the manifest's or the store listing's, then the one of
-/// `--never-ready`.
+/// The shots of a run of `set`, in order: the manifest's, the store listing's or a translation's,
+/// then the one of `--never-ready`.
 fn planned(set: ShotSet, never_ready: bool) -> Result<Vec<Planned>, ManifestError> {
     let mut planned: Vec<Planned> = match set {
         ShotSet::Review => manifest::shots(MANIFEST)?
@@ -145,6 +164,10 @@ fn planned(set: ShotSet, never_ready: bool) -> Result<Vec<Planned>, ManifestErro
             .map(Planned::Shot)
             .collect(),
         ShotSet::Store => STORE.iter().copied().map(Planned::Store).collect(),
+        ShotSet::Locale => manifest::locale::shots()?
+            .into_iter()
+            .map(Planned::Locale)
+            .collect(),
     };
     if never_ready {
         planned.push(Planned::NeverReady);
@@ -308,6 +331,29 @@ fn start_failed_ready(app: &Application, window: &Window, requested: &Requested)
     )
 }
 
+/// Whether `window` and its content have the size of `shot`, or for a translation the size it has
+/// grown to.
+fn laid_out(shot: Shot, window: &Window, requested: &Requested) -> Readiness {
+    // A window whose content is not yet mapped and laid out at the window's size draws its
+    // background alone.
+    let (width, height) = shot.width.size();
+    let height = height + requested.grown.get();
+    check(
+        window.is_mapped()
+            && window.content().is_some_and(|content| {
+                let too_wide = requested.translation.get() && content.width() > width;
+                content.is_mapped()
+                    && (content.width() == width || too_wide)
+                    && content.height() == height
+            }),
+        "the window's content is mapped and laid out at the shot's size",
+    )?;
+    check(
+        window.width() == width && window.height() == height,
+        "the window has the shot's size",
+    )
+}
+
 /// Whether `window` shows `shot` completely. Every shot checks first that the demo shows its
 /// machine and state, so that none can pass on another; the conditions of the state follow.
 fn ready(shot: Shot, app: &Application, window: &Window, requested: &Requested) -> Readiness {
@@ -329,24 +375,14 @@ fn ready(shot: Shot, app: &Application, window: &Window, requested: &Requested) 
             == Some(shot.machine),
         "the conditions read the shot's machine",
     )?;
-    // A window whose content is not yet mapped and laid out at the window's size draws its
-    // background alone.
-    let (width, height) = shot.width.size();
-    check(
-        window.is_mapped()
-            && window.content().is_some_and(|content| {
-                content.is_mapped() && content.width() == width && content.height() == height
-            }),
-        "the window's content is mapped and laid out at the shot's size",
-    )?;
-    check(
-        window.width() == width && window.height() == height,
-        "the window has the shot's size",
-    )?;
+    laid_out(shot, window, requested)?;
     check(
         adw::StyleManager::default().is_dark() == shot.look.dark(),
         "the window has the shot's style",
     )?;
+    if let Some(kind) = shot.setup() {
+        return setup_ready(kind, app, window, requested);
+    }
     match shot.milestone() {
         Milestone::M6a | Milestone::M6b => return page_ready(shot, app, window, requested),
         Milestone::M7_5 if shot.page() => return page_ready(shot, app, window, requested),
@@ -530,6 +566,40 @@ fn retest_ready(
     Err("the setup page of the retest is shown")
 }
 
+/// The conditions of the shot of a test's setup page: the page of `kind` opened once (`requested`)
+/// from the Test view's main page, as its row does.
+fn setup_ready(
+    kind: engine::test::Kind,
+    app: &Application,
+    window: &Window,
+    requested: &Requested,
+) -> Readiness {
+    check(!window.dialog_open(), "no dialog is open")?;
+    if requested.dialog.get() {
+        return check(
+            window
+                .setup_page()
+                .is_some_and(|page| page.kind() == Some(kind) && page.is_mapped()),
+            "the setup page of the shot's test is shown",
+        );
+    }
+    if !window.shows_base() {
+        window.show_base();
+        return Err("the Test view's main page is shown");
+    }
+    let view = window.test_view();
+    let source = app
+        .conditions()
+        .and_then(crate::conditions::Conditions::source);
+    check(
+        source.is_some_and(|source| view.shows(&source)),
+        "the Test view shows what it read last of the shot's machine",
+    )?;
+    view.open_test(kind);
+    requested.dialog.set(true);
+    Err("the setup page of the shot's test is shown")
+}
+
 /// The conditions of a page's dialog: none open when the shot asks for none, else the shot's,
 /// opened once (`requested`) and showing what the shot asks.
 fn dialog_ready(
@@ -557,7 +627,9 @@ fn dialog_ready(
             shown
                 .and_downcast::<DerivedPowerDialog>()
                 .is_some_and(|open| {
-                    open.now_text().contains(" W ")
+                    let now = open.now_text();
+                    !now.is_empty()
+                        && now != crate::words::sensors::no_value_now()
                         && open.offers_turn_off() == (shot.case() == Case::DerivedPower)
                 }),
             "the Derived Power dialog shows the power now, and \"Turn Off\" when it is set up",
@@ -636,7 +708,7 @@ fn history_ready(shot: Shot, app: &Application, window: &Window) -> Readiness {
     } else {
         seed::history(shot.machine, now_ms)
             .into_iter()
-            .map(|run| run.title)
+            .map(|run| crate::words::kinds::run_title(Some(run.origin), &run.title))
             .collect()
     };
     let (view, _) = window.history_view();
@@ -779,6 +851,12 @@ struct Runner {
     requested: Requested,
     /// When the run started, in GLib's monotonic microseconds.
     started: i64,
+    /// The labels the first shot of a translation has to show (`whole::PROOF`).
+    expected: Vec<String>,
+    /// The lines of `cut.txt`, for a run of `--locale`.
+    cut: RefCell<String>,
+    /// The lines of `text.txt`, for the same run, and the texts in them.
+    texts: RefCell<(String, BTreeSet<String>)>,
     app: glib::WeakRef<Application>,
     window: glib::WeakRef<Window>,
 }
@@ -816,6 +894,9 @@ pub(crate) fn start(app: &Application, window: &Window, capture: &Capture) {
         waiting: Cell::new(Waiting::Finished),
         requested: Requested::default(),
         started: glib::monotonic_time(),
+        expected: whole::expected(),
+        cut: RefCell::default(),
+        texts: RefCell::default(),
         app: app.downgrade(),
         window: window.downgrade(),
     });
@@ -858,12 +939,31 @@ impl Runner {
         let (Some(app), Some(window)) = (self.app.upgrade(), self.window.upgrade()) else {
             return glib::ControlFlow::Break;
         };
-        let readiness = match self.shots[index].shot() {
+        let planned = self.shots[index];
+        let readiness = match planned.shot() {
             Some(shot) => ready(shot, &app, &window, &self.requested),
             None => Err(NEVER_READY_CONDITION),
         };
+        let readiness = readiness.and_then(|()| {
+            if !matches!(planned, Planned::Locale(_)) {
+                return Ok(());
+            }
+            if index == 0 {
+                whole::translated(&window, &self.expected)?;
+            }
+            whole::ready(&window, &self.requested.grown)
+        });
         self.feed(Input::Polled(readiness));
         glib::ControlFlow::Continue
+    }
+
+    /// Writes the lists beside the shots of a translation; a run of other shots has none.
+    fn write_lists(&self) -> io::Result<()> {
+        if !matches!(self.shots.first(), Some(Planned::Locale(_))) {
+            return Ok(());
+        }
+        fs::write(self.dir.join(CUT_LIST), self.cut.borrow().as_bytes())?;
+        fs::write(self.dir.join(TEXT_LIST), self.texts.borrow().0.as_bytes())
     }
 
     /// Passes `input` to the driver and carries its actions out.
@@ -880,6 +980,9 @@ impl Runner {
                     let shot = self.shots[index];
                     tracing::info!("Capture: setting up {}", shot.name());
                     self.requested.reset();
+                    self.requested
+                        .translation
+                        .set(matches!(shot, Planned::Locale(_)));
                     if let Some(shot) = shot.shot() {
                         set_up(shot, &app, &window);
                     }
@@ -891,6 +994,11 @@ impl Runner {
                     let name = self.shots[index].name();
                     match capture(&window, &self.dir, &name) {
                         Ok(Captured::Saved) => {
+                            if matches!(self.shots[index], Planned::Locale(_)) {
+                                self.cut.borrow_mut().push_str(&whole::cut(&window, &name));
+                                let (lines, seen) = &mut *self.texts.borrow_mut();
+                                lines.push_str(&whole::texts(&window, &name, seen));
+                            }
                             input = Input::Captured;
                             continue;
                         }
@@ -907,6 +1015,10 @@ impl Runner {
                 }
                 Action::Done => {
                     self.waiting.set(Waiting::Finished);
+                    if let Err(error) = self.write_lists() {
+                        app.fail_capture(&format!("the lists beside the shots: {error}"));
+                        break;
+                    }
                     tracing::info!("Capture: done");
                     app.quit();
                 }

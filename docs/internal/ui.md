@@ -3764,8 +3764,9 @@ Columns, in order (Main 206-219, 2053-2054, cautes.css 291):
 
 Each row is activatable as a whole; its accessible label is "<title>, <date>, <verdict word>", for
 example "Core by Core, Mon 30 Nov 19:49, Failed". Activating it opens the result page. There is no
-selection, no row menu and no per-row button. In a wide window the columns are 150 px, the remaining
-width, 120 px, 150 px and 70 px wide; the header "Errors" is end-aligned like its values, the Date,
+selection, no row menu and no per-row button. In a wide window the columns are at least 150 px, the
+remaining width, 120 px, 150 px and 70 px wide; all but the second grow when a text or their header
+needs more, as in some translations. The header "Errors" is end-aligned like its values, the Date,
 Duration and Errors cells use tabular numerals, and the title and the caption under it are cut with
 an ellipsis when they do not fit. (cautes.css 42, 51, 247-253, 291)
 
@@ -3964,7 +3965,7 @@ removes the card). The card also goes away when any run starts and after "Clear 
 not shown when its run has been deleted. In a narrow window the badge sits above the text and the
 list becomes one column.
 
-Cases, from the preset (a run started three hours before, so "started Today <HH:MM>"; the values
+Cases, from the preset (a run started three hours before, so "started today <HH:MM>"; the values
 move
 a little with the simulated time): on A ("Core by Core", one round) "When the log ended" is "17 min
 40 s into the run", "Running" is "Core by Core, Core 5 (CPUs 5 and 21), 2 min 40 s into its turn",

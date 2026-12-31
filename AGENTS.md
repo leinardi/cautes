@@ -88,6 +88,10 @@ make flatpak-lint-manifest # flatpak-builder-lint on both manifests (also a pre-
 make flatpak-lint-repo     # flatpak-builder-lint on _flatpak/repo
 make cargo-sources # regenerate build-aux/cargo-sources.json from Cargo.lock (network required)
 make screenshots   # the metainfo's screenshots into data/screenshots, from the demo (weston)
+make i18n-update   # extract the strings into po/cautes.pot and merge them into every catalog
+make i18n-check    # the template matches the sources, the catalogs are well formed (in meson-test)
+make locale-screenshots LOCALE=it [LC_ALL_OVERRIDE=it_IT]  # every page and command into _locale-screenshots
+make stable-locale-check  # after flatpak-build-stable: its translations as Flathub ships them
 
 make release-version  # the version the tree carries (Cargo.toml [package] version)
 make release-bump VERSION=X.Y.Z  # write it into Cargo.toml, Cargo.lock, meson.build, metainfo (no commit)
@@ -155,6 +159,9 @@ the Makefile's `MK_LOCAL_FILES`; never add recipes to the Makefile itself.
   signals become a verdict.
 - Every user-visible string is translatable from the first commit, and every interactive widget
   has an accessible label.
+- Every catalog in `po/` is complete: a change to a string runs `make i18n-update` and translates it
+  in every language of `po/LINGUAS`, in the same change. Never run Meson's `cautes-pot` and
+  `cautes-update-po`: they extract other messages (`scripts/i18n.sh`).
 - The app ID is `com.leinardi.Cautes`; development builds use `com.leinardi.Cautes.Devel` so both
   can be installed side by side.
 - Prose in Markdown wraps at 100 columns (markdownlint in `make check`).
@@ -195,6 +202,9 @@ Run before considering an edit done. `make check` applies to every row.
 | `scripts/smoke-test.sh` | `make smoke-test`; once a release is published, `scripts/smoke-test.sh --stable X.Y.Z` |
 | `scripts/demo-check.sh`, `src/demo/**`, `src/application.rs`, `src/window.rs` | `make demo-check` |
 | `scripts/demo-capture.sh`, `src/demo/capture/**`, a view or card the manifest shows | `make demo-capture`, twice: the shots byte-identical |
+| a translatable string, `po/**`, `scripts/i18n.sh` | `make i18n-update`, then `make meson-test` and `cargo test --manifest-path meta/Cargo.toml --locked --test translations`; `make locale-screenshots LOCALE=<tag>` for a changed translation, and look at the pages it is on |
+| `src/demo/capture/manifest/locale.rs`, `src/demo/capture/whole.rs`, `src/demo/cli.rs` | `make locale-screenshots LOCALE=en`, and `make demo-capture` as above |
+| `scripts/check-stable-locales.sh`, `scripts/locale-of.sh`, `scripts/private-flatpak.sh` | `make flatpak-build-stable`, `make stable-locale-check` |
 | `scripts/harness-check.sh`, `scripts/private-flatpak.sh`, `src/harness.rs`, `src/cli/**`, `engine/src/session.rs` | `make harness-check` |
 | `scripts/radix-sweep.sh`, a Mlucas patch, the FFT lengths of `engine/src/plan.rs` | `make radix-sweep RADIX_SWEEP_OPTIONS=--coverage`, and a CI dispatch with `radix-sweep` for aarch64 |
 | `scripts/campaign/**`, `engine/src/trial.rs`, `engine/src/supervisor/evidence.rs` | `make campaign-prove`; `make campaign` when the trial or the judgement changes |

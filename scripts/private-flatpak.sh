@@ -23,11 +23,17 @@
 # runtime comes from the system installation, or is installed into the private one). Everything
 # temporary is removed on exit. Used by scripts/harness-check.sh and scripts/campaign/campaign.sh.
 #
+# With --repo it installs APP_ID from a local repository instead, with its translations for LANGUAGES,
+# separated by semicolons, as a user of these languages gets it from Flathub: a bundle does not carry
+# the extension that holds them. Used by scripts/check-stable-locales.sh.
+#
 # Usage: scripts/private-flatpak.sh <bundle.flatpak> <command> [arguments]...
+#        scripts/private-flatpak.sh --repo <repository> <app id> <languages> <command> [arguments]...
 
 set -euo pipefail
 
 RUNTIME=org.gnome.Platform//51
+FLATHUB_REPO_FILE=https://dl.flathub.org/repo/flathub.flatpakrepo
 
 die() {
 	echo "private-flatpak: $*" >&2
@@ -35,12 +41,15 @@ die() {
 }
 
 if [[ ${PRIVATE_FLATPAK_INNER:-0} != 1 ]]; then
-	[[ $# -ge 2 ]] || {
+	if [[ ${1:-} == --repo && $# -ge 5 ]]; then
+		[[ -f $2/config ]] || die "$2 is not a repository"
+	elif [[ ${1:-} != --* && $# -ge 2 ]]; then
+		[[ -f $1 ]] || die "$1 does not exist"
+	else
 		echo "Usage: scripts/private-flatpak.sh <bundle.flatpak> <command> [arguments]..." >&2
+		echo "       scripts/private-flatpak.sh --repo <repository> <app id> <languages> <command> [arguments]..." >&2
 		exit 2
-	}
-	bundle=$(realpath "$1")
-	[[ -f $bundle ]] || die "$bundle does not exist"
+	fi
 	for tool in flatpak dbus-run-session; do
 		command -v "$tool" >/dev/null || die "$tool is not installed"
 	done
@@ -67,16 +76,35 @@ EOF
 	exit "$status"
 fi
 
-bundle=$(realpath "$1")
-shift
+bundle=
+if [[ $1 == --repo ]]; then
+	repository=$(realpath "$2")
+	app_id=$3
+	languages=$4
+	shift 4
+else
+	bundle=$(realpath "$1")
+	shift
+fi
 work=$PRIVATE_FLATPAK_WORK
 export FLATPAK_USER_DIR=$work/flatpak
 export HOME=$work/home
 mkdir -p "$FLATPAK_USER_DIR" "$HOME"
 if ! flatpak info --system "$RUNTIME" >/dev/null 2>&1; then
 	echo "private-flatpak: $RUNTIME is not in the system installation; installing it into the private one"
-	flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+	flatpak remote-add --user --if-not-exists flathub "$FLATHUB_REPO_FILE"
 	flatpak install --user --noninteractive flathub "$RUNTIME"
 fi
-flatpak install --user --noninteractive --bundle "$bundle"
+if [[ -n $bundle ]]; then
+	flatpak install --user --noninteractive --bundle "$bundle"
+else
+	flatpak config --user --set languages "$languages"
+	# The runtime keeps its locales in an extension too, and the system installation has only the
+	# languages of this machine.
+	flatpak remote-add --user --if-not-exists flathub "$FLATHUB_REPO_FILE"
+	mapfile -t subpaths < <(tr ';' '\n' <<<"$languages" | sed 's|^|--subpath=/|')
+	flatpak install --user --noninteractive "${subpaths[@]}" flathub "${RUNTIME%//*}.Locale//${RUNTIME#*//}"
+	flatpak remote-add --user --no-gpg-verify local "file://$repository"
+	flatpak install --user --noninteractive local "$app_id"
+fi
 "$@"

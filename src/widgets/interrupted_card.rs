@@ -121,11 +121,21 @@ impl InterruptedCard {
         let Some(card) = card.as_ref() else {
             return;
         };
-        // Wide, the labels make one column as wide as the widest; narrow, each value goes under
-        // its label. Boxes rather than a grid: a grid measures wrapping labels too tall.
-        let labels = gtk::SizeGroup::new(gtk::SizeGroupMode::Horizontal);
-        for (label, value) in &card.pairs {
-            let label = pair_label(label, true);
+        // Wide, the labels make one column as wide as the widest, up to a limit where they wrap: a
+        // sensor's name is the user's and can be long. Narrow, each value goes under its label.
+        // Boxes rather than a grid: a grid measures wrapping labels too tall.
+        let names: Vec<gtk::Label> = card
+            .pairs
+            .iter()
+            .map(|(name, _)| pair_label(name, true))
+            .collect();
+        let column = names
+            .iter()
+            .map(|name| name.measure(gtk::Orientation::Horizontal, -1).1)
+            .max()
+            .unwrap_or_default()
+            .min(LABEL_COLUMN);
+        for (label, (_, value)) in names.into_iter().zip(&card.pairs) {
             let value = pair_label(value, false);
             let pair = gtk::Box::new(
                 if narrow {
@@ -135,15 +145,28 @@ impl InterruptedCard {
                 },
                 if narrow { 2 } else { 18 },
             );
-            if !narrow {
-                labels.add_widget(&label);
+            if narrow {
+                pair.append(&label);
+            } else {
+                // A box gives a wrapping label less than its natural width beside a long value, and
+                // more than the column when there is room: the clamp is exactly the column.
+                let cell = adw::Clamp::builder()
+                    .unit(adw::LengthUnit::Px)
+                    .maximum_size(column)
+                    .tightening_threshold(column)
+                    .width_request(column)
+                    .child(&label)
+                    .build();
+                pair.append(&cell);
             }
-            pair.append(&label);
             pair.append(&value);
             pairs.append(&pair);
         }
     }
 }
+
+/// The widest the column of the labels gets, in application pixels.
+const LABEL_COLUMN: i32 = 260;
 
 /// One label of a pair: the name, dimmed, or the value, which takes the rest of the width.
 fn pair_label(text: &str, name: bool) -> gtk::Label {
@@ -151,6 +174,7 @@ fn pair_label(text: &str, name: bool) -> gtk::Label {
         .label(text)
         .xalign(0.0)
         .wrap(true)
+        .wrap_mode(gtk::pango::WrapMode::WordChar)
         .hexpand(!name)
         .build();
     if name {

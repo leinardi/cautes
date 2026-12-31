@@ -136,7 +136,7 @@ fn the_arguments_ask_for_a_capture_or_its_list() {
     );
     assert_eq!(
         arguments(&args(&["demo", "--store"]), true),
-        Some(Err(ArgsError::StoreAlone))
+        Some(Err(ArgsError::SetAlone))
     );
     assert_eq!(
         arguments(&args(&["demo", "--capture"]), true),
@@ -152,8 +152,53 @@ fn the_arguments_ask_for_a_capture_or_its_list() {
     );
     assert_eq!(
         arguments(&args(&["demo", "--list-shots", "--capture", "out"]), true),
-        Some(Err(ArgsError::CaptureAndList))
+        Some(Err(ArgsError::TwoModes))
     );
+}
+
+#[test]
+fn a_translation_has_its_shots_and_its_commands() {
+    let ask = |line: &[&str]| arguments(&args(line), true);
+    assert_eq!(
+        ask(&["demo", "--capture", "out", "--locale"]),
+        Some(Ok(Request {
+            args: Args::default(),
+            mode: Mode::Capture(Capture {
+                dir: PathBuf::from("out"),
+                never_ready: false,
+                set: ShotSet::Locale,
+            }),
+        }))
+    );
+    assert_eq!(
+        ask(&["demo", "--cli", "--machine", "e"]),
+        Some(Ok(Request {
+            args: Args {
+                machine: Machine::Virtual,
+                ..Args::default()
+            },
+            mode: Mode::Cli,
+        }))
+    );
+    assert_eq!(ask(&["demo", "--locale"]), Some(Err(ArgsError::SetAlone)));
+    assert_eq!(
+        ask(&["demo", "--cli", "--locale"]),
+        Some(Err(ArgsError::SetAlone))
+    );
+    assert_eq!(
+        ask(&["demo", "--list-shots", "--store", "--locale"]),
+        Some(Err(ArgsError::TwoSets))
+    );
+    for modes in [["--cli", "--list-shots"], ["--cli", "--capture=out"]] {
+        assert_eq!(
+            ask(&["demo", modes[0], modes[1]]),
+            Some(Err(ArgsError::TwoModes))
+        );
+    }
+    // Only the demo that prints the commands needs the locale before its first thread.
+    assert!(prints_commands(&args(&["demo", "--cli"])));
+    assert!(!prints_commands(&args(&["demo", "--list-shots"])));
+    assert!(!prints_commands(&args(&["run", "--cli"])));
 }
 
 #[test]

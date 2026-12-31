@@ -55,8 +55,12 @@ pub(crate) enum Value {
 /// A choice of the value switch.
 pub(crate) fn value(value: Value) -> String {
     match value {
-        Value::Clock => gettext("Clock"),
-        Value::Temperature => gettext("Temperature"),
+        // Translators: the messages with this context are choices of what the CPU map shows, in a row
+        // of four with "Self-Tests" and "Load" that has 330 pixels in a narrow window. Abbreviate
+        // them, as in "Temp.", where the four together are longer than about 35 letters; the line
+        // above says "clock in GHz" and "temperature per core" in full.
+        Value::Clock => pgettext("value on the CPU map", "Clock"),
+        Value::Temperature => pgettext("value on the CPU map", "Temperature"),
         // Translators: a choice of what the CPU map shows: the checks each logical CPU has
         // completed.
         Value::SelfTests => gettext("Self-Tests"),

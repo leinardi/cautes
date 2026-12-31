@@ -18,7 +18,7 @@
 //! the sort menu of the window's header bar, which share one order ([`model::Sort`]): equal keys
 //! keep the history's order, newest first. Activating a run opens its result page.
 
-use std::{cell::Cell, rc::Rc};
+use std::{cell::Cell, collections::BTreeSet, rc::Rc};
 
 use adw::{prelude::*, subclass::prelude::*};
 use gtk::{
@@ -34,6 +34,13 @@ use crate::{
     widgets::run_view::{icon, set_tone},
     window::Window,
 };
+
+/// The space at the two sides of a cell of the table, and a pixel for rounding.
+const CELL_PADDING: i32 = 25;
+/// What a verdict's pill has beside its word: the icon, the space after it and the pill's sides.
+const PILL: i32 = 42;
+/// The arrow of a header the table is sorted by. The title beside it is set at 5/6 of the text size.
+const SORT_ARROW: i32 = 16;
 
 mod imp {
     use std::cell::{Cell, OnceCell, RefCell};
@@ -64,6 +71,9 @@ mod imp {
         pub(super) errors_column: TemplateChild<gtk::ColumnViewColumn>,
         #[template_child]
         pub(super) sort_menu: TemplateChild<gio::MenuModel>,
+        /// The widths the template gives the columns, in the order of
+        /// [`Column::ALL`](crate::history_model::Column::ALL).
+        pub(super) widths: OnceCell<[i32; 5]>,
         /// "narrow": two columns, the date, duration and errors under the title.
         pub(super) narrow: std::rc::Rc<Cell<bool>>,
         /// The order of the table, shared with its sorter.
@@ -402,6 +412,12 @@ impl HistoryView {
             .collect()
     }
 
+    /// The width of `column` (the checks).
+    #[cfg(test)]
+    pub(crate) fn column_width(&self, column: Column) -> i32 {
+        self.column_widget(column).fixed_width()
+    }
+
     /// The caption above the table (the checks).
     #[cfg(test)]
     pub(crate) fn caption(&self) -> String {
@@ -694,6 +710,58 @@ impl HistoryView {
         }
     }
 
+    /// Widens the columns whose words need more than the width the template gives them, which fits
+    /// the English ones: a column of a fixed width cuts off what is longer.
+    pub(crate) fn fit_columns(&self, rows: &[Row]) {
+        let imp = self.imp();
+        let widths = imp
+            .widths
+            .get_or_init(|| Column::ALL.map(|column| self.column_widget(column).fixed_width()));
+        for (column, width) in Column::ALL.into_iter().zip(widths) {
+            let widget = self.column_widget(column);
+            let text = match column {
+                Column::Date => |row: &Row| row.date.clone(),
+                Column::Duration => |row: &Row| row.duration_text.clone(),
+                Column::Verdict => |row: &Row| row.verdict_word.clone(),
+                Column::Errors => |row: &Row| row.errors_text.clone(),
+                // Takes what the others leave.
+                Column::Title => continue,
+            };
+            let beside = if column == Column::Verdict {
+                CELL_PADDING + PILL
+            } else {
+                CELL_PADDING
+            };
+            let title = widget.title().unwrap_or_default();
+            // Every numeral is as wide as another, so a long history has few texts to measure: its
+            // dates differ by their weekdays and months only.
+            let texts: BTreeSet<String> = rows
+                .iter()
+                .map(|row| text(row).replace(|letter: char| letter.is_ascii_digit(), "0"))
+                .collect();
+            let needed = texts
+                .iter()
+                .map(|text| self.text_width(text, column == Column::Verdict) + beside)
+                .chain([self.text_width(&title, true) * 5 / 6 + CELL_PADDING + SORT_ARROW])
+                .fold(*width, i32::max);
+            if widget.fixed_width() != needed {
+                widget.set_fixed_width(needed);
+            }
+        }
+    }
+
+    /// The width of `text` in a cell, its numerals tabular.
+    fn text_width(&self, text: &str, bold: bool) -> i32 {
+        let layout = self.create_pango_layout(Some(text));
+        let attributes = gtk::pango::AttrList::new();
+        attributes.insert(gtk::pango::AttrFontFeatures::new("tnum"));
+        if bold {
+            attributes.insert(gtk::pango::AttrInt::new_weight(gtk::pango::Weight::Bold));
+        }
+        layout.set_attributes(Some(&attributes));
+        layout.pixel_size().0
+    }
+
     /// Lists the history again, with the caption of "Keep Runs".
     fn reload(&self) {
         let imp = self.imp();
@@ -704,6 +772,7 @@ impl HistoryView {
             return;
         };
         let rows = model::rows(&history.listed(), &time::now_local());
+        self.fit_columns(&rows);
         let keep = imp
             .settings
             .get()

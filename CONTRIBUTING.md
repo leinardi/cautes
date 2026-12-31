@@ -23,12 +23,12 @@ Security issues go through private reporting, not a public issue: see [SECURITY.
 ## Prerequisites
 
 - Linux with GTK 4 and libadwaita at the versions GNOME 50 ships (GTK 4.22, libadwaita 1.9), Meson,
-  `blueprint-compiler` and the two validators `meson setup` refuses to run without
+  gettext, `blueprint-compiler` and the two validators `meson setup` refuses to run without
   (`desktop-file-validate`, `appstreamcli`). On Ubuntu 26.04:
 
   ```bash
-  sudo apt install libgtk-4-dev libadwaita-1-dev blueprint-compiler meson desktop-file-utils \
-      appstream
+  sudo apt install libgtk-4-dev libadwaita-1-dev blueprint-compiler meson gettext \
+      desktop-file-utils appstream
   ```
 
 - Rust through `rustup`: `rust-toolchain.toml` pins the release and its components. For
@@ -41,8 +41,8 @@ Security issues go through private reporting, not a public issue: see [SECURITY.
 - [`cargo-deny`](https://github.com/EmbarkStudios/cargo-deny) for the dependency checks
   (`cargo install --locked cargo-deny`).
 - For the Flatpak builds: `flatpak` with the `org.flatpak.Builder` Flatpak from Flathub; for
-  `make cargo-sources` also `uv`; for `make smoke-test` also `weston`
-  (`sudo apt install weston`).
+  `make cargo-sources` also `uv`; for `make smoke-test` and
+  `make locale-screenshots` also `weston` (`sudo apt install weston`).
 
 ## Building and running
 
@@ -118,6 +118,39 @@ Types: `feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `build`, `ci`, `chore`
 From `1.0.0` on, the release version is derived from these types: any `feat` makes the next
 release a minor, any `fix` a patch, `!` a major, and the other types bump nothing. Pick the type by
 whether the change should ship.
+
+## Translations
+
+Every translatable source is listed in `po/POTFILES.in` (a meta-test checks the list is complete).
+After changing a string, refresh the template `po/cautes.pot` and merge it into the catalogs:
+
+```bash
+make i18n-update   # writes po/cautes.pot and po/*.po
+make i18n-check    # part of make meson-test
+```
+
+Do not use Meson's own `cautes-pot` and `cautes-update-po` targets: with the gettext of the GNOME SDK
+they can drop messages from the Rust sources (`scripts/i18n.sh` says why).
+
+Every catalog is complete: a change that adds or edits a string translates it in every language of
+`po/LINGUAS`, and the checks refuse a missing, empty or fuzzy message
+(`meta/tests/translations.rs`). If you do not speak them all, say so in the pull request and the
+maintainer fills in the rest. Corrections to a translation are welcome on their own.
+
+To add a language:
+
+1. Add its code to `po/LINGUAS` and to `SHIPPED` in `meta/tests/translations.rs`, and create
+   `po/<code>.po` with `msginit`, or by copying the template. A language whose locale is not its
+   code twice, such as Swedish (`sv_SE`), also goes into `scripts/locale-of.sh`.
+2. Add its row to `EXPECTED_FORMS` in `meta/tests/translations.rs`, unless it has one: which plural
+   form some numbers take.
+3. Translate. Keep every `{placeholder}`, one mnemonic `_` where the English has one, and in English
+   the options of the command line, the names of the engines and what the notes for translators say.
+   A verdict, a warning or a limit promises exactly what the English does: a test that passed never
+   shows that a machine is stable.
+4. Look at the result: `make locale-screenshots LOCALE=<code>` captures every page and what the
+   commands print into `_locale-screenshots/<code>/`
+   ([release.md](docs/internal/release.md#pages-in-one-language)).
 
 ## Reused code
 

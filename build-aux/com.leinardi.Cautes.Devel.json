@@ -7,6 +7,7 @@
         "org.freedesktop.Sdk.Extension.rust-stable"
     ],
     "command": "cautes",
+    "separate-locales": false,
     "desktop-file-name-suffix": " (Devel)",
     "finish-args": [
         "--share=ipc",
@@ -50,7 +51,9 @@
                     "path": "..",
                     "skip": [
                         "_build",
+                        "_demo",
                         "_flatpak",
+                        "_locale-screenshots",
                         "meta/target",
                         "target",
                         "spikes",

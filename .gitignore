@@ -41,8 +41,9 @@ desktop.ini
 build/
 /builddir/
 
-# --- The demo's captures (make demo-capture) ---
+# --- The demo's captures (make demo-capture, make locale-screenshots) ---
 /_demo/
+/_locale-screenshots/
 /_radix-sweep/
 
 # --- Flatpak ---
@@ -58,8 +59,6 @@ build/
 
 # --- gettext ---
 *.mo
-# The catalogue the cautes-pot target writes into po/; generated from the sources, not kept.
-/po/cautes.pot
 
 # Zensical docs site: build output and the uv environment of tools/docs
 /site/

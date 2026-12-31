@@ -17,7 +17,7 @@
 //!
 //! - plain messages: [`gettext`], [`pgettext`] with a context, [`ngettext`] with a count;
 //! - named placeholders: `gettext_f("{name} is free", &[("name", value)])`. They are part of the
-//!   message, so a translator sees what each stands for and can move it; `po/meson.build` gives
+//!   message, so a translator sees what each stands for and can move it; `scripts/i18n.sh` gives
 //!   xgettext the keywords of both functions;
 //! - [`in_english`], for the text that stays in English whatever the locale: the support report and
 //!   the JSON of the command line.
@@ -261,6 +261,80 @@ mod tests {
             join(&["One.", "", "Two {n}.", "Three."]),
             "One. Two {n}. Three."
         );
+    }
+
+    /// Where [`the_child_joins_with_real_gettext`] finds its catalogue.
+    const CATALOGUE_DIR: &str = "CAUTES_TEST_LOCALE_DIR";
+
+    /// What the child prints around the joined sentences.
+    const MARK: &str = "joined:";
+
+    /// Two sentences joined by gettext itself, from a compiled catalogue that translates the template
+    /// as `template`. The locale belongs to the whole process, so a child does it: this test binary,
+    /// running one ignored test.
+    fn joined_by_gettext(template: &str) -> String {
+        let directory = tempfile::tempdir().expect("a temporary directory");
+        let messages = directory.path().join("zh_CN/LC_MESSAGES");
+        std::fs::create_dir_all(&messages).expect("the catalogue's directory");
+        let source = directory.path().join("zh_CN.po");
+        let catalogue = [
+            "msgid \"\"",
+            "msgstr \"Content-Type: text/plain; charset=UTF-8\\n\"",
+            "",
+            "msgctxt \"two sentences\"",
+            "msgid \"{first} {second}\"",
+            &format!("msgstr \"{template}\"\n"),
+        ];
+        std::fs::write(&source, catalogue.join("\n")).expect("the catalogue is written");
+        let compiled = std::process::Command::new("msgfmt")
+            .arg("-o")
+            .arg(messages.join(format!("{}.mo", crate::config::GETTEXT_PACKAGE)))
+            .arg(&source)
+            .status()
+            .expect("msgfmt runs (it comes with gettext)");
+        assert!(compiled.success(), "msgfmt failed: {compiled}");
+        // gettext translates nothing in the C locale, C.UTF-8 included, and a machine may have no
+        // other: the C.UTF-8 of glibc under another name is one.
+        std::os::unix::fs::symlink(
+            "/usr/lib/locale/C.utf8",
+            directory.path().join("zh_CN.UTF-8"),
+        )
+        .expect("the locale is linked");
+        let child = std::process::Command::new(std::env::current_exe().expect("this binary"))
+            .args(["--ignored", "--exact", "--nocapture", "--test-threads=1"])
+            .arg("i18n::tests::the_child_joins_with_real_gettext")
+            .env(CATALOGUE_DIR, directory.path())
+            .env("LOCPATH", directory.path())
+            .env("LC_ALL", "zh_CN.UTF-8")
+            .env_remove("LANGUAGE")
+            .output()
+            .expect("the child runs");
+        let output = String::from_utf8(child.stdout).expect("UTF-8");
+        assert!(child.status.success(), "the child failed: {output}");
+        output
+            .split(MARK)
+            .nth(1)
+            .unwrap_or_else(|| panic!("the child printed no sentences: {output}"))
+            .to_owned()
+    }
+
+    #[test]
+    fn chinese_sentences_follow_each_other_without_a_space() {
+        assert_eq!(joined_by_gettext("{first}{second}"), "一。二。");
+        // An empty translation is none: gettext gives the English template, with its space.
+        assert_eq!(joined_by_gettext(""), "一。 二。");
+    }
+
+    #[test]
+    #[ignore = "the child process of chinese_sentences_follow_each_other_without_a_space"]
+    fn the_child_joins_with_real_gettext() {
+        use std::io::Write as _;
+        let directory = std::env::var_os(CATALOGUE_DIR).expect("the parent names the catalogue");
+        // One test and --test-threads=1: it runs on the only thread of the process.
+        crate::set_locale();
+        crate::init_i18n(std::path::Path::new(&directory));
+        let sentences = join_sentences(["一。", "二。"].map(str::to_owned));
+        write!(std::io::stdout(), "{MARK}{sentences}{MARK}").expect("the parent reads this");
     }
 
     #[test]

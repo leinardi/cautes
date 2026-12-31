@@ -25,6 +25,7 @@
 
 pub mod excluded;
 pub mod links;
+pub mod po;
 
 use repo_meta::Repo;
 use repo_meta::yaml::{self, Value};

@@ -1685,6 +1685,7 @@ fn the_history_lists_sorts_follows_and_clears() {
     assert!(ordered(&started, false), "{started:?}");
     assert_eq!(view.caption(), "5 runs on this machine, kept forever.");
     the_history_sorts(&window, &view, &sort_button);
+    the_history_makes_room(&view);
     // The narrow layout: the run and its verdict, the rest under the title.
     view.set_narrow(true);
     assert_eq!(view.visible_columns(), [Column::Title, Column::Verdict]);
@@ -1700,6 +1701,37 @@ fn the_history_lists_sorts_follows_and_clears() {
     the_history_follows_its_records(&app, &window, &view);
     the_history_clears(&app, &window, &view, &sort_button);
     window.destroy();
+}
+
+/// A column widens for a text longer than the template's width holds, as in a translation, and is
+/// as it was without it.
+fn the_history_makes_room(view: &crate::widgets::HistoryView) {
+    use crate::history_model::Column;
+    let columns = [
+        Column::Date,
+        Column::Duration,
+        Column::Verdict,
+        Column::Errors,
+    ];
+    let widths = || columns.map(|column| view.column_width(column));
+    let rows = view.shown();
+    let before = widths();
+    let mut long = rows.clone();
+    let row = long.first_mut().expect("a run");
+    for text in [
+        &mut row.date,
+        &mut row.duration_text,
+        &mut row.verdict_word,
+        &mut row.errors_text,
+    ] {
+        *text = "a text longer than any column of the table".to_owned();
+    }
+    view.fit_columns(&long);
+    for (wide, narrow) in widths().into_iter().zip(before) {
+        assert!(wide > narrow, "{wide} px is not wider than {narrow} px");
+    }
+    view.fit_columns(&rows);
+    assert_eq!(widths(), before);
 }
 
 /// The History view's headers and sort menu: each key both ways (ui.md, "Sorting").
@@ -2062,6 +2094,16 @@ fn the_cpu_map_follows_the_run_and_draws_in_time() {
     window.destroy();
 }
 
+/// `graph` tells the capture of a translation the texts it draws, such as its strip's label.
+fn lists_its_strip(graph: &crate::widgets::graph::Graph) {
+    let drawn = crate::widgets::drawn::texts(graph.upcast_ref());
+    let strip = crate::words::run::graph::strip();
+    assert!(
+        drawn.iter().any(|drawn| drawn.text == strip && !drawn.cut),
+        "{drawn:?}"
+    );
+}
+
 #[test]
 #[ignore = "needs a display, the schema and the resources of _build: scripts/demo-check.sh runs it"]
 fn the_graph_follows_its_view_and_draws_in_time() {
@@ -2117,6 +2159,7 @@ fn the_graph_follows_its_view_and_draws_in_time() {
         caption.starts_with("The strip above shows the whole run"),
         "{caption}"
     );
+    lists_its_strip(&graph);
     graph.click_strip(0.2);
     assert!(graph.view().end.is_some(), "the view moved back");
     assert!(card.bar().1, "Back to Now is shown");

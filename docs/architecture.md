@@ -1259,9 +1259,11 @@ harness: `words::errors` says the engine's errors.
 
 - xgettext reads the source, so a message is a string literal at the call, and none of the functions
   is used as a value. `gettext_f` and `ngettext_f` have named placeholders (`"Only {free} of {total}
-  is free, …"`), so that a translator can move them; `po/meson.build` gives xgettext their keywords.
-- No message starts or ends with a space. `join_sentences` puts sentences one after the other with a
-  template of their own, since Chinese writes no space there, and `words::format` joins lists.
+  is free, …"`), so that a translator can move them; `scripts/i18n.sh` gives xgettext their
+  keywords, and `po/cautes.pot` is the template it extracts, held to the sources by a `meson test`.
+- No message starts or ends with a space but the separators that join parts, whose contexts start
+  with `joins`. `join_sentences` puts sentences one after the other with a template of their own,
+  since Chinese writes no space there, and `words::format` joins lists.
 - `in_english` keeps the messages of a thread in English while it runs: the support report and what
   `--json` prints.
 - gettext gives UTF-8 whatever the encoding of the locale (`init_i18n`): gettext-rs panics on
@@ -2225,6 +2227,16 @@ GSETTINGS_BACKEND=memory meson devenv -C _build ./src/cautes demo --machine d --
   gives its image in `data/screenshots/`. The script fails unless the list is the metainfo's
   images, in order; the `screenshots` meta-test keeps every named image a committed PNG and no
   other PNG there.
+- **The pages of a translation** `cautes demo --capture <dir> --locale` (`make locale-screenshots`,
+  through `scripts/demo-capture.sh --locale`) take a third list, `LOCALE` in
+  `src/demo/capture/manifest/locale.rs`: the pages and dialogs of the manifest that say something of
+  their own, once each, in light, and the setup page of each test, which the manifest has for Core
+  by Core only. The window grows until nothing is left to scroll (`capture::whole`), so a page is
+  one shot. Beside the shots, `text.txt` lists the texts they show and `cut.txt` the labels that end
+  in "…" because they have no room. `cautes demo --cli` prints what `cautes history`, `cautes
+  sensors` and `cautes hardware` print on a demo machine and its history, through the commands' own
+  models (`src/demo/cli.rs`). How a language is reviewed with them is in
+  [release.md](https://github.com/leinardi/cautes/blob/main/docs/internal/release.md#pages-in-one-language).
 
 ## Decided during implementation
 

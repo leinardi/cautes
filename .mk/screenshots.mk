@@ -18,7 +18,7 @@
 ifndef MK_LOCAL_SCREENSHOTS_INCLUDED
 MK_LOCAL_SCREENSHOTS_INCLUDED := 1
 
-# Local snippet (NOT part of make-common): the metainfo screenshots, the store listing's shots of
+# Local snippet (NOT part of make-common): the pages in one language, and the metainfo screenshots, the store listing's shots of
 # the demo's capture (src/demo/capture/manifest.rs, STORE) taken by the installed Devel Flatpak on
 # a private headless weston (scripts/demo-capture.sh --store): wide, light, accent blue, C.UTF-8,
 # without the Devel stripes. Needs weston and dbus-run-session on the host, next to the Flatpak
@@ -29,5 +29,18 @@ SCREENSHOTS_DIR ?= data/screenshots
 .PHONY: screenshots
 screenshots: flatpak-install ## Regenerate the metainfo screenshots into data/screenshots (needs weston)
 	scripts/demo-capture.sh --store $(SCREENSHOTS_DIR)
+
+# Every page, dialog and command in one language, to review its translation
+# (scripts/demo-capture.sh --locale): LOCALE is a tag of po/LINGUAS, or en for the labels English cuts
+# off itself; LC_ALL_OVERRIDE runs it under another locale of the language, such as de_DE, which is
+# not UTF-8.
+LOCALE ?=
+LC_ALL_OVERRIDE ?=
+LOCALE_SCREENSHOTS_DIR ?= _locale-screenshots
+
+.PHONY: locale-screenshots
+locale-screenshots: flatpak-install ## Capture every page and command in one language, LOCALE=it, into _locale-screenshots (needs weston)
+	scripts/demo-capture.sh --locale "$(LOCALE)" $(if $(LC_ALL_OVERRIDE),--lc-all "$(LC_ALL_OVERRIDE)") \
+	  "$(LOCALE_SCREENSHOTS_DIR)/$(LOCALE)"
 
 endif  # MK_LOCAL_SCREENSHOTS_INCLUDED

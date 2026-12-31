@@ -65,9 +65,12 @@ template $StressShareDialog: Adw.Dialog {
         }
       }
 
-      Box {
+      // Two rows where the window is narrow and the labels are long, as in some translations.
+      Adw.WrapBox {
         halign: end;
-        spacing: 12;
+        align: 1;
+        child-spacing: 12;
+        line-spacing: 12;
 
         Button save_json {
           label: _("Save as JSON…");

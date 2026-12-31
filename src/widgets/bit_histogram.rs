@@ -242,6 +242,7 @@ impl BitHistogram {
             return;
         }
         *after = left + width + GAP * 2.0;
+        super::drawn::put(&layout, left, y);
         snapshot.save();
         snapshot.translate(&graphene::Point::new(left, y));
         snapshot.append_layout(&layout, color);
@@ -249,7 +250,7 @@ impl BitHistogram {
     }
 
     /// Draws the bars, their counts and names, the base line and the ends' names.
-    fn draw(&self, snapshot: &gtk::Snapshot) {
+    pub(super) fn draw(&self, snapshot: &gtk::Snapshot) {
         let counts = match self.imp().histogram.borrow().as_ref() {
             Some(histogram) => histogram.counts,
             None => return,
