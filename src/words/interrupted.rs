@@ -25,7 +25,7 @@ use jiff::{Timestamp, ZonedDateTime};
 use serde_json::Value;
 
 use crate::{
-    i18n::{gettext, gettext_f},
+    i18n::{gettext, gettext_f, join_sentences},
     sensor_settings::SensorSettings,
     words::{format, format::TemperatureUnit, kinds, run::cards::sensor_value},
 };
@@ -55,11 +55,7 @@ pub(crate) fn text(run_title: &str, found: Found) -> String {
         Found::Nothing => gettext("For someone tuning a processor, that is a result too."),
         Found::AnError => gettext("It had already found an error, so the run is failed."),
     };
-    gettext_f(
-        // Translators: two sentences of the card, one after the other.
-        "{first} {second}",
-        &[("first", &what), ("second", &meaning)],
-    )
+    join_sentences([what, meaning])
 }
 
 /// The label of the pair that names the run.

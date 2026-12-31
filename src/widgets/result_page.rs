@@ -30,7 +30,7 @@ use jiff::tz::TimeZone;
 use crate::{
     application::Application,
     config,
-    i18n::gettext,
+    i18n::{gettext, join_sentences},
     retest::Offer,
     run::{Notes, Past},
     run_view_model::{self, FinishedInput},
@@ -356,12 +356,13 @@ impl ResultPage {
 /// The note under the verdict of a record that does not hold the whole run; none for one that
 /// does.
 fn note(notes: Notes) -> Option<String> {
-    let lines: Vec<String> = [
-        notes.partial.then(words::partial_note),
-        notes.log_cut.then(words::log_cut_note),
-    ]
-    .into_iter()
-    .flatten()
-    .collect();
-    (!lines.is_empty()).then(|| lines.join(" "))
+    let note = join_sentences(
+        [
+            notes.partial.then(words::partial_note),
+            notes.log_cut.then(words::log_cut_note),
+        ]
+        .into_iter()
+        .flatten(),
+    );
+    (!note.is_empty()).then_some(note)
 }

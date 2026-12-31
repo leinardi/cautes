@@ -1130,7 +1130,10 @@ fn machine(input: &Input<'_>) -> Vec<Row> {
             cards.iter().filter_map(graphics_card).collect()
         });
     if !graphics.is_empty() {
-        rows.push(Row::new(Label::Graphics, Value::of(graphics.join(", "))));
+        rows.push(Row::new(
+            Label::Graphics,
+            Value::of(format::commas(&graphics)),
+        ));
     }
     let drives: Vec<String> =
         snapshot
@@ -1144,7 +1147,7 @@ fn machine(input: &Input<'_>) -> Vec<Row> {
                     .collect()
             });
     if !drives.is_empty() {
-        rows.push(Row::new(Label::Drives, Value::of(drives.join(", "))));
+        rows.push(Row::new(Label::Drives, Value::of(format::commas(&drives))));
     }
     let versions = kinds::built_versions(input.version);
     let memory = kinds::memory_engine();

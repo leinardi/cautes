@@ -24,7 +24,10 @@ use engine::{
 
 use machine::features::MlucasBuild;
 
-use crate::i18n::{gettext, gettext_f};
+use crate::{
+    i18n::{gettext, gettext_f},
+    words::format,
+};
 
 /// The test's title: "All Cores".
 pub(crate) fn title(kind: Kind) -> String {
@@ -244,7 +247,7 @@ pub(crate) fn unavailable(reason: &Unavailable) -> String {
                 gettext_f(
                     // Translators: {flags} are instruction set extensions, as in "FMA, BMI2".
                     "Needs a 64-bit x86 processor with AVX2. This one lacks {flags}.",
-                    &[("flags", &flags.join(", "))],
+                    &[("flags", &format::commas(&flags))],
                 )
             }
         }

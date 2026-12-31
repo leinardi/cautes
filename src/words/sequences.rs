@@ -24,7 +24,7 @@ use engine::{
 };
 
 use crate::{
-    i18n::{gettext, gettext_f, ngettext_f},
+    i18n::{gettext, gettext_f, join_sentences, ngettext_f},
     words::{format, kinds},
 };
 
@@ -90,7 +90,7 @@ fn steps(sequence: &Sequence) -> String {
         .iter()
         .map(|step| kinds::title(step.kind()))
         .collect();
-    let mut steps = titles.join(&gettext(", "));
+    let mut steps = format::commas(&titles);
     let repeat = u64::from(sequence.repeat().get());
     if repeat > 1 {
         steps = ngettext_f(
@@ -283,11 +283,7 @@ pub(crate) fn total(sequence: &Sequence, estimate: &SequenceEstimate) -> String 
         skipped,
         &[("n", &skipped.to_string())],
     );
-    gettext_f(
-        // Translators: two sentences of the total line, one after the other.
-        "{first} {second}",
-        &[("first", &line), ("second", &note)],
-    )
+    join_sentences([line, note])
 }
 
 #[cfg(test)]

@@ -23,7 +23,7 @@ use crate::{
     cpu_choice::{CellState, Choice, Chooser},
     cpu_map::{CacheNote, Cell, CoreBox, CoreKind, Group, GroupName, Package, Sharing, Thread},
     i18n::{gettext, gettext_f, ngettext_f},
-    words::format::decimal,
+    words::{format::decimal, run::result::dotted},
 };
 
 /// The dialog's title: the name of the row that opened it.
@@ -153,9 +153,7 @@ pub(crate) fn group_caption(group: &Group) -> String {
         return gettext("Cache layout not exposed");
     };
     let notes: Vec<String> = caches.iter().map(cache_note).collect();
-    // Translators: the separator between the caches of a group, as in "L3 32 MiB shared · L2 512
-    // KiB per core".
-    notes.join(&gettext(" · "))
+    dotted(&notes)
 }
 
 /// One cache of a group's caption.

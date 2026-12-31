@@ -145,10 +145,10 @@ pub(crate) fn not_available(reason: &Unavailable) -> String {
 /// skips Memory. The Cautes memory engine is not installed.", with the reason of the first.
 pub(crate) fn quick_check_skips(titles: &[String], reason: &Unavailable) -> String {
     gettext_f(
-        // Translators: {tests} are test titles joined by " and "; {reason} is a sentence.
+        // Translators: {tests} is a list of test titles, as in "Memory and Cooling"; {reason} is a sentence.
         "The quick check skips {tests}. {reason}",
         &[
-            ("tests", &titles.join(&gettext(" and "))),
+            ("tests", &format::list(titles)),
             ("reason", &kinds::unavailable(reason)),
         ],
     )
@@ -175,7 +175,7 @@ pub(crate) fn engine_runs(titles: &[String]) -> String {
         // Translators: the subtitle of a missing test engine; {tests} are test titles joined by
         // ", ".
         "Not installed · runs {tests}",
-        &[("tests", &titles.join(&gettext(", ")))],
+        &[("tests", &format::commas(titles))],
     )
 }
 
