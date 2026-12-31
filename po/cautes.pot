@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cautes\n"
 "Report-Msgid-Bugs-To: https://github.com/leinardi/cautes/issues\n"
-"POT-Creation-Date: 2026-12-31 20:58+0100\n"
+"POT-Creation-Date: 2026-12-31 22:55+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2732,7 +2732,7 @@ msgstr ""
 msgid "It had already found an error, so the run is failed."
 msgstr ""
 
-#. Translators: the run's title and when it started, as in "All Cores, started Today 14:05".
+#. Translators: the run's title and when it started, as in "All Cores, started today 14:05".
 #: src/words/interrupted.rs
 msgid "{title}, started {date}"
 msgstr ""

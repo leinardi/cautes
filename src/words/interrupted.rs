@@ -65,14 +65,17 @@ pub(crate) fn test_label() -> String {
     gettext("Test")
 }
 
-/// The value of the pair "Test": "Core by Core, started Today 14:05".
+/// The value of the pair "Test": "Core by Core, started today 14:05".
 pub(crate) fn test_value(run_title: &str, started: Timestamp, now: &ZonedDateTime) -> String {
     gettext_f(
-        // Translators: the run's title and when it started, as in "All Cores, started Today 14:05".
+        // Translators: the run's title and when it started, as in "All Cores, started today 14:05".
         "{title}, started {date}",
         &[
             ("title", run_title),
-            ("date", &format::date(started, now, format::DateCase::Alone)),
+            (
+                "date",
+                &format::date(started, now, format::DateCase::InSentence),
+            ),
         ],
     )
 }
@@ -473,7 +476,7 @@ mod tests {
             .expect("a valid date");
         assert_eq!(
             test_value("Core by Core", started.timestamp(), &now),
-            "Core by Core, started Today 14:05"
+            "Core by Core, started today 14:05"
         );
         assert_eq!(
             log_ended_value(Duration::from_secs(17 * 60 + 40)),

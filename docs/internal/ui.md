@@ -3964,7 +3964,7 @@ removes the card). The card also goes away when any run starts and after "Clear 
 not shown when its run has been deleted. In a narrow window the badge sits above the text and the
 list becomes one column.
 
-Cases, from the preset (a run started three hours before, so "started Today <HH:MM>"; the values
+Cases, from the preset (a run started three hours before, so "started today <HH:MM>"; the values
 move
 a little with the simulated time): on A ("Core by Core", one round) "When the log ended" is "17 min
 40 s into the run", "Running" is "Core by Core, Core 5 (CPUs 5 and 21), 2 min 40 s into its turn",

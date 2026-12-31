@@ -332,7 +332,7 @@ fn the_interrupted_card_names_the_run_where_it_was_and_its_last_values() {
     assert_eq!(
         pairs,
         [
-            ("Test", "Core by Core, started Today 07:15"),
+            ("Test", "Core by Core, started today 07:15"),
             ("When the log ended", "17 min 40 s into the run"),
             (
                 "Running",
