@@ -39,6 +39,7 @@ fn help_text(
     options: &[(&str, String)],
     last: Option<&str>,
 ) -> String {
+    // Translators: the start of the help on the command line.
     let usage = gettext("Usage:");
     let indent = " ".repeat(display_width(&usage));
     let mut lines: Vec<String> = synopsis
@@ -89,6 +90,7 @@ pub(crate) fn usage() -> String {
     help_text(
         &["cautes [COMMAND] [OPTIONS]"],
         &gettext("Without a command, Cautes opens its window."),
+        // Translators: the heading of the list of commands in the help on the command line.
         &gettext("Commands:"),
         &[
             ("run", gettext("Run a test or a sequence in the terminal")),
@@ -209,6 +211,7 @@ fn run_help(options: &str) -> String {
 
 /// `cautes COMMAND --help`; `app_id` names the Flatpak data folder where a report goes by default.
 pub(crate) fn help(command: Command, app_id: &str) -> String {
+    // Translators: the heading of the list of options in the help on the command line.
     let options = gettext("Options:");
     match command {
         Command::Run => run_help(&options),
@@ -423,6 +426,7 @@ pub(crate) fn length_not_for_cooling(kind: &str) -> String {
 /// Options of another test.
 pub(crate) fn not_for(options: &str, kind: &str) -> String {
     gettext_f(
+        // Translators: {options} are options of the command line; {kind} is the title of a test.
         "{options} do not apply to {kind}",
         &[("options", options), ("kind", kind)],
     )
@@ -521,6 +525,7 @@ pub(crate) fn statistics(minimum: &str, average: &str, maximum: &str) -> String 
 
 /// A hidden sensor, shown with `--all`.
 pub(crate) fn hidden_mark() -> String {
+    // Translators: marks a hidden sensor on the command line.
     gettext("(hidden)")
 }
 
@@ -555,11 +560,16 @@ pub(crate) fn no_runs() -> String {
 /// The columns of `cautes history`.
 pub(crate) fn history_columns() -> [String; 6] {
     [
+        // Translators: when a run started.
         gettext("Date"),
         gettext("Test or Sequence"),
+        // Translators: how long a test runs, or ran.
         gettext("Duration"),
+        // Translators: how a run ended: passed, failed, stopped, aborted or interrupted.
         gettext("Verdict"),
+        // Translators: the errors a test found: a heading, a column and a page of settings.
         gettext("Errors"),
+        // Translators: the column of the number that names a run on the command line.
         gettext("Identifier"),
     ]
 }

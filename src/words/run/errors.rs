@@ -28,7 +28,7 @@ use engine::{
 use super::{ghz, verdict::error_kind};
 use crate::{
     cpu_map::{CoreKind, Thread},
-    i18n::{gettext, gettext_f, join_sentences, ngettext_f},
+    i18n::{gettext, gettext_f, join_sentences, ngettext_f, pgettext},
     words::{format, setup},
 };
 
@@ -77,7 +77,9 @@ fn core_part(place: &CpuPlace) -> String {
     let mut part = gettext_f("core {n}", &[("n", &place.core.to_string())]);
     match place.thread {
         None => {}
+        // Translators: {core} is like "Core 3", or "core 3" inside a title.
         Some(Thread::First) => part = gettext_f("{core}, first thread", &[("core", &part)]),
+        // Translators: {core} is like "Core 3", or "core 3" inside a title.
         Some(Thread::Second) => part = gettext_f("{core}, second thread", &[("core", &part)]),
     }
     match place.kind {
@@ -159,12 +161,19 @@ fn ended_by(detail: &ErrorDetail) -> Option<String> {
 /// "segmentation fault"; "signal 31" for one without a name here.
 pub(crate) fn signal_name(signal: i32) -> String {
     match signal {
+        // Translators: how the system describes the signal that ended a worker, here SIGILL.
         4 => gettext("illegal instruction"),
+        // Translators: how the system describes the signal that ended a worker, here SIGABRT.
         6 => gettext("aborted"),
+        // Translators: how the system describes the signal that ended a worker, here SIGBUS.
         7 => gettext("bus error"),
+        // Translators: how the system describes the signal that ended a worker, here SIGFPE.
         8 => gettext("arithmetic exception"),
+        // Translators: how the system describes the signal that ended a worker, here SIGKILL.
         9 => gettext("killed"),
+        // Translators: how the system describes the signal that ended a worker, here SIGSEGV.
         11 => gettext("segmentation fault"),
+        // Translators: how the system describes the signal that ended a worker, here SIGTERM.
         15 => gettext("terminated"),
         other => gettext_f("signal {n}", &[("n", &other.to_string())]),
     }
@@ -209,6 +218,7 @@ pub(crate) fn processor_subtitle(
 pub(crate) fn diagnostic_subtitle(test: &str, values: Option<(&str, &str)>) -> String {
     match values {
         Some((expected, actual)) => gettext_f(
+            // Translators: {test} names a check of the engine; the values are hexadecimal numbers.
             "{test}. Expected {expected}, got {actual}.",
             &[("test", test), ("expected", expected), ("actual", actual)],
         ),
@@ -270,22 +280,35 @@ pub(crate) fn row(row: Row) -> String {
         Row::PhysicalCore => gettext("Physical core"),
         Row::KindOfCore => gettext("Kind of core"),
         Row::TimeIntoTest => gettext("Time into the test"),
+        // Translators: the size of the FFT that Mlucas computes.
         Row::ComputationSize => gettext("Computation size"),
         Row::InstructionSet => gettext("Instruction set"),
         Row::DiagnosticTest => gettext("Diagnostic test"),
+        // Translators: the label of the value that would have been right.
         Row::Expected => gettext("Expected"),
+        // Translators: the label of the value the processor computed, next to "Expected".
         Row::Actual => gettext("Actual"),
         Row::BitsThatDiffer => gettext("Bits that differ"),
         Row::Temperature => gettext("Temperature"),
         Row::Clock => gettext("Clock"),
+        // Translators: the label of the Unix signal that ended a worker, as in "segmentation
+        // fault".
         Row::Signal => gettext("Signal"),
         Row::NoProgressFor => gettext("No progress for"),
+        // Translators: the label of a memory address.
         Row::Address => gettext("Address"),
+        // Translators: the label of the value that was read from memory (a past participle), next
+        // to "Expected".
         Row::Read => gettext("Read"),
+        // Translators: the label of what a second read of the same memory address gave.
         Row::SecondRead => gettext("Second read"),
         Row::PatternTest => gettext("Pattern test"),
+        // Translators: the label of the thread of the memory test that found an error.
         Row::Thread => gettext("Thread"),
+        // Translators: the label of the kind of an error the kernel reported, as in "Machine
+        // check".
         Row::Kind => gettext("Kind"),
+        // Translators: the label of a number of errors.
         Row::Count => gettext("Count"),
     }
 }
@@ -308,7 +331,9 @@ pub(crate) fn physical_core(core: u32, thread: Option<Thread>) -> String {
 /// "Kind of core": "Performance" or "Efficiency".
 pub(crate) fn kind_of_core(kind: CoreKind) -> String {
     match kind {
+        // Translators: the kind of a core: a performance core, not an efficiency core.
         CoreKind::Performance => gettext("Performance"),
+        // Translators: the kind of a core: an efficiency core, not a performance core.
         CoreKind::Efficiency => gettext("Efficiency"),
     }
 }
@@ -318,6 +343,7 @@ pub(crate) fn temperature_row(temperature: &str, per_core: bool) -> String {
     if per_core {
         gettext_f("{temperature}, this core", &[("temperature", temperature)])
     } else {
+        // Translators: the temperature of the whole processor, not of one core.
         gettext_f("{temperature}, package", &[("temperature", temperature)])
     }
 }
@@ -345,7 +371,7 @@ pub(crate) fn silence(silence: Duration) -> String {
 /// "Bits that differ" of a diagnostic failure: "Bit 1", "Bits 1 and 4".
 pub(crate) fn diagnostic_bits(bits: &[u32]) -> String {
     if bits.is_empty() {
-        return gettext("None");
+        return pgettext("no bits", "None");
     }
     ngettext_f(
         "Bit {list}",
@@ -412,7 +438,7 @@ pub(crate) fn word(word: u64) -> String {
 /// "Bits that differ" of a memory error: "bit 14", "bits 3 and 14".
 pub(crate) fn memory_bits(bits: &[u32]) -> String {
     if bits.is_empty() {
-        return gettext("none");
+        return pgettext("no bits", "none");
     }
     ngettext_f(
         "bit {list}",
@@ -426,6 +452,7 @@ pub(crate) fn memory_bits(bits: &[u32]) -> String {
 pub(crate) fn second_read(reread: Reread) -> String {
     match reread {
         Reread::Correct => gettext("Correct: the error did not repeat"),
+        // Translators: the second read of a memory address gave a wrong value too.
         Reread::Same => gettext("Wrong again"),
         Reread::Other => gettext("Wrong again, with another value"),
     }
@@ -480,7 +507,9 @@ pub(crate) fn kernel_kind(kind: KernelKind) -> String {
     match kind {
         KernelKind::MemoryCorrected => gettext("Memory error, corrected"),
         KernelKind::MemoryNotCorrected => gettext("Memory error, not corrected"),
+        // Translators: an error that the processor reports to the kernel.
         KernelKind::MachineCheck => gettext("Machine check"),
+        // Translators: an error that the processor found in data nobody used yet.
         KernelKind::Deferred => gettext("Deferred error"),
     }
 }
@@ -584,6 +613,7 @@ pub(crate) fn bar_bit(bit: u32) -> String {
 /// A bar's tooltip: "Bit 14: 3 times wrong", "Bit 2: never wrong".
 pub(crate) fn bar_tooltip(bit: u32, count: u64) -> String {
     if count == 0 {
+        // Translators: a position in a 64-bit word of memory.
         return gettext_f("Bit {b}: never wrong", &[("b", &bit.to_string())]);
     }
     ngettext_f(
@@ -609,7 +639,7 @@ pub(crate) fn histogram_label(counts: &[(u32, u64)]) -> String {
         })
         .collect();
     let positions = if positions.is_empty() {
-        gettext("none")
+        pgettext("no bits", "none")
     } else {
         format::list(&positions)
     };

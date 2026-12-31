@@ -116,14 +116,19 @@ pub(super) fn sequence_menu(target: &str, built_in: bool) -> gio::Menu {
         item
     };
     let start = gio::Menu::new();
+    // Translators: a button (a verb): starts a test or a sequence. In the tray menu, the submenu
+    // that lists them.
     start.append_item(&item(gettext("Start"), "test.start-sequence"));
     let others = gio::Menu::new();
     let open = if built_in {
+        // Translators: a menu item (a verb): opens a built-in sequence, which cannot be changed.
         gettext("View")
     } else {
+        // Translators: a menu item (a verb): opens a sequence to change it.
         gettext("Edit")
     };
     others.append_item(&item(open, "test.open-sequence"));
+    // Translators: a menu item (a verb): makes a copy of a sequence.
     others.append_item(&item(gettext("Duplicate"), "test.duplicate-sequence"));
     let delete = if built_in {
         DELETE_BUILT_IN

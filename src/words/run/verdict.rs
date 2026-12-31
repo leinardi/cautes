@@ -69,9 +69,12 @@ pub(crate) fn short_reason(reason: AbortReason) -> String {
     match reason {
         AbortReason::Safety(stop) => safety_reason(stop),
         AbortReason::Engine(Abort::NotStarted) => gettext("Engine Not Started"),
+        // Translators: the short reason of an aborted run: the process that watches the engine
+        // failed.
         AbortReason::Engine(Abort::GuardFailed) => gettext("Supervisor Failed"),
         AbortReason::Engine(Abort::ShortOfMemory) => gettext("Short of Memory"),
         AbortReason::Engine(Abort::WorkerEnd) => gettext("Worker Did Not Exit"),
+        // Translators: the short reason of an aborted run: its engine checked no result.
         AbortReason::NothingVerified => gettext("Nothing Verified"),
     }
 }
@@ -79,6 +82,7 @@ pub(crate) fn short_reason(reason: AbortReason) -> String {
 /// The short reason of a safety stop: "Temperature Limit".
 pub(crate) fn safety_reason(stop: SafetyStop) -> String {
     match stop {
+        // Translators: the short reason of an aborted run: the processor reached the limit.
         SafetyStop::Temperature { .. } => gettext("Temperature Limit"),
         SafetyStop::Battery => gettext("Switched to Battery"),
         SafetyStop::ShortOfMemory => gettext("Short of Memory"),
@@ -88,8 +92,11 @@ pub(crate) fn safety_reason(stop: SafetyStop) -> String {
 /// The short reason of a safety stop in lower case, inside the event "Safety stop: …".
 pub(crate) fn safety_reason_lower(stop: SafetyStop) -> String {
     match stop {
+        // Translators: completes "Safety stop: …" in the list of events.
         SafetyStop::Temperature { .. } => gettext("temperature limit"),
+        // Translators: completes "Safety stop: …" in the list of events.
         SafetyStop::Battery => gettext("switched to battery"),
+        // Translators: completes "Safety stop: …" in the list of events.
         SafetyStop::ShortOfMemory => gettext("short of memory"),
     }
 }
@@ -226,6 +233,8 @@ fn failed(facts: &Facts<'_>) -> String {
             &[("n", &format::integer(facts.tally.processor))],
         );
         let on = ngettext_f(
+            // Translators: {errors} is like "2 errors"; {k} is the number of cores they were on,
+            // and chooses the form.
             "{errors} on {k} core",
             "{errors} on {k} cores",
             facts.tally.cores,
@@ -251,10 +260,16 @@ fn failed(facts: &Facts<'_>) -> String {
 /// The kind of a processor error as the verdict and the errors name it: "wrong result".
 pub(crate) fn error_kind(kind: ErrorKind) -> String {
     match kind {
+        // Translators: the kind of an error, as in "core 3 (wrong result)".
         ErrorKind::WrongResult => gettext("wrong result"),
+        // Translators: the kind of an error, as in "core 5 (worker crashed)": the process that
+        // computed on the core.
         ErrorKind::Crash => gettext("worker crashed"),
+        // Translators: the kind of an error, as in "core 5 (worker hung)": the process made no
+        // progress.
         ErrorKind::Hang => gettext("worker hung"),
         ErrorKind::DiagnosticFailure => gettext("diagnostic test failed"),
+        // Translators: the kind of an error.
         ErrorKind::Memory => gettext("memory error"),
         ErrorKind::ReportedByKernel => gettext("reported by the kernel"),
     }
@@ -293,6 +308,8 @@ fn then_sentence(then: &Then, ended: Duration, facts: &Facts<'_>) -> String {
 
 /// "Then aborted: {reason sentence}".
 fn aborted(sentence: &str) -> String {
+    // Translators: {sentence} is a whole sentence, as in "The processor reached 90.1 °C, the limit
+    // set in Preferences."
     gettext_f("Then aborted: {sentence}", &[("sentence", sentence)])
 }
 

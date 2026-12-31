@@ -57,7 +57,10 @@ pub(crate) fn value(value: Value) -> String {
     match value {
         Value::Clock => gettext("Clock"),
         Value::Temperature => gettext("Temperature"),
+        // Translators: a choice of what the CPU map shows: the checks each logical CPU has
+        // completed.
         Value::SelfTests => gettext("Self-Tests"),
+        // Translators: a choice of what the CPU map shows: how busy each logical CPU is (a noun).
         Value::Load => gettext("Load"),
     }
 }
@@ -99,10 +102,13 @@ pub(crate) fn caption(
     let suffix = match value {
         Value::Clock => gettext("clock in GHz"),
         Value::Temperature => gettext("temperature per core"),
+        // Translators: what the CPU map shows: the checks each logical CPU has completed.
         Value::SelfTests => gettext("self-tests completed"),
+        // Translators: what the CPU map shows: how busy each logical CPU is.
         Value::Load => gettext("utilisation"),
     };
     let suffix = if done {
+        // Translators: the value was measured at the end of the run.
         gettext_f("{value}, at the end", &[("value", &suffix)])
     } else {
         suffix
@@ -118,15 +124,17 @@ pub(crate) fn caption(
 /// A state's word; the idle state has none (ui.md 1838 to 1849).
 pub(crate) fn state(state: CpuState) -> Option<String> {
     Some(match state {
-        CpuState::NotYetTested => gettext("Not yet tested"),
-        CpuState::Waiting => gettext("Waiting"),
-        CpuState::Running => gettext("Running"),
-        CpuState::Passed => gettext("Passed"),
-        CpuState::Failed => gettext("Failed"),
-        CpuState::Skipped => gettext("Skipped"),
-        CpuState::NotPartOfTest => gettext("Not part of this test"),
-        CpuState::NotSelected => gettext("Not selected"),
-        CpuState::NoErrorsBeforeStop => gettext("No errors before the stop"),
+        CpuState::NotYetTested => pgettext("state of a logical CPU", "Not yet tested"),
+        CpuState::Waiting => pgettext("state of a logical CPU", "Waiting"),
+        CpuState::Running => pgettext("state of a logical CPU", "Running"),
+        CpuState::Passed => pgettext("state of a logical CPU", "Passed"),
+        CpuState::Failed => pgettext("state of a logical CPU", "Failed"),
+        CpuState::Skipped => pgettext("state of a logical CPU", "Skipped"),
+        CpuState::NotPartOfTest => pgettext("state of a logical CPU", "Not part of this test"),
+        CpuState::NotSelected => pgettext("state of a logical CPU", "Not selected"),
+        CpuState::NoErrorsBeforeStop => {
+            pgettext("state of a logical CPU", "No errors before the stop")
+        }
         CpuState::Idle => return None,
     })
 }
@@ -200,6 +208,8 @@ pub(crate) fn core_tooltip(
     if let Some((rank, mark)) = rank {
         let arguments = [("core", tooltip.as_str()), ("rank", &rank.to_string())];
         tooltip = match mark {
+            // Translators: {core} is like "Core 3"; {rank} is the system’s ranking of the core, a
+            // number.
             None => gettext_f("{core}, preference {rank}", &arguments),
             Some(RankMark::Best) => gettext_f(
                 "{core}, preference {rank}, the best of its cache group",
@@ -293,6 +303,7 @@ pub(crate) fn cell_tooltip(tip: &CellTip) -> String {
     }
     if let Some(last) = tip.last {
         parts.push(gettext_f(
+            // Translators: the last self-test was {s} seconds ago.
             "last {s} s ago",
             &[("s", &last.as_secs().to_string())],
         ));

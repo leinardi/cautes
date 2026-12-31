@@ -104,16 +104,18 @@ template $StressSetupPage: Adw.NavigationPage {
                 title: _("Duration");
 
                 Adw.ComboRow run {
-                  title: _("Run");
+                  title: C_("how long a test runs", "Run");
                 }
 
                 Adw.SpinRow rounds {
+                  // Translators: how many rounds a test runs for.
                   title: _("Rounds");
 
                   adjustment: Adjustment {};
                 }
 
                 Adw.SpinRow minutes {
+                  // Translators: how many minutes a test runs for.
                   title: _("Minutes");
 
                   adjustment: Adjustment {};
@@ -132,6 +134,8 @@ template $StressSetupPage: Adw.NavigationPage {
                 }
 
                 Adw.ComboRow settle {
+                  // Translators: the choice of the sensor whose steady temperature ends the cooling
+                  // test.
                   title: _("Settled When");
                   subtitle: _("This temperature stops rising");
                 }
@@ -174,6 +178,7 @@ template $StressSetupPage: Adw.NavigationPage {
                 }
 
                 Adw.ComboRow order {
+                  // Translators: the order in which the cores are tested.
                   title: _("Order");
                 }
 
@@ -209,6 +214,7 @@ template $StressSetupPage: Adw.NavigationPage {
                 }
 
                 Adw.SpinRow threads {
+                  // Translators: how many threads the memory test uses.
                   title: _("Threads");
 
                   adjustment: Adjustment {};

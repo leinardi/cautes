@@ -118,6 +118,7 @@ pub(crate) fn stop_test() -> String {
 
 /// "Stopping…", disabled.
 pub(crate) fn stopping() -> String {
+    // Translators: the button or the menu item while a test is ending.
     gettext("Stopping…")
 }
 

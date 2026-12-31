@@ -457,8 +457,10 @@ impl SequencePage {
         }
         row.insert_action_group("step", Some(&group));
         let options = gio::Menu::new();
+        // Translators: the menu item of a step: opens the options of its test.
         options.append(Some(&gettext("Options…")), Some("step.options"));
         let moves = gio::Menu::new();
+        // Translators: a menu item (a verb): moves a step or a pattern test up in the list.
         moves.append(Some(&gettext("Move Up")), Some("step.move-up"));
         moves.append(Some(&gettext("Move Down")), Some("step.move-down"));
         let remove = gio::Menu::new();

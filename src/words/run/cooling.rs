@@ -67,6 +67,8 @@ pub(crate) fn tag(inferred: bool) -> String {
     if inferred {
         gettext("This machine · inferred")
     } else {
+        // Translators: marks the limit that applies to this machine, in a list of three
+        // explanations.
         gettext("This machine")
     }
 }
@@ -190,9 +192,11 @@ pub(crate) fn inferred_note(at: i64, from_khz: u64, to_khz: u64, unit: Temperatu
 /// The rows' titles: "Sustained clock", "Highest all-core clock seen", "Power", "Settling".
 pub(crate) fn rows() -> [String; 4] {
     [
+        // Translators: the clock the processor kept at the end of the cooling test.
         gettext("Sustained clock"),
         gettext("Highest all-core clock seen"),
         gettext("Power"),
+        // Translators: the label of how long the temperatures took to become steady.
         gettext("Settling"),
     ]
 }
@@ -210,6 +214,8 @@ pub(crate) fn sustained(khz: u64) -> String {
 /// "Sustained clock" of two kinds: "2.80 GHz performance, 2.00 GHz efficiency".
 pub(crate) fn sustained_kinds(performance_khz: u64, efficiency_khz: u64) -> String {
     gettext_f(
+        // Translators: the clocks of the two kinds of cores, as in "4.80 GHz performance, 3.60 GHz
+        // efficiency".
         "{p} performance, {e} efficiency",
         &[
             ("p", &clock(performance_khz)),
@@ -230,6 +236,7 @@ pub(crate) fn sustained_range(low_khz: u64, high_khz: u64) -> String {
 /// prototype wrote each machine's own phrase): "4.05 GHz, 12 s into the run".
 pub(crate) fn highest(khz: u64, at: Duration) -> String {
     gettext_f(
+        // Translators: {clock} is like "4.05 GHz", seen {duration} after the start of the run.
         "{clock}, {duration} into the run",
         &[("clock", &clock(khz)), ("duration", &format::duration(at))],
     )
@@ -256,6 +263,7 @@ pub(crate) fn power(power: Power<'_>) -> String {
     match power {
         Power::NotMeasured => gettext("Not measured: no power sensor, and no derived power set up"),
         Power::Derived(value, inputs) => gettext_f(
+            // Translators: the power Cautes computed, and the sensors it computed it from.
             "{power}, derived: {inputs}",
             &[("power", &watts(value)), ("inputs", inputs)],
         ),
@@ -301,6 +309,7 @@ pub(crate) fn settling(settling: Settling<'_>) -> String {
             );
             if unthrottled {
                 gettext_f(
+                    // Translators: {settled} is a whole sentence.
                     "{settled} The throttle counters stayed at 0.",
                     &[("settled", &settled)],
                 )
@@ -309,6 +318,7 @@ pub(crate) fn settling(settling: Settling<'_>) -> String {
             }
         }
         Settling::After(after) => gettext_f(
+            // Translators: the temperatures became steady after this time.
             "Settled after {duration}.",
             &[("duration", &format::duration(after))],
         ),
@@ -324,8 +334,10 @@ pub(crate) fn settling(settling: Settling<'_>) -> String {
 pub(crate) fn sensor_row(sensor: &str, device: &str, settled: bool) -> String {
     let args = [("sensor", sensor), ("device", device)];
     if settled {
+        // Translators: the label of the temperature at which the sensor became steady.
         gettext_f("{sensor} ({device}) settled at", &args)
     } else {
+        // Translators: the label of the temperature at the end of the test.
         gettext_f("{sensor} ({device}) at the end", &args)
     }
 }

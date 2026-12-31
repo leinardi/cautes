@@ -97,6 +97,7 @@ pub(crate) fn computation_size(size: ComputationSize) -> String {
     match size {
         ComputationSize::All => gettext("All sizes, in turn"),
         ComputationSize::Small => gettext("Small: in the cache, most heat"),
+        // Translators: a choice of the computation size.
         ComputationSize::Medium => gettext("Medium"),
         ComputationSize::Large => gettext("Large: also exercises memory"),
     }
@@ -135,8 +136,10 @@ pub(crate) fn instruction_set_subtitle(missing: &[InstructionSet]) -> String {
 /// The words of a choice of "Order".
 pub(crate) fn order(order: CoreOrder) -> String {
     match order {
+        // Translators: a choice of the order of the cores: by their number.
         CoreOrder::InSequence => gettext("In sequence"),
         CoreOrder::Alternating => gettext("Alternating, distant cores"),
+        // Translators: a choice of the order of the cores.
         CoreOrder::Random => gettext("Random"),
         CoreOrder::PreferredFirst => gettext("Preferred cores first"),
     }
@@ -145,6 +148,7 @@ pub(crate) fn order(order: CoreOrder) -> String {
 /// The words of a choice of "Load Pattern".
 pub(crate) fn load_pattern(pattern: LoadPattern) -> String {
     match pattern {
+        // Translators: a choice of the load pattern: a load without pauses.
         LoadPattern::Steady => gettext("Steady"),
         LoadPattern::LoadAndIdle => gettext("Load and Idle"),
         LoadPattern::RapidLoadAndIdle => gettext("Rapid Load and Idle"),
@@ -248,7 +252,7 @@ pub(crate) fn order_subtitle(
 /// Package 1: core 3".
 pub(crate) fn skip_subtitle(skip: &BTreeSet<CoreRef>, packages: usize) -> String {
     if skip.is_empty() {
-        return gettext("None");
+        return pgettext("no cores", "None");
     }
     if packages <= 1 {
         let numbers: Vec<u32> = skip.iter().map(|core| core.core).collect();
@@ -290,13 +294,25 @@ pub(crate) fn memory_subtitle(free: u64, total: u64) -> String {
 /// The name of a pattern test.
 pub(crate) fn pattern(pattern: Pattern) -> String {
     match pattern {
+        // Translators: the name of a pattern test of the memory test: each word holds its own
+        // address.
         Pattern::OwnAddress => gettext("Own address"),
+        // Translators: the name of a pattern test of the memory test: a value and its inverse.
         Pattern::MirrorCopy => gettext("Mirror copy"),
+        // Translators: the name of a pattern test of the memory test.
         Pattern::Random => gettext("Random data"),
+        // Translators: the name of a pattern test of the memory test: the accesses jump to and fro.
         Pattern::Jump => gettext("Jumps"),
+        // Translators: the name of a pattern test of the memory test: blocks of consecutive values.
         Pattern::BlockSequential => gettext("Block sequential"),
+        // Translators: the name of a pattern test of the memory test: inverted values that move
+        // through the memory.
         Pattern::MovingInversions => gettext("Moving inversions"),
+        // Translators: the name of a pattern test of the memory test: one bit that moves through
+        // each word.
         Pattern::WalkingBits => gettext("Walking bits"),
+        // Translators: the name of a pattern test of the memory test: the memory holds a value for
+        // a while before it is read.
         Pattern::Hold => gettext("Hold"),
     }
 }
@@ -444,6 +460,7 @@ pub(crate) fn device_title(driver: &str) -> String {
         Some(Device::GraphicsCard) => gettext("Graphics card"),
         Some(Device::ThermalZone) => gettext("ACPI thermal zone"),
         Some(Device::PowerMeter) => gettext("Power meter"),
+        // Translators: the sensors of the laptop itself, such as its fans.
         Some(Device::Laptop) => gettext("Laptop"),
         Some(Device::WiFi) => gettext("Wi-Fi"),
         Some(Device::Battery) => gettext("Battery"),

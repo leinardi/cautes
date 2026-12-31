@@ -58,6 +58,7 @@ pub(crate) fn narrow_line(minimum: &str, average: &str) -> String {
 
 /// The heading of the parameters.
 pub(crate) fn parameters_heading() -> String {
+    // Translators: the heading of the options a finished run had.
     gettext("Parameters")
 }
 
@@ -104,9 +105,13 @@ pub(crate) enum Parameter {
 pub(crate) fn parameter(parameter: &Parameter) -> String {
     match parameter {
         Parameter::Sizes(size) => match size {
+            // Translators: the computation sizes, in a list of a test’s parameters.
             ComputationSize::All => gettext("all sizes"),
+            // Translators: the computation sizes, in a list of a test’s parameters.
             ComputationSize::Small => gettext("small sizes"),
+            // Translators: the computation sizes, in a list of a test’s parameters.
             ComputationSize::Medium => gettext("medium sizes"),
+            // Translators: the computation sizes, in a list of a test’s parameters.
             ComputationSize::Large => gettext("large sizes"),
         },
         Parameter::InstructionSet { name, automatic } => {
@@ -117,11 +122,16 @@ pub(crate) fn parameter(parameter: &Parameter) -> String {
             }
         }
         Parameter::Order(order) => match order {
+            // Translators: the order of the cores, in a list of a test’s parameters.
             CoreOrder::InSequence => gettext("in sequence"),
+            // Translators: the order of the cores, in a list of a test’s parameters: from both ends
+            // of the processor.
             CoreOrder::Alternating => gettext("alternating"),
+            // Translators: the order of the cores, in a list of a test’s parameters.
             CoreOrder::Random => gettext("random order"),
             CoreOrder::PreferredFirst => gettext("preferred cores first"),
         },
+        // Translators: a test runs on both threads of each core, in a list of its parameters.
         Parameter::BothThreads(true) => gettext("both threads"),
         Parameter::BothThreads(false) => gettext("one thread per core"),
         Parameter::Skipping(cores) => ngettext_f(
@@ -164,6 +174,8 @@ pub(crate) fn step_value(
         return then;
     }
     gettext_f(
+        // Translators: {parameters} lists the options of a step; {then} is a sentence about the
+        // step.
         "{parameters}. {then}",
         &[("parameters", &parameters), ("then", &then)],
     )
@@ -195,6 +207,7 @@ pub(crate) fn on_error(stop_at_first: bool) -> [String; 2] {
 /// The row "Temperature stop" and its value: the temperature, or off.
 pub(crate) fn temperature_stop(temperature: Option<&str>) -> [String; 2] {
     [
+        // Translators: the label of the temperature at which a run stops by itself.
         gettext("Temperature stop"),
         temperature.map_or_else(
             || gettext("Off: only the processor’s own protection"),
@@ -285,6 +298,7 @@ pub(crate) fn dotted(parts: &[String]) -> String {
 pub(crate) fn processor(name: &str, packages: usize) -> String {
     if packages > 1 {
         gettext_f(
+            // Translators: several processors of one model, as in "2 × AMD EPYC 7543".
             "{count} × {name}",
             &[("count", &packages.to_string()), ("name", name)],
         )
@@ -307,12 +321,14 @@ pub(crate) fn arm_processor(implementer: u32, part: u32) -> String {
 
 /// A hardware value the machine did not give.
 pub(crate) fn unknown() -> String {
+    // Translators: a part of the machine that its record does not describe.
     gettext("Unknown")
 }
 
 /// One of several devices of one kind, by its number: "Processor 1" (ui.md 2807).
 pub(crate) fn numbered_device(device: &str, number: usize) -> String {
     gettext_f(
+        // Translators: one of several devices, as in "Processor 1".
         "{device} {number}",
         &[("device", device), ("number", &number.to_string())],
     )

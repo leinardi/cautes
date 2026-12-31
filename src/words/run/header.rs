@@ -65,6 +65,7 @@ impl Tally {
         }
         if self.kernel > 0 {
             parts.push(ngettext_f(
+                // Translators: {n} errors that the kernel of the system reported.
                 "{n} reported by the kernel",
                 "{n} reported by the kernel",
                 self.kernel,
@@ -154,9 +155,12 @@ impl Status {
     /// The pill's word.
     pub(crate) fn pill(&self) -> String {
         match self {
+            // Translators: a run that is starting, in the pill of its state.
             Self::Preparing { .. } => gettext("Preparing"),
+            // Translators: a run that is ending, in the pill of its state.
             Self::Stopping => gettext("Stopping"),
             Self::Failing { .. } => gettext("Failed · Still Testing"),
+            // Translators: a run that goes on, in the pill of its state. Agrees with "test".
             Self::Cooling { .. } | Self::Running => gettext("Running"),
         }
     }
@@ -379,9 +383,11 @@ pub(crate) fn banner(title: &str, elapsed: Duration, errors: u64) -> String {
         &[("title", title), ("elapsed", &format::duration(elapsed))],
     );
     if errors == 0 {
+        // Translators: {running} says what runs and for how long.
         gettext_f("{running}, no errors so far", &[("running", &running)])
     } else {
         ngettext_f(
+            // Translators: {running} says what runs and for how long.
             "{running}: {n} error found",
             "{running}: {n} errors found",
             errors,
@@ -415,7 +421,9 @@ pub(crate) fn stop_alert() -> StopAlert {
         body: gettext(
             "The run ends as stopped, which is not a pass, even without errors. Stopping takes a few seconds.",
         ),
+        // Translators: a button: the test goes on.
         keep: gettext("Keep Testing"),
+        // Translators: the button that ends the running test (a verb).
         stop: gettext("Stop"),
     }
 }

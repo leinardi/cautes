@@ -34,6 +34,7 @@ pub(crate) fn copyright() -> String {
 
 /// The acknowledgement section of the engines.
 pub(crate) fn test_engines() -> String {
+    // Translators: the programs that run the tests, such as Mlucas.
     gettext("Test Engines")
 }
 

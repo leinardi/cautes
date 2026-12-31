@@ -64,6 +64,7 @@ template $StressWindow: Adw.ApplicationWindow {
             [start]
             MenuButton sort_button {
               icon-name: "view-sort-descending-symbolic";
+              // Translators: the menu of the order of the table (narrow window).
               tooltip-text: _("Sort");
               visible: false;
 
@@ -89,6 +90,8 @@ template $StressWindow: Adw.ApplicationWindow {
               policy: wide;
 
               accessibility {
+                // Translators: what a screen reader says of the switch between Test, Sensors,
+                // Hardware and History.
                 label: _("Views");
               }
             };

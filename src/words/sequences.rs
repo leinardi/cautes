@@ -31,8 +31,12 @@ use crate::{
 /// The sequence's name: a built-in one's translated, the user's as they wrote it.
 pub(crate) fn name(sequence: &Sequence) -> String {
     match sequence.built_in() {
+        // Translators: the name of a built-in sequence.
         Some(BuiltIn::QuickCheck) => gettext("Quick Check"),
+        // Translators: the name of a built-in sequence that runs for a night.
         Some(BuiltIn::Overnight) => gettext("Overnight"),
+        // Translators: the name of a built-in sequence for a processor that runs at a lower voltage
+        // than its maker set.
         Some(BuiltIn::UndervoltCheck) => gettext("Undervolt Check"),
         None => sequence.name().to_owned(),
     }
@@ -47,6 +51,7 @@ pub(crate) fn subtitle(sequence: &Sequence, estimate: &SequenceEstimate) -> Stri
     } else {
         match estimate.total {
             Some(total) => format::about(total),
+            // Translators: how long a test runs, inside a line, as in "All Cores, until stopped".
             None => gettext("until stopped"),
         }
     };
@@ -129,6 +134,7 @@ pub(crate) fn numbered_name(name: &str, number: u32) -> String {
 
 /// The name a sequence gets when its name is left empty and it never had one (rule 19).
 pub(crate) fn fallback_name() -> String {
+    // Translators: the name a sequence gets when you give it none.
     gettext("Sequence")
 }
 
@@ -187,6 +193,7 @@ pub(crate) fn length(test: &Test) -> String {
             "Until the temperatures settle, at most {maximum} min",
             &[("maximum", &maximum.get().to_string())],
         ),
+        // Translators: a choice of how long a test runs: until you stop it.
         (_, Length::UntilStopped) => gettext("Until stopped"),
         (_, Length::Rounds(rounds)) => {
             let rounds = u64::from(rounds.get());

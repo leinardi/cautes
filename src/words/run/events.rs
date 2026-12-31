@@ -31,6 +31,7 @@ use crate::{
 
 /// The section's heading.
 pub(crate) fn heading() -> String {
+    // Translators: the log of what happened in a run.
     gettext("Events")
 }
 
@@ -72,6 +73,7 @@ pub(crate) struct Context<'run> {
 pub(crate) fn text(kind: &LogKind, context: &Context<'_>) -> String {
     let several = context.rounds.filter(|rounds| *rounds > 1);
     match kind {
+        // Translators: an event: {title} is the title of the test or of the sequence that started.
         LogKind::Started => gettext_f("Started {title}", &[("title", context.title)]),
         LogKind::TurnEnded {
             core,
@@ -120,6 +122,7 @@ pub(crate) fn text(kind: &LogKind, context: &Context<'_>) -> String {
             ],
         ),
         LogKind::StepFinished { step } => gettext_f(
+            // Translators: an event: {title} is the title of the test.
             "Step {i} finished: {title}",
             &[
                 ("i", &(step + 1).to_string()),
@@ -166,6 +169,7 @@ pub(crate) fn stop(reason: StopReason) -> String {
 /// "Safety stop: {reason in lower case}".
 fn safety(stop: SafetyStop) -> String {
     gettext_f(
+        // Translators: {reason} is "temperature limit", "switched to battery" or "short of memory".
         "Safety stop: {reason}",
         &[("reason", &safety_reason_lower(stop))],
     )

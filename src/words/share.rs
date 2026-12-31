@@ -259,6 +259,7 @@ pub(crate) fn when(started: &str, ran: Duration, host: Option<&str>) -> String {
     let duration = super::format::duration(ran);
     match host {
         Some(host) => gettext_f(
+            // Translators: the start of a run, its length and the name of the computer.
             "{started}, ran {duration} on {host}",
             &[
                 ("started", started),
@@ -267,6 +268,8 @@ pub(crate) fn when(started: &str, ran: Duration, host: Option<&str>) -> String {
             ],
         ),
         None => gettext_f(
+            // Translators: the start of a run and its length, as in "Mon 30 Nov 2026, 19:49, ran 1
+            // h 36 min".
             "{started}, ran {duration}",
             &[("started", started), ("duration", &duration)],
         ),
@@ -321,6 +324,7 @@ pub(crate) fn memory_labels() -> [String; 5] {
         gettext("Address"),
         gettext("Expected"),
         gettext("Read"),
+        // Translators: the label of the bits that are wrong in a value read from memory.
         gettext("Bits differ"),
         gettext("Second read"),
     ]
@@ -329,7 +333,9 @@ pub(crate) fn memory_labels() -> [String; 5] {
 /// What the second read found, in the shared text.
 pub(crate) fn second_read(reread: Reread) -> String {
     match reread {
+        // Translators: the second read of a wrong memory address gave the right value.
         Reread::Correct => gettext("correct"),
+        // Translators: the second read of a memory address gave a wrong value too.
         Reread::Same => gettext("wrong again"),
         Reread::Other => gettext("wrong again, with another value"),
     }
@@ -350,13 +356,15 @@ pub(crate) fn cooling_line(
     not_settled: Option<Duration>,
 ) -> String {
     let limit = match limit {
-        Limit::Temperature => gettext("temperature"),
-        Limit::Power => gettext("power"),
-        Limit::Clock => gettext("clock"),
+        Limit::Temperature => pgettext("what limits the processor", "temperature"),
+        Limit::Power => pgettext("what limits the processor", "power"),
+        Limit::Clock => pgettext("what limits the processor", "clock"),
     };
     let limited = if inferred {
+        // Translators: {limit} is "temperature", "power" or "clock".
         gettext_f("Limited by {limit} (inferred).", &[("limit", &limit)])
     } else {
+        // Translators: {limit} is "temperature", "power" or "clock".
         gettext_f("Limited by {limit}.", &[("limit", &limit)])
     };
     let clocks = match (sustained, highest) {
@@ -406,6 +414,7 @@ pub(crate) fn processor_line(name: &str, packages: usize, cores: usize, threads:
         &[("n", &threads.to_string())],
     );
     gettext_f(
+        // Translators: a processor, as in "AMD Ryzen 9 5950X (1 package, 16 cores, 32 threads)".
         "{name} ({packages}, {cores}, {threads})",
         &[
             ("name", name),
@@ -435,6 +444,7 @@ pub(crate) fn unnamed_slot(position: usize) -> String {
 pub(crate) fn board_line(board: Option<&str>, firmware: &[String]) -> String {
     let firmware = (!firmware.is_empty()).then(|| {
         gettext_f(
+            // Translators: {firmware} lists its vendor, version and date.
             "firmware {firmware}",
             &[(
                 "firmware",
@@ -444,6 +454,8 @@ pub(crate) fn board_line(board: Option<&str>, firmware: &[String]) -> String {
     });
     match (board, firmware) {
         (Some(board), Some(firmware)) => gettext_f(
+            // Translators: the motherboard, and its firmware as in "firmware American Megatrends
+            // Inc., 4603".
             "{board}, {firmware}",
             &[("board", board), ("firmware", &firmware)],
         ),

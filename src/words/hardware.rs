@@ -16,7 +16,7 @@
 //! The words of the Hardware view (ui.md, "Hardware view") and the text "Copy as Text" copies.
 
 use crate::{
-    i18n::{gettext, gettext_f, ngettext_f},
+    i18n::{gettext, gettext_f, ngettext_f, pgettext},
     words::format,
 };
 
@@ -38,10 +38,14 @@ pub(crate) enum Heading {
 /// The title of a group.
 pub(crate) fn heading(heading: Heading) -> String {
     match heading {
+        // Translators: the processor of the machine (CPU).
         Heading::Processor => gettext("Processor"),
         Heading::InstructionSets => gettext("Instruction Sets"),
+        // Translators: the memory of the machine (RAM), also the title of the test of it.
         Heading::Memory => gettext("Memory"),
+        // Translators: the memory modules.
         Heading::Modules => gettext("Modules"),
+        // Translators: the computer that Cautes runs on.
         Heading::Machine => gettext("Machine"),
     }
 }
@@ -130,37 +134,54 @@ pub(crate) enum Label {
 /// The text of a row's label.
 pub(crate) fn label(label: Label) -> String {
     match label {
+        // Translators: a name: of the processor in Hardware, of a sequence on its page.
         Label::Name => gettext("Name"),
         Label::VendorAndModel => gettext("Vendor and model"),
         Label::PackagesCoresThreads => gettext("Packages, cores and threads"),
         Label::KindsOfCores => gettext("Kinds of cores"),
         Label::ClockRange => gettext("Clock range"),
         Label::Ranking => gettext("Preference ranking of the cores"),
+        // Translators: the version of the processor’s microcode.
         Label::Microcode => gettext("Microcode"),
         Label::DriverAndMode => gettext("Frequency driver and power mode"),
         Label::PowerLimits => gettext("Configured power limits"),
         Label::TestVariant => gettext("Test variant on this processor"),
+        // Translators: the total amount of memory.
         Label::Total => gettext("Total"),
-        Label::Available => gettext("Available"),
+        Label::Available => pgettext("available memory", "Available"),
+        // Translators: swap memory.
         Label::Swap => gettext("Swap"),
         Label::ReportsErrors => gettext("Reports memory errors to the system"),
+        // Translators: the shape of a memory module, as in "DIMM" or "SO-DIMM".
         Label::FormFactor => gettext("Form factor"),
         Label::ConfiguredSpeed => gettext("Configured speed"),
         Label::Manufacturer => gettext("Manufacturer"),
         Label::PartNumber => gettext("Part number"),
+        // Translators: the ranks of a memory module: "Single rank", "Dual rank".
         Label::Rank => gettext("Rank"),
+        // Translators: the temperature of the processor or of a memory module; in Preferences, its
+        // unit.
         Label::Temperature => gettext("Temperature"),
         Label::SerialNumber => gettext("Serial number"),
         Label::MemoryChips => gettext("Memory chips"),
+        // Translators: when a memory module was manufactured, as in "Week 32, 2021".
         Label::Made => gettext("Made"),
         Label::PerformanceProfiles => gettext("Performance profiles (XMP, EXPO)"),
+        // Translators: the maker of the machine.
         Label::Vendor => gettext("Vendor"),
+        // Translators: the model of the machine.
         Label::Product => gettext("Product"),
+        // Translators: the motherboard: its vendor and its model.
         Label::Board => gettext("Board"),
+        // Translators: the BIOS or UEFI: its vendor, version and date.
         Label::Firmware => gettext("Firmware"),
+        // Translators: the operating system and its kernel.
         Label::System => gettext("System"),
+        // Translators: graphics cards.
         Label::Graphics => gettext("Graphics"),
+        // Translators: disks: hard disks and SSDs.
         Label::Drives => gettext("Drives"),
+        // Translators: the versions of Cautes and of its test engines.
         Label::Versions => gettext("Versions"),
     }
 }
@@ -491,6 +512,7 @@ pub(crate) fn test_variant(build: &str, diagnostic: bool) -> String {
 /// "Available" or "Not on this processor", the subtitle of an instruction set.
 pub(crate) fn instruction_set(available: bool) -> String {
     if available {
+        // Translators: this processor has the instruction set. Agrees with "instruction set".
         gettext("Available")
     } else {
         gettext("Not on this processor")
@@ -555,6 +577,8 @@ pub(crate) fn vulnerability(name: &str) -> String {
 /// `Yes, through amd64_edac. Count: 0`.
 pub(crate) fn reports_errors(driver: &str, count: u64) -> String {
     gettext_f(
+        // Translators: the machine reports memory errors through a driver of the kernel; {count} of
+        // them.
         "Yes, through {driver}. Count: {count}",
         &[("driver", driver), ("count", &count.to_string())],
     )
@@ -567,12 +591,14 @@ pub(crate) fn reports_no_errors() -> String {
 
 /// "None", a swap of no size.
 pub(crate) fn no_swap() -> String {
-    gettext("None")
+    pgettext("no swap", "None")
 }
 
 /// The card "Structure": its heading, caption and accessible label.
 pub(crate) fn structure() -> (String, String, String) {
     (
+        // Translators: a heading (a noun): how the processor is built, of packages, cores and
+        // threads.
         gettext("Structure"),
         gettext("Packages, groups of cores sharing a cache, cores and their threads"),
         gettext("Structure of the processor"),
@@ -593,6 +619,7 @@ pub(crate) fn structure_note(ranked: bool) -> String {
 
 /// The card "Slots": its heading and accessible label.
 pub(crate) fn slots() -> (String, String) {
+    // Translators: the memory slots of the motherboard.
     (gettext("Slots"), gettext("Memory slots"))
 }
 
@@ -629,6 +656,7 @@ pub(crate) fn module_size(bytes: u64) -> String {
 
 /// "Empty", a slot without a module.
 pub(crate) fn empty_slot() -> String {
+    // Translators: a memory slot without a module.
     gettext("Empty")
 }
 
@@ -650,6 +678,7 @@ pub(crate) fn show_serials() -> String {
 
 /// "Hidden", a serial number while the switch is off.
 pub(crate) fn hidden_serial() -> String {
+    // Translators: the serial number is hidden, as in "Serial number: Hidden".
     gettext("Hidden")
 }
 
@@ -679,6 +708,7 @@ pub(crate) fn configured_speed(mts: u32) -> String {
 /// "Dual rank", "Dual rank, registered".
 pub(crate) fn rank(ranks: u32, registered: bool) -> String {
     let ranks = match ranks {
+        // Translators: a memory module with one rank.
         1 => gettext("Single rank"),
         2 => gettext("Dual rank"),
         4 => gettext("Quad rank"),
@@ -690,6 +720,7 @@ pub(crate) fn rank(ranks: u32, registered: bool) -> String {
         ),
     };
     if registered {
+        // Translators: {rank} is like "Dual rank"; registered (RDIMM) is a kind of memory module.
         gettext_f("{rank}, registered", &[("rank", &ranks)])
     } else {
         ranks

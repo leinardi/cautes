@@ -25,7 +25,7 @@ use jiff::{Timestamp, ZonedDateTime};
 use serde_json::Value;
 
 use crate::{
-    i18n::{gettext, gettext_f, join_sentences},
+    i18n::{gettext, gettext_f, join_sentences, pgettext},
     sensor_settings::SensorSettings,
     words::{format, format::TemperatureUnit, kinds, run::cards::sensor_value},
 };
@@ -60,6 +60,8 @@ pub(crate) fn text(run_title: &str, found: Found) -> String {
 
 /// The label of the pair that names the run.
 pub(crate) fn test_label() -> String {
+    // Translators: which test ran: the label of the interrupted run, and the heading in the shared
+    // text. In the window, the view where you start tests.
     gettext("Test")
 }
 
@@ -83,6 +85,7 @@ pub(crate) fn log_ended_label() -> String {
 /// The value of the pair "When the log ended": "17 min 40 s into the run".
 pub(crate) fn log_ended_value(after: Duration) -> String {
     gettext_f(
+        // Translators: {duration} after the start of the run, as in "17 min 40 s into the run".
         "{duration} into the run",
         &[("duration", &format::duration(after))],
     )
@@ -90,7 +93,7 @@ pub(crate) fn log_ended_value(after: Duration) -> String {
 
 /// The label of the pair that says where the run was.
 pub(crate) fn running_label() -> String {
-    gettext("Running")
+    pgettext("what was running", "Running")
 }
 
 /// Where an interrupted run was, as its record tells it.
@@ -204,6 +207,7 @@ pub(crate) fn core_clock(core: u32) -> String {
 
 /// The name of the mean of the cores' clocks.
 pub(crate) fn mean_clock() -> String {
+    // Translators: the average clock of all logical CPUs.
     gettext("Mean clock")
 }
 
@@ -349,11 +353,13 @@ pub(crate) fn place_in(setup: &engine::state::Setup, interruption: &Interruption
 
 /// The name of the package temperature when no sensor names it.
 fn package_temperature() -> String {
+    // Translators: the last temperature of an interrupted run, as in "Last package temperature".
     gettext("package temperature")
 }
 
 /// The name of the core voltage when no sensor names it.
 fn core_voltage() -> String {
+    // Translators: the last voltage of an interrupted run, as in "Last core voltage".
     gettext("core voltage")
 }
 

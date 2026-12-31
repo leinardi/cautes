@@ -33,10 +33,15 @@ use crate::{
 /// The test's title: "All Cores".
 pub(crate) fn title(kind: Kind) -> String {
     match kind {
+        // Translators: the title of the test that loads every core at once.
         Kind::AllCores => gettext("All Cores"),
+        // Translators: the title of the test that loads one core after the other.
         Kind::CoreByCore => gettext("Core by Core"),
+        // Translators: the title of the test that runs OpenDCDiag.
         Kind::ProcessorDiagnostic => gettext("Processor Diagnostic"),
         Kind::Memory => gettext("Memory"),
+        // Translators: the title of the test of the machine’s cooling, and the heading of its
+        // result.
         Kind::Cooling => gettext("Cooling"),
         Kind::ProcessorAndMemory => gettext("Processor and Memory"),
     }
@@ -224,6 +229,7 @@ pub(crate) const fn build(build: MlucasBuild) -> &'static str {
 /// An instruction set's name: "AVX2"; "Automatic" for the processor's choice.
 pub(crate) fn instruction_set(set: InstructionSet) -> String {
     match set {
+        // Translators: the choice of the instruction set: the widest this processor has.
         InstructionSet::Automatic => gettext("Automatic"),
         InstructionSet::Sse2 => "SSE2".to_owned(),
         InstructionSet::Avx2 => "AVX2".to_owned(),
@@ -288,6 +294,8 @@ fn engine_name(engine: Engine) -> String {
     match engine {
         Engine::Mlucas(_) => "Mlucas".to_owned(),
         Engine::OpenDcDiag => "OpenDCDiag".to_owned(),
+        // Translators: the name of Cautes’s own memory test engine, as in "The Cautes memory engine
+        // is not installed".
         Engine::Ramtest => gettext("Cautes memory"),
     }
 }

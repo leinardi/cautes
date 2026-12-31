@@ -49,6 +49,7 @@ pub(crate) fn error_found_on_core(core: u32) -> String {
 
 /// The first error's title for a memory error or one reported by the kernel.
 pub(crate) fn error_found() -> String {
+    // Translators: the title of a notification.
     gettext("Error Found")
 }
 
@@ -84,11 +85,13 @@ pub(crate) fn first_error_body(short: &str, after: AfterError) -> String {
 
 /// "Test Passed".
 pub(crate) fn passed() -> String {
+    // Translators: the title of a notification.
     gettext("Test Passed")
 }
 
 /// "Test Stopped".
 pub(crate) fn stopped() -> String {
+    // Translators: the title of a notification.
     gettext("Test Stopped")
 }
 
@@ -124,6 +127,7 @@ pub(crate) fn end_body(title: &str, sentence: &str) -> String {
 
 /// The button "Show".
 pub(crate) fn show() -> String {
+    // Translators: a button or a menu item (a verb): shows what is hidden, or Cautes’s window.
     gettext("Show")
 }
 

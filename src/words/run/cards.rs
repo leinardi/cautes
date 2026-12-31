@@ -26,7 +26,7 @@ use machine::sensors::ChannelKind;
 
 use super::{ghz, temperature, temperature_short};
 use crate::{
-    i18n::{gettext, gettext_f, join_sentences, ngettext_f},
+    i18n::{gettext, gettext_f, join_sentences, ngettext_f, pgettext},
     words::{
         format::{self, TemperatureUnit},
         setup,
@@ -41,12 +41,14 @@ const TIB_FROM_GIB: u64 = 1024;
 
 /// The memory card's heading.
 pub(crate) fn memory_heading() -> String {
+    // Translators: the heading of the card about the memory test while it runs.
     gettext("Memory Test")
 }
 
 /// Over the bar while the memory is taken: "Taken 15.0 GiB of 30.0 GiB".
 pub(crate) fn taken(taken: u64, size: u64) -> String {
     gettext_f(
+        // Translators: the memory the test has taken so far, of the amount it wants.
         "Taken {x} of {y}",
         &[("x", &format::size(taken)), ("y", &format::size(size))],
     )
@@ -77,9 +79,11 @@ pub(crate) enum MemoryValue {
 /// A value's dimmed label.
 pub(crate) fn memory_label(value: MemoryValue) -> String {
     match value {
+        // Translators: the label of the amount of memory being tested.
         MemoryValue::UnderTest => gettext("Under test"),
         MemoryValue::Locked => gettext("Locked in place"),
         MemoryValue::PatternTest => gettext("Pattern test"),
+        // Translators: how much memory the test moves in a second.
         MemoryValue::Throughput => gettext("Throughput"),
         MemoryValue::Errors => gettext("Errors"),
         MemoryValue::System => gettext("System memory"),
@@ -154,8 +158,10 @@ pub(crate) fn moved(bytes: u64, live: bool) -> String {
         gettext_f("{value} GiB", &[("value", &format::decimal(gib(bytes), 0))])
     };
     if live {
+        // Translators: how much memory the test wrote and read until now.
         gettext_f("{amount} moved so far", &[("amount", &amount)])
     } else {
+        // Translators: how much memory the test wrote and read, as in "1.25 TiB moved".
         gettext_f("{amount} moved", &[("amount", &amount)])
     }
 }
@@ -173,7 +179,7 @@ fn gib(bytes: u64) -> f64 {
 /// "Errors": "None" or the number.
 pub(crate) fn errors(count: u64) -> String {
     if count == 0 {
-        gettext("None")
+        pgettext("no errors in a run", "None")
     } else {
         format::integer(count)
     }
@@ -196,9 +202,10 @@ pub(crate) fn available(kib: u64) -> String {
 /// 2.6 %". The pressure is the share of time stalled, in percent.
 pub(crate) fn swap(used_kib: u64, total_kib: u64, pressure: f64) -> String {
     let pressure = if pressure > 0.0 {
+        // Translators: how much time programs waited for memory; completes "pressure …".
         gettext_f("Some: {p} %", &[("p", &format::decimal(pressure, 1))])
     } else {
-        gettext("None")
+        pgettext("no memory pressure", "None")
     };
     if total_kib == 0 {
         return gettext_f("No swap · pressure {pressure}", &[("pressure", &pressure)]);
@@ -222,6 +229,7 @@ pub(crate) fn package_heading(done: bool) -> String {
     if done {
         gettext("Package During the Run")
     } else {
+        // Translators: a processor package: the chip in its socket. Not a software package.
         gettext("Package")
     }
 }
@@ -233,6 +241,7 @@ pub(crate) fn temperature_label() -> String {
 
 /// The caption under the live temperature: "Tctl, now".
 pub(crate) fn temperature_now(sensor: &str) -> String {
+    // Translators: the value of the sensor now.
     gettext_f("{sensor}, now", &[("sensor", sensor)])
 }
 
@@ -247,6 +256,7 @@ pub(crate) fn temperature_highest(sensor: &str, average: i64, unit: TemperatureU
 
 /// The placeholder of a temperature that cannot be read.
 pub(crate) fn not_measured() -> String {
+    // Translators: the temperature or the power is not measured.
     gettext("Not measured")
 }
 
@@ -268,6 +278,7 @@ pub(crate) fn scale_high(limit: Limit, unit: TemperatureUnit) -> String {
     let value = temperature_short(limit.millidegrees, unit);
     match limit.source {
         LimitSource::Reported => gettext_f("Limit {value}", &[("value", &value)]),
+        // Translators: the temperature at which the test stops.
         LimitSource::User => gettext_f("Stop at {value}", &[("value", &value)]),
     }
 }
@@ -314,11 +325,13 @@ pub(crate) fn limit_sentence(
 
 /// The label "Clock".
 pub(crate) fn clock_label() -> String {
+    // Translators: the clock frequency of the processor, never a clock that shows the time.
     gettext("Clock")
 }
 
 /// The placeholder of a machine without clock information.
 pub(crate) fn not_known() -> String {
+    // Translators: the clock is not known. Agrees with "clock".
     gettext("Not known")
 }
 
@@ -396,11 +409,14 @@ pub(crate) fn peak_line(clock_khz: u64, peak_khz: u64, done: bool) -> String {
 
 /// The label "Power" and its tag.
 pub(crate) fn power_label() -> String {
+    // Translators: electric power, in watts.
     gettext("Power")
 }
 
 /// The tag of derived power.
 pub(crate) fn derived_tag() -> String {
+    // Translators: electric power that Cautes computes from a current and a voltage. Agrees with
+    // "power".
     gettext("Derived")
 }
 
@@ -444,6 +460,9 @@ pub(crate) fn power_sensor(sensor: &str, device: &str, done: bool) -> String {
 /// `line` with ", average" on a finished run.
 fn average(line: String, done: bool) -> String {
     if done {
+        // Translators: the line under an average power, in watts. {line} says where the power
+        // comes from: a sensor, as in "Processors · Power meter", or the inputs of a derived
+        // power, as in "curr1 × in0".
         gettext_f("{line}, average", &[("line", &line)])
     } else {
         line
@@ -516,6 +535,7 @@ pub(crate) fn derived_line(inputs: &str, done: bool) -> String {
 
 /// The label "Throttling".
 pub(crate) fn throttling_label() -> String {
+    // Translators: the processor lowers its clock because of its temperature or its power.
     gettext("Throttling")
 }
 
@@ -524,7 +544,7 @@ pub(crate) fn throttling_label() -> String {
 pub(crate) fn throttling(events: u64, time: Duration) -> (String, String) {
     if events == 0 {
         return (
-            gettext("None"),
+            pgettext("no throttling", "None"),
             gettext("Counted by the processor: 0 events"),
         );
     }

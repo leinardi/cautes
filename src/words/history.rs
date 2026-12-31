@@ -56,10 +56,17 @@ pub(crate) fn steps(steps: usize) -> String {
 /// The verdict's plain word in the table: an aborted run reads "Aborted", without its reason.
 pub(crate) fn verdict(verdict: &Verdict) -> String {
     match verdict {
+        // Translators: the verdict of a run: the test passed. Agrees with "test".
         Verdict::Passed => gettext("Passed"),
+        // Translators: the verdict of a run: the test failed. Agrees with "test".
         Verdict::Failed => gettext("Failed"),
+        // Translators: the verdict of a run that you stopped. Agrees with "test".
         Verdict::Stopped => gettext("Stopped"),
+        // Translators: the verdict of a run that the test itself ended: the run could not go on.
+        // Agrees with "test".
         Verdict::Aborted(_) => gettext("Aborted"),
+        // Translators: the verdict of a run that a freeze or a restart of the machine cut short.
+        // Agrees with "test".
         Verdict::Interrupted(_) => gettext("Interrupted"),
     }
 }
@@ -85,6 +92,7 @@ pub(crate) fn row_label(title: &str, date: &str, verdict: &str) -> String {
 /// The line under a run's title in a narrow window: "Mon 30 Nov 19:49 · 1 h 36 min · 1 error".
 pub(crate) fn narrow_line(date: &str, duration: &str, errors: u64) -> String {
     let errors = if errors == 0 {
+        // Translators: a run without errors, inside a line, as in "8 min · no errors".
         gettext("no errors")
     } else {
         ngettext_f(

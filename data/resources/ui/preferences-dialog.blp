@@ -7,10 +7,12 @@ using Adw 1;
 template $StressPreferencesDialog: Adw.PreferencesDialog {
   Adw.PreferencesPage {
     name: "general";
+    // Translators: the first page of Preferences.
     title: _("General");
     icon-name: "preferences-system-symbolic";
 
     Adw.PreferencesGroup {
+      // Translators: the heading of the settings of the units of measurement.
       title: _("Units");
 
       Adw.ComboRow temperature_unit {
@@ -26,6 +28,8 @@ template $StressPreferencesDialog: Adw.PreferencesDialog {
     }
 
     Adw.PreferencesGroup {
+      // Translators: the heading of the settings of what ends a test by itself, to protect the
+      // machine.
       title: _("Safety Stops");
       description: _("A safety stop ends a run as aborted. It is not a hardware fault.");
       // Shown until the machine is read, where the temperature stop will be (ui.md, "Loading").
@@ -81,6 +85,8 @@ template $StressPreferencesDialog: Adw.PreferencesDialog {
     }
 
     Adw.PreferencesGroup {
+      // Translators: the heading of the settings of running with the window closed. Nothing to do
+      // with a wallpaper.
       title: _("Background");
       // Sensitive in every case; its subtitle follows the desktop.
       Adw.SwitchRow run_in_background {
@@ -97,10 +103,12 @@ template $StressPreferencesDialog: Adw.PreferencesDialog {
       }
 
       Adw.SwitchRow notify_first_error {
+        // Translators: the notification of the first error of a test.
         title: _("First Error");
       }
 
       Adw.SwitchRow notify_safety_stop {
+        // Translators: the notification of a test that ended by itself, to protect the machine.
         title: _("Safety Stop");
       }
     }
@@ -108,17 +116,21 @@ template $StressPreferencesDialog: Adw.PreferencesDialog {
 
   Adw.PreferencesPage {
     name: "data";
+    // Translators: the heading of the settings of what Cautes keeps.
     title: _("Data");
     icon-name: "document-open-recent-symbolic";
 
     Adw.PreferencesGroup {
+      // Translators: the view of the past runs, and the group of its settings.
       title: _("History");
 
       Adw.ComboRow keep_runs {
+        // Translators: how long Cautes keeps the past runs.
         title: _("Keep Runs");
         // In the order of settings::keep_choices.
         model: StringList {
           strings [
+            // Translators: a choice of "Keep Runs": never delete one.
             _("Forever"),
             _("For a year"),
             _("For 3 months"),
@@ -150,6 +162,7 @@ template $StressPreferencesDialog: Adw.PreferencesDialog {
     }
 
     Adw.PreferencesGroup {
+      // Translators: the view of the machine’s sensors, and the page of their settings.
       title: _("Sensors");
 
       Adw.ActionRow derived_power {

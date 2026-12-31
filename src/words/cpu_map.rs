@@ -22,13 +22,14 @@ use engine::test::CoreRef;
 use crate::{
     cpu_choice::{CellState, Choice, Chooser},
     cpu_map::{CacheNote, Cell, CoreBox, CoreKind, Group, GroupName, Package, Sharing, Thread},
-    i18n::{gettext, gettext_f, ngettext_f},
+    i18n::{gettext, gettext_f, ngettext_f, pgettext},
     words::{format::decimal, run::result::dotted},
 };
 
 /// The dialog's title: the name of the row that opened it.
 pub(crate) fn title(choice: &Choice) -> String {
     match choice {
+        // Translators: the CPUs the system sees: two for a core with two threads.
         Choice::Cpus(_) => gettext("Logical CPUs"),
         Choice::Skip(_) => gettext("Cores to Skip"),
     }
@@ -61,7 +62,9 @@ pub(crate) fn status(chooser: &Chooser) -> String {
 /// The button that undoes every choice: "Select All" or "Skip None".
 pub(crate) fn reset(choice: &Choice) -> String {
     match choice {
+        // Translators: the button that chooses every logical CPU.
         Choice::Cpus(_) => gettext("Select All"),
+        // Translators: the button that skips no core any more, instead of "Select All".
         Choice::Skip(_) => gettext("Skip None"),
     }
 }
@@ -77,12 +80,14 @@ pub(crate) fn legend(choice: &Choice) -> [CellState; 2] {
 /// The word of a cell's state.
 pub(crate) fn state(state: CellState) -> String {
     match state {
-        CellState::Selected => gettext("Selected"),
-        CellState::NotSelected => gettext("Not selected"),
-        CellState::Tested => gettext("Tested"),
-        CellState::Skipped => gettext("Skipped"),
+        CellState::Selected => pgettext("state of a logical CPU", "Selected"),
+        CellState::NotSelected => pgettext("state of a logical CPU", "Not selected"),
+        CellState::Tested => pgettext("state of a logical CPU", "Tested"),
+        CellState::Skipped => pgettext("state of a logical CPU", "Skipped"),
         // Settled in M4a: the process's affinity (taskset, a cpuset) leaves this CPU out.
-        CellState::Unavailable => gettext("Outside the CPUs Cautes may use"),
+        CellState::Unavailable => {
+            pgettext("state of a logical CPU", "Outside the CPUs Cautes may use")
+        }
     }
 }
 
@@ -106,7 +111,9 @@ pub(crate) fn core_tooltip(core_box: &CoreBox) -> String {
     let name = core(core_box.core);
     match core_box.kind {
         None => name,
+        // Translators: {core} is like "Core 3", or "core 3" inside a title.
         Some(CoreKind::Performance) => gettext_f("{core}, performance core", &[("core", &name)]),
+        // Translators: {core} is like "Core 3", or "core 3" inside a title.
         Some(CoreKind::Efficiency) => gettext_f("{core}, efficiency core", &[("core", &name)]),
     }
 }
@@ -137,8 +144,11 @@ pub(crate) fn cell(core_box: &CoreBox, cell: Cell, state: CellState) -> String {
 pub(crate) fn group_title(group: &Group) -> String {
     match group.name {
         GroupName::CoreComplex(n) => gettext_f("Core complex {n}", &[("n", &n.to_string())]),
+        // Translators: a group in the CPU map: every core of the processor.
         GroupName::AllCores => gettext("All cores"),
+        // Translators: a group in the CPU map of a virtual machine.
         GroupName::VirtualProcessors => gettext("Virtual processors"),
+        // Translators: a group of cores in the CPU map.
         GroupName::PerformanceCores => gettext("Performance cores"),
         GroupName::EfficiencyCluster(n) => {
             gettext_f("Efficiency cluster {n}", &[("n", &n.to_string())])
@@ -232,9 +242,11 @@ pub(crate) fn cpus_subtitle(chooser: &Chooser) -> String {
         Choice::Cpus(engine::test::CpuChoice::All) | Choice::Skip(_)
     ) || selected == eligible;
     if all {
+        // Translators: every one of the logical CPUs, {n} of them.
         gettext_f("All {n}", &[("n", &eligible.to_string())])
     } else {
         gettext_f(
+            // Translators: {k} of the {n} logical CPUs are chosen.
             "{k} of {n}",
             &[("k", &selected.to_string()), ("n", &eligible.to_string())],
         )

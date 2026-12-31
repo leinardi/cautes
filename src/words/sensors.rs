@@ -18,7 +18,7 @@
 use std::time::Duration;
 
 use crate::{
-    i18n::{gettext, gettext_f, join_sentences, ngettext_f},
+    i18n::{gettext, gettext_f, join_sentences, ngettext_f, pgettext},
     words::format,
 };
 
@@ -165,7 +165,7 @@ pub(crate) fn limit_tooltip() -> String {
 
 /// A sensor without a limit.
 pub(crate) fn no_limit() -> String {
-    gettext("None")
+    pgettext("no limit", "None")
 }
 
 /// Its tooltip.
@@ -175,6 +175,8 @@ pub(crate) fn no_limit_tooltip() -> String {
 
 /// A discarded limit.
 pub(crate) fn discarded() -> String {
+    // Translators: the limit a sensor reports is not plausible, so Cautes does not use it. Agrees
+    // with "limit".
     gettext("Discarded")
 }
 
@@ -203,6 +205,7 @@ pub(crate) fn narrow_line(range: Option<(&str, &str)>, limit: Option<&str>) -> S
     });
     match (range, limit) {
         (Some(range), Some(limit)) => gettext_f(
+            // Translators: {range} is like "Min 43.8 °C · max 44.2 °C".
             "{range} · limit {limit}",
             &[("range", &range), ("limit", limit)],
         ),
@@ -230,6 +233,7 @@ pub(crate) fn fans_at_zero_caption() -> String {
 /// Its button: "Show" while closed, "Hide" while open.
 pub(crate) fn fans_button(open: bool) -> String {
     if open {
+        // Translators: a button or a menu item (a verb).
         gettext("Hide")
     } else {
         gettext("Show")
@@ -239,6 +243,7 @@ pub(crate) fn fans_button(open: bool) -> String {
 /// The pin's tooltip.
 pub(crate) fn pin_tooltip(pinned: bool) -> String {
     if pinned {
+        // Translators: the button that removes a sensor from the pinned graphs.
         gettext("Unpin")
     } else {
         gettext("Pin: graph it here and in the live view of a test")
@@ -357,6 +362,7 @@ pub(crate) fn pinned_range(range: PinnedRange) -> String {
 /// The labels of the time axis, newest first: "now", "−1 min", "−30 min", "−1 h".
 pub(crate) fn axis_label(minutes: u64) -> String {
     if minutes == 0 {
+        // Translators: the right end of a graph’s time axis: the present moment.
         gettext("now")
     } else if minutes.is_multiple_of(60) {
         gettext_f(
@@ -396,6 +402,7 @@ pub(crate) fn readout_no_value() -> String {
 
 /// The readout's value where Cautes was not open.
 pub(crate) fn readout_not_recorded() -> String {
+    // Translators: no value was recorded at this moment of the graph.
     gettext("Not recorded")
 }
 
@@ -558,10 +565,14 @@ pub(crate) fn cell_tooltip(
 pub(crate) fn fact_label(fact: Fact) -> String {
     match fact {
         Fact::FrequencyDriver => gettext("Frequency driver"),
+        // Translators: the power profile of the system, such as "Balanced".
         Fact::PowerMode => gettext("Power mode"),
+        // Translators: a laptop’s battery.
         Fact::Battery => gettext("Battery"),
         Fact::Throttling => gettext("Throttling"),
+        // Translators: the number of errors the processor has reported to the kernel.
         Fact::MachineChecks => gettext("Machine checks"),
+        // Translators: the number of memory errors the system has reported.
         Fact::MemoryErrors => gettext("Memory errors"),
     }
 }
@@ -590,6 +601,7 @@ pub(crate) fn not_exposed() -> String {
 
 /// The power mode while the power saver is on.
 pub(crate) fn power_saver() -> String {
+    // Translators: the name of the power profile that saves energy.
     gettext("Power Saver")
 }
 
@@ -616,10 +628,12 @@ pub(crate) fn battery(state: BatteryState, capacity: Option<u8>, mains: bool) ->
         BatteryState::Charging => gettext_f("Charging, {n} %", &[("n", percent)]),
         BatteryState::Discharging => gettext_f("Discharging, {n} %", &[("n", percent)]),
         BatteryState::NotCharging => gettext_f("Not charging, {n} %", &[("n", percent)]),
+        // Translators: the state of a battery: fully charged.
         BatteryState::Full => gettext("Full"),
         BatteryState::Unknown => gettext_f("{n} %", &[("n", percent)]),
     };
     if mains {
+        // Translators: {state} is the state of the battery, as in "Charging, 84 %".
         gettext_f("{state} · on mains power", &[("state", &text)])
     } else {
         text
@@ -638,6 +652,7 @@ pub(crate) fn throttling(events: u64) -> String {
 
 /// A count since boot: "0 since boot".
 pub(crate) fn since_boot(count: u64) -> String {
+    // Translators: how many times since the machine started.
     gettext_f("{n} since boot", &[("n", &format::integer(count))])
 }
 
@@ -665,6 +680,7 @@ pub(crate) fn derived_offer() -> String {
 
 /// The toast of a reset of the statistics.
 pub(crate) fn statistics_reset() -> String {
+    // Translators: a toast: the minimum, average and maximum of every sensor start again.
     gettext("Statistics reset")
 }
 

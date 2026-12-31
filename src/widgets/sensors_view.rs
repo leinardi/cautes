@@ -1306,14 +1306,20 @@ fn header_row(columns: &[gtk::SizeGroup], wide: &mut WideColumns) -> gtk::ListBo
             .css_classes(["caption-heading", "dim-label"])
             .build()
     };
+    // Translators: a sensor of the machine (a column).
     let sensor = header(gettext("Sensor"), 0.0);
     sensor.set_hexpand(true);
     line.append(&sensor);
     let titles = [
+        // Translators: the current value of a sensor (a column).
         gettext("Now"),
+        // Translators: the lowest value of a sensor (a column).
         gettext("Minimum"),
+        // Translators: the average value of a sensor (a column).
         gettext("Average"),
+        // Translators: the highest value of a sensor (a column).
         gettext("Maximum"),
+        // Translators: the limit that a sensor reports for its own value (a column).
         gettext("Limit"),
     ];
     for (index, title) in titles.into_iter().enumerate() {
@@ -1401,6 +1407,7 @@ fn row_menu(row: &RowView, index: u32) -> gio::Menu {
     if row.kind == RowKind::Derived {
         let derived = gio::Menu::new();
         derived.append(Some(&gettext("Change Inputs…")), Some("win.derived-power"));
+        // Translators: a menu item (a verb): removes a step from a sequence, or the derived power.
         derived.append(Some(&gettext("Remove")), Some("sensors.remove-derived"));
         menu.append_section(None, &derived);
     }

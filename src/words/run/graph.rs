@@ -22,12 +22,13 @@ use engine::safety::{Limit, LimitSource};
 
 use super::{clock_time, temperature};
 use crate::{
-    i18n::{gettext, gettext_f, join_sentences},
+    i18n::{gettext, gettext_f, join_sentences, pgettext},
     words::format::{self, TemperatureUnit},
 };
 
 /// The card's heading.
 pub(crate) fn heading() -> String {
+    // Translators: the heading of the graph.
     gettext("Over Time")
 }
 
@@ -43,6 +44,7 @@ pub(crate) fn back_to_now() -> String {
 
 /// The accessible label of the range switch.
 pub(crate) fn range_switch() -> String {
+    // Translators: what a screen reader says of the switch "Whole Run", "Last Hour", "5 Minutes".
     gettext("Time shown")
 }
 
@@ -53,7 +55,7 @@ pub(crate) fn drawing() -> String {
 
 /// The label of the overview strip.
 pub(crate) fn strip() -> String {
-    gettext("Run")
+    pgettext("a run, a noun", "Run")
 }
 
 /// The time a graph shows.
@@ -89,6 +91,7 @@ pub(crate) fn ranges(length: Duration) -> Vec<Range> {
 /// A range's choice.
 pub(crate) fn range(range: Range) -> String {
     match range {
+        // Translators: the graph shows the whole run.
         Range::WholeRun => gettext("Whole Run"),
         Range::LastHour => gettext("Last Hour"),
         Range::FiveMinutes => gettext("5 Minutes"),
@@ -131,7 +134,12 @@ pub(crate) enum ClockLines {
 /// The names of the clock panel's two lines.
 pub(crate) fn clock_lines(lines: ClockLines) -> [String; 2] {
     match lines {
-        ClockLines::MeanAndHighest => [gettext("Mean clock"), gettext("Highest clock")],
+        ClockLines::MeanAndHighest => {
+            let mean = gettext("Mean clock");
+            // Translators: the highest clock of all logical CPUs.
+            let highest = gettext("Highest clock");
+            [mean, highest]
+        }
         ClockLines::PerformanceAndEfficiency => [
             gettext("Performance cores, mean"),
             gettext("Efficiency cores, mean"),
@@ -169,6 +177,7 @@ pub(crate) enum Power<'sensor> {
 
 /// The name of the derived power line.
 pub(crate) fn derived_line() -> String {
+    // Translators: electric power that Cautes computes from a current and a voltage.
     gettext("Derived power")
 }
 
@@ -250,6 +259,7 @@ pub(crate) fn limit_line(limit: Limit, unit: TemperatureUnit) -> String {
     let value = temperature(limit.millidegrees, unit);
     match limit.source {
         LimitSource::Reported => gettext_f("Limit {temperature}", &[("temperature", &value)]),
+        // Translators: the temperature at which the test stops.
         LimitSource::User => gettext_f("Stop at {temperature}", &[("temperature", &value)]),
     }
 }
@@ -275,6 +285,7 @@ pub(crate) fn round_band(round: u64) -> String {
 /// An error mark's tooltip: "CPU 19 (core 3): wrong result, at 0:41:12".
 pub(crate) fn error_mark(short: &str, at: Duration) -> String {
     gettext_f(
+        // Translators: {time} is a time in the run, as in "0:41:12".
         "{error}, at {time}",
         &[("error", short), ("time", &clock_time(at))],
     )
@@ -308,6 +319,7 @@ pub(crate) fn readout(at: Duration) -> String {
 
 /// The readout's placeholder for a line without a value.
 pub(crate) fn no_value() -> String {
+    // Translators: a sensor had no value at this moment of the graph.
     gettext("No value")
 }
 
@@ -333,7 +345,9 @@ pub(crate) fn caption(derived: Option<&str>, strip: bool, marks: Marks) -> Strin
     }
     let kinds = match (marks.errors, marks.throttling) {
         (true, true) => Some(gettext("errors and throttling")),
+        // Translators: completes "Marks at the top: …" under the graph.
         (true, false) => Some(gettext("errors")),
+        // Translators: completes "Marks at the top: …" under the graph.
         (false, true) => Some(gettext("throttling")),
         (false, false) => None,
     };
