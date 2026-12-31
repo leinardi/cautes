@@ -75,4 +75,16 @@ campaign: flatpak-bundle campaign-prove ## Run the fault-injection campaign thro
 FLATPAK_ARCH ?= $(shell uname -m)
 FLATPAK_STABLE_CHECK = scripts/check-flatpak-app.sh $(FLATPAK_STABLE_ID) $(FLATPAK_ARCH)
 
+# The translations of the stable build as Flathub ships them, in an extension of their own
+# (scripts/check-stable-locales.sh): the build of flatpak-build-stable exported to a repository and
+# installed from there.
+FLATPAK_STABLE_REPO ?= $(FLATPAK_DIR)/stable-repo
+
+.PHONY: stable-locale-check
+stable-locale-check: ## Check the translations of the stable build, installed from a repository (after flatpak-build-stable)
+	@test -d $(FLATPAK_STABLE_BUILD) || { echo "$(FLATPAK_STABLE_BUILD) does not exist; run make flatpak-build-stable first" >&2; exit 1; }
+	$(FLATPAK_BUILDER) --export-only --disable-rofiles-fuse --state-dir=$(FLATPAK_STABLE_STATE) \
+	    --repo=$(FLATPAK_STABLE_REPO) $(FLATPAK_STABLE_BUILD) $(FLATPAK_STABLE_MANIFEST)
+	scripts/check-stable-locales.sh $(FLATPAK_STABLE_REPO)
+
 endif  # MK_LOCAL_CHECKS_INCLUDED

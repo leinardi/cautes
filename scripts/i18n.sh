@@ -58,7 +58,7 @@ readonly COMMON=(
 # C's own keywords include gettext, ngettext and pgettext; Blueprint has _ and C_, and gettext_f and
 # ngettext_f are the functions with named placeholders of src/i18n.rs. po/meson.build has the last two
 # as well.
-readonly KEYWORDS=(--keyword=_ --keyword=C_:1c,2 --keyword=gettext_f --keyword=ngettext_f:1,2)
+readonly KEYWORDS=(--keyword=_ '--keyword=C_:1c,2' --keyword=gettext_f '--keyword=ngettext_f:1,2')
 
 # Extracts the strings of the Rust and Blueprint files after $1 into $1.
 extract_code() {
