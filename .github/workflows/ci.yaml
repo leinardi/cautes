@@ -319,6 +319,11 @@ jobs:
       - name: Build the stable Flatpak offline and check it
         run: make flatpak-build-stable FLATPAK_BUILDER=flatpak-builder FLATPAK_INSTALLATION=--system FLATPAK_ARCH=x86_64
 
+      # Flathub splits the translations into an extension, which the Devel bundle does not have, so
+      # only this installs the languages as a user gets them.
+      - name: Check the translations of the stable build
+        run: make stable-locale-check FLATPAK_BUILDER=flatpak-builder
+
   # The checks that need the GNOME SDK, run in it directly, on both architectures natively (the
   # crates have code of their own for each): the runner's GTK is older than the
   # runtime, and the image ships the SDK but not the Rust extension, the one thing installed here.
