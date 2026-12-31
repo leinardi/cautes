@@ -47,6 +47,10 @@ exclude:
   - machine/tests/testdata/built/**
   - machine/tests/testdata/captures/**
   - overrides/home.html
+  # Extracted from the sources, and the translations: scripts/i18n.sh and the translations meta-test
+  # check them, and each language is reviewed on the pages it is shown on.
+  - po/*.po
+  - po/cautes.pot
   - src/report/testdata/**
   - src/tray/gtk-shell.xml
 
