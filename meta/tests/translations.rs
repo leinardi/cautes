@@ -661,22 +661,22 @@ const TEMPLATE: &str = "po/cautes.pot";
 const SHIPPED: [&str; 0] = [];
 
 /// The numbers whose plural forms [`EXPECTED_FORMS`] lists.
-const NUMBERS: [u64; 8] = [0, 1, 2, 5, 11, 21, 22, 25];
+const NUMBERS: [u64; 10] = [0, 1, 2, 5, 11, 12, 21, 22, 25, 112];
 
 /// The plural form each number of [`NUMBERS`] takes, by language. A new language needs its row.
-const EXPECTED_FORMS: [(&str, [usize; 8]); 12] = [
-    ("cs", [2, 0, 1, 2, 2, 2, 2, 2]),
-    ("de", [1, 0, 1, 1, 1, 1, 1, 1]),
-    ("es", [1, 0, 1, 1, 1, 1, 1, 1]),
-    ("fr", [0, 0, 1, 1, 1, 1, 1, 1]),
-    ("it", [1, 0, 1, 1, 1, 1, 1, 1]),
-    ("nl", [1, 0, 1, 1, 1, 1, 1, 1]),
-    ("pl", [2, 0, 1, 2, 2, 2, 1, 2]),
-    ("pt_BR", [0, 0, 1, 1, 1, 1, 1, 1]),
-    ("ru", [2, 0, 1, 2, 2, 0, 1, 2]),
-    ("sv", [1, 0, 1, 1, 1, 1, 1, 1]),
-    ("uk", [2, 0, 1, 2, 2, 0, 1, 2]),
-    ("zh_CN", [0; 8]),
+const EXPECTED_FORMS: [(&str, [usize; 10]); 12] = [
+    ("cs", [2, 0, 1, 2, 2, 2, 2, 2, 2, 2]),
+    ("de", [1, 0, 1, 1, 1, 1, 1, 1, 1, 1]),
+    ("es", [1, 0, 1, 1, 1, 1, 1, 1, 1, 1]),
+    ("fr", [0, 0, 1, 1, 1, 1, 1, 1, 1, 1]),
+    ("it", [1, 0, 1, 1, 1, 1, 1, 1, 1, 1]),
+    ("nl", [1, 0, 1, 1, 1, 1, 1, 1, 1, 1]),
+    ("pl", [2, 0, 1, 2, 2, 2, 2, 1, 2, 2]),
+    ("pt_BR", [0, 0, 1, 1, 1, 1, 1, 1, 1, 1]),
+    ("ru", [2, 0, 1, 2, 2, 2, 0, 1, 2, 2]),
+    ("sv", [1, 0, 1, 1, 1, 1, 1, 1, 1, 1]),
+    ("uk", [2, 0, 1, 2, 2, 2, 0, 1, 2, 2]),
+    ("zh_CN", [0; 10]),
 ];
 
 /// Whether `entry` is put between two parts and follows the language's own punctuation: `, ` in
@@ -1302,6 +1302,9 @@ fn a_form_for_several_numbers_needs_the_count() {
 fn a_wrong_plural_rule_is_refused() {
     let french = edited(GERMAN, "(n != 1)", "(n > 1)");
     assert_refused("de", &french, "0 takes plural form 0, not 1");
+    // Without the exception for the teens, 12 would read as 2 does.
+    let russian = edited(&russian(), "n%10<=4 && (n%100<10 || n%100>=20)", "n%10<=4");
+    assert_refused("ru", &russian, "12 takes plural form 1, not 2");
     let unknown = edited(GERMAN, "Language: de", "Language: xx");
     assert_refused("xx", &unknown, "EXPECTED_FORMS");
 }
