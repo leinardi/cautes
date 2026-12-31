@@ -1916,8 +1916,8 @@ during {where}]." Examples: "2 errors on 2 cores: core 3 (wrong result), core 5 
 "1 error on 1 core: core 6 (wrong result); 1 reported by the kernel.", "3 memory errors.", "1 error
 on 1 core: core 3 (wrong result). The run stopped at the first error, after 41 min 12 s."
 
-A run stopped by closing the window or by quitting Cautes adds " Then stopped after {duration}: the
-window was closed." or " Then stopped after {duration}: Cautes was quit." (settled in M4b, as the
+A run stopped by closing the window or by quitting Cautes adds "Then stopped after {duration}: the
+window was closed." or "Then stopped after {duration}: Cautes was quit." (settled in M4b, as the
 events name those stops).
 
 In the pass sentence "over {n} step(s)" appears for a run of more than one step and counts only the
@@ -3937,7 +3937,7 @@ ended as its duration and "None" in the Errors column. A run that had errors sho
 **When opened.** The verdict title is "Interrupted", the sentence is "The machine froze or restarted
 <duration> into the run, during <what was running>." and the note is "For someone tuning a
 processor, a freeze is a result too." The event log ends with "Ended: interrupted". For a run that
-had errors, the title is "Failed", the sentence is the failed sentence followed by " Then
+had errors, the title is "Failed", the sentence is the failed sentence followed by "Then
 interrupted: the machine froze or restarted <duration> into the run, during <what was running>.",
 the note is "A run that has found an error is failed, whatever happens after it." (or, with memory
 errors, "The memory test cannot tell which module holds a failing address."), and the event log ends
@@ -4079,10 +4079,10 @@ The variable parts:
   - Failed: up to three parts joined by "; " and closed by a full stop: "<n> error on 1 core: core
     <N> (<kind>)" / "<n> errors on <m> cores: core <N> (<kind>), core <N> (<kind>)", "<n> memory
     error" / "<n> memory errors", "<n> reported by the kernel". The kinds are "wrong result",
-    "worker crashed", "worker hung", "diagnostic test failed". If the run was then stopped: " Then
-    stopped by you after <duration>."; if a safety stop followed: " Then aborted: <reason
-    sentence>"; if the run stopped at the first error: " The run stopped at the first error, after
-    <duration>."; if the machine then froze: " Then interrupted: the machine froze or restarted
+    "worker crashed", "worker hung", "diagnostic test failed". If the run was then stopped: "Then
+    stopped by you after <duration>."; if a safety stop followed: "Then aborted: <reason
+    sentence>"; if the run stopped at the first error: "The run stopped at the first error, after
+    <duration>."; if the machine then froze: "Then interrupted: the machine froze or restarted
     <duration> into the run, during <what was running>."
   - Stopped: "Stopped after <duration>, no errors so far."
   - Aborted: the reason sentence, for example "The processor reached 90.1 °C, the limit set in
