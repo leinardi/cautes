@@ -28,13 +28,13 @@ use engine::{
 use super::{ghz, verdict::error_kind};
 use crate::{
     cpu_map::{CoreKind, Thread},
-    i18n::{gettext_f, ngettext_f},
+    i18n::{gettext, gettext_f, ngettext_f},
     words::{format, setup},
 };
 
 /// The section's heading.
 pub(crate) fn heading() -> String {
-    gettextrs::gettext("Errors")
+    gettext("Errors")
 }
 
 /// When the empty card is shown.
@@ -51,11 +51,11 @@ pub(crate) enum Empty {
 /// The card without errors (ui.md 2070 to 2072).
 pub(crate) fn none(when: Empty) -> String {
     match when {
-        Empty::Live => gettextrs::gettext(
-            "None so far. Every worker checks its results against known answers.",
-        ),
-        Empty::Passed => gettextrs::gettext("None. Every result matched its known answer."),
-        Empty::Ended => gettextrs::gettext("None before the run ended."),
+        Empty::Live => {
+            gettext("None so far. Every worker checks its results against known answers.")
+        }
+        Empty::Passed => gettext("None. Every result matched its known answer."),
+        Empty::Ended => gettext("None before the run ended."),
     }
 }
 
@@ -159,13 +159,13 @@ fn ended_by(detail: &ErrorDetail) -> Option<String> {
 /// "segmentation fault"; "signal 31" for one without a name here.
 pub(crate) fn signal_name(signal: i32) -> String {
     match signal {
-        4 => gettextrs::gettext("illegal instruction"),
-        6 => gettextrs::gettext("aborted"),
-        7 => gettextrs::gettext("bus error"),
-        8 => gettextrs::gettext("arithmetic exception"),
-        9 => gettextrs::gettext("killed"),
-        11 => gettextrs::gettext("segmentation fault"),
-        15 => gettextrs::gettext("terminated"),
+        4 => gettext("illegal instruction"),
+        6 => gettext("aborted"),
+        7 => gettext("bus error"),
+        8 => gettext("arithmetic exception"),
+        9 => gettext("killed"),
+        11 => gettext("segmentation fault"),
+        15 => gettext("terminated"),
         other => gettext_f("signal {n}", &[("n", &other.to_string())]),
     }
 }
@@ -269,27 +269,27 @@ pub(crate) enum Row {
 /// A row's title.
 pub(crate) fn row(row: Row) -> String {
     match row {
-        Row::LogicalCpu => gettextrs::gettext("Logical CPU"),
-        Row::PhysicalCore => gettextrs::gettext("Physical core"),
-        Row::KindOfCore => gettextrs::gettext("Kind of core"),
-        Row::TimeIntoTest => gettextrs::gettext("Time into the test"),
-        Row::ComputationSize => gettextrs::gettext("Computation size"),
-        Row::InstructionSet => gettextrs::gettext("Instruction set"),
-        Row::DiagnosticTest => gettextrs::gettext("Diagnostic test"),
-        Row::Expected => gettextrs::gettext("Expected"),
-        Row::Actual => gettextrs::gettext("Actual"),
-        Row::BitsThatDiffer => gettextrs::gettext("Bits that differ"),
-        Row::Temperature => gettextrs::gettext("Temperature"),
-        Row::Clock => gettextrs::gettext("Clock"),
-        Row::Signal => gettextrs::gettext("Signal"),
-        Row::NoProgressFor => gettextrs::gettext("No progress for"),
-        Row::Address => gettextrs::gettext("Address"),
-        Row::Read => gettextrs::gettext("Read"),
-        Row::SecondRead => gettextrs::gettext("Second read"),
-        Row::PatternTest => gettextrs::gettext("Pattern test"),
-        Row::Thread => gettextrs::gettext("Thread"),
-        Row::Kind => gettextrs::gettext("Kind"),
-        Row::Count => gettextrs::gettext("Count"),
+        Row::LogicalCpu => gettext("Logical CPU"),
+        Row::PhysicalCore => gettext("Physical core"),
+        Row::KindOfCore => gettext("Kind of core"),
+        Row::TimeIntoTest => gettext("Time into the test"),
+        Row::ComputationSize => gettext("Computation size"),
+        Row::InstructionSet => gettext("Instruction set"),
+        Row::DiagnosticTest => gettext("Diagnostic test"),
+        Row::Expected => gettext("Expected"),
+        Row::Actual => gettext("Actual"),
+        Row::BitsThatDiffer => gettext("Bits that differ"),
+        Row::Temperature => gettext("Temperature"),
+        Row::Clock => gettext("Clock"),
+        Row::Signal => gettext("Signal"),
+        Row::NoProgressFor => gettext("No progress for"),
+        Row::Address => gettext("Address"),
+        Row::Read => gettext("Read"),
+        Row::SecondRead => gettext("Second read"),
+        Row::PatternTest => gettext("Pattern test"),
+        Row::Thread => gettext("Thread"),
+        Row::Kind => gettext("Kind"),
+        Row::Count => gettext("Count"),
     }
 }
 
@@ -311,8 +311,8 @@ pub(crate) fn physical_core(core: u32, thread: Option<Thread>) -> String {
 /// "Kind of core": "Performance" or "Efficiency".
 pub(crate) fn kind_of_core(kind: CoreKind) -> String {
     match kind {
-        CoreKind::Performance => gettextrs::gettext("Performance"),
-        CoreKind::Efficiency => gettextrs::gettext("Efficiency"),
+        CoreKind::Performance => gettext("Performance"),
+        CoreKind::Efficiency => gettext("Efficiency"),
     }
 }
 
@@ -327,7 +327,7 @@ pub(crate) fn temperature_row(temperature: &str, per_core: bool) -> String {
 
 /// The placeholder of "Temperature" without a sensor.
 pub(crate) fn no_temperature() -> String {
-    gettextrs::gettext("Not measured: no temperature sensor")
+    gettext("Not measured: no temperature sensor")
 }
 
 /// "Clock": "3.70 GHz".
@@ -337,7 +337,7 @@ pub(crate) fn clock(khz: u64) -> String {
 
 /// The placeholder of "Clock" without clock information.
 pub(crate) fn no_clock() -> String {
-    gettextrs::gettext("Not known: no clock information")
+    gettext("Not known: no clock information")
 }
 
 /// "No progress for": "30 s".
@@ -348,7 +348,7 @@ pub(crate) fn silence(silence: Duration) -> String {
 /// "Bits that differ" of a diagnostic failure: "Bit 1", "Bits 1 and 4".
 pub(crate) fn diagnostic_bits(bits: &[u32]) -> String {
     if bits.is_empty() {
-        return gettextrs::gettext("None");
+        return gettext("None");
     }
     ngettext_f(
         "Bit {list}",
@@ -392,7 +392,7 @@ pub(crate) fn memory_subtitle(after: Duration, bits: &[u32]) -> String {
         "First after {duration}.",
         &[("duration", &format::duration(after))],
     );
-    let cannot = gettextrs::gettext("The test cannot tell which module holds the address.");
+    let cannot = gettext("The test cannot tell which module holds the address.");
     if bits.is_empty() {
         // A wrong word always has a differing bit; a malformed report shows no empty list.
         return gettext_f(
@@ -419,7 +419,7 @@ pub(crate) fn word(word: u64) -> String {
 /// "Bits that differ" of a memory error: "bit 14", "bits 3 and 14".
 pub(crate) fn memory_bits(bits: &[u32]) -> String {
     if bits.is_empty() {
-        return gettextrs::gettext("none");
+        return gettext("none");
     }
     ngettext_f(
         "bit {list}",
@@ -432,9 +432,9 @@ pub(crate) fn memory_bits(bits: &[u32]) -> String {
 /// "Second read".
 pub(crate) fn second_read(reread: Reread) -> String {
     match reread {
-        Reread::Correct => gettextrs::gettext("Correct: the error did not repeat"),
-        Reread::Same => gettextrs::gettext("Wrong again"),
-        Reread::Other => gettextrs::gettext("Wrong again, with another value"),
+        Reread::Correct => gettext("Correct: the error did not repeat"),
+        Reread::Same => gettext("Wrong again"),
+        Reread::Other => gettext("Wrong again, with another value"),
     }
 }
 
@@ -485,10 +485,10 @@ impl KernelKind {
 /// "Kind": "Machine check".
 pub(crate) fn kernel_kind(kind: KernelKind) -> String {
     match kind {
-        KernelKind::MemoryCorrected => gettextrs::gettext("Memory error, corrected"),
-        KernelKind::MemoryNotCorrected => gettextrs::gettext("Memory error, not corrected"),
-        KernelKind::MachineCheck => gettextrs::gettext("Machine check"),
-        KernelKind::Deferred => gettextrs::gettext("Deferred error"),
+        KernelKind::MemoryCorrected => gettext("Memory error, corrected"),
+        KernelKind::MemoryNotCorrected => gettext("Memory error, not corrected"),
+        KernelKind::MachineCheck => gettext("Machine check"),
+        KernelKind::Deferred => gettext("Deferred error"),
     }
 }
 
@@ -567,7 +567,7 @@ pub(crate) fn kernel_short(count: u64, kind: KernelKind) -> String {
 
 /// The histogram's heading.
 pub(crate) fn histogram_heading() -> String {
-    gettextrs::gettext("How often each of the 64 bit positions was wrong")
+    gettext("How often each of the 64 bit positions was wrong")
 }
 
 /// The labels under its ends: "Bit 63" and "Bit 0".
@@ -616,7 +616,7 @@ pub(crate) fn histogram_label(counts: &[(u32, u64)]) -> String {
         })
         .collect();
     let positions = if positions.is_empty() {
-        gettextrs::gettext("none")
+        gettext("none")
     } else {
         format::list(&positions)
     };

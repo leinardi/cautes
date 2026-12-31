@@ -22,15 +22,15 @@ use engine::test::CoreRef;
 use crate::{
     cpu_choice::{CellState, Choice, Chooser},
     cpu_map::{CacheNote, Cell, CoreBox, CoreKind, Group, GroupName, Package, Sharing, Thread},
-    i18n::{gettext_f, ngettext_f},
+    i18n::{gettext, gettext_f, ngettext_f},
     words::format::decimal,
 };
 
 /// The dialog's title: the name of the row that opened it.
 pub(crate) fn title(choice: &Choice) -> String {
     match choice {
-        Choice::Cpus(_) => gettextrs::gettext("Logical CPUs"),
-        Choice::Skip(_) => gettextrs::gettext("Cores to Skip"),
+        Choice::Cpus(_) => gettext("Logical CPUs"),
+        Choice::Skip(_) => gettext("Cores to Skip"),
     }
 }
 
@@ -47,7 +47,7 @@ pub(crate) fn status(chooser: &Chooser) -> String {
             )
         }
         Choice::Skip(_) => match chooser.skipped() {
-            0 => gettextrs::gettext("Click a core to skip it, or to test it again. None skipped."),
+            0 => gettext("Click a core to skip it, or to test it again. None skipped."),
             skipped => ngettext_f(
                 "Click a core to skip it, or to test it again. {n} skipped.",
                 "Click a core to skip it, or to test it again. {n} skipped.",
@@ -61,8 +61,8 @@ pub(crate) fn status(chooser: &Chooser) -> String {
 /// The button that undoes every choice: "Select All" or "Skip None".
 pub(crate) fn reset(choice: &Choice) -> String {
     match choice {
-        Choice::Cpus(_) => gettextrs::gettext("Select All"),
-        Choice::Skip(_) => gettextrs::gettext("Skip None"),
+        Choice::Cpus(_) => gettext("Select All"),
+        Choice::Skip(_) => gettext("Skip None"),
     }
 }
 
@@ -77,12 +77,12 @@ pub(crate) fn legend(choice: &Choice) -> [CellState; 2] {
 /// The word of a cell's state.
 pub(crate) fn state(state: CellState) -> String {
     match state {
-        CellState::Selected => gettextrs::gettext("Selected"),
-        CellState::NotSelected => gettextrs::gettext("Not selected"),
-        CellState::Tested => gettextrs::gettext("Tested"),
-        CellState::Skipped => gettextrs::gettext("Skipped"),
+        CellState::Selected => gettext("Selected"),
+        CellState::NotSelected => gettext("Not selected"),
+        CellState::Tested => gettext("Tested"),
+        CellState::Skipped => gettext("Skipped"),
         // Settled in M4a: the process's affinity (taskset, a cpuset) leaves this CPU out.
-        CellState::Unavailable => gettextrs::gettext("Outside the CPUs Cautes may use"),
+        CellState::Unavailable => gettext("Outside the CPUs Cautes may use"),
     }
 }
 
@@ -95,9 +95,9 @@ pub(crate) fn core(core: CoreRef) -> String {
 pub(crate) fn kind_badge(kind: CoreKind) -> String {
     match kind {
         // Translators: the badge of a performance core, one letter.
-        CoreKind::Performance => gettextrs::gettext("P"),
+        CoreKind::Performance => gettext("P"),
         // Translators: the badge of an efficiency core, one letter.
-        CoreKind::Efficiency => gettextrs::gettext("E"),
+        CoreKind::Efficiency => gettext("E"),
     }
 }
 
@@ -137,25 +137,25 @@ pub(crate) fn cell(core_box: &CoreBox, cell: Cell, state: CellState) -> String {
 pub(crate) fn group_title(group: &Group) -> String {
     match group.name {
         GroupName::CoreComplex(n) => gettext_f("Core complex {n}", &[("n", &n.to_string())]),
-        GroupName::AllCores => gettextrs::gettext("All cores"),
-        GroupName::VirtualProcessors => gettextrs::gettext("Virtual processors"),
-        GroupName::PerformanceCores => gettextrs::gettext("Performance cores"),
+        GroupName::AllCores => gettext("All cores"),
+        GroupName::VirtualProcessors => gettext("Virtual processors"),
+        GroupName::PerformanceCores => gettext("Performance cores"),
         GroupName::EfficiencyCluster(n) => {
             gettext_f("Efficiency cluster {n}", &[("n", &n.to_string())])
         }
-        GroupName::EfficiencyCores => gettextrs::gettext("Efficiency cores"),
+        GroupName::EfficiencyCores => gettext("Efficiency cores"),
     }
 }
 
 /// A group's caption: "L3 32 MiB shared · L2 512 KiB per core", or "Cache layout not exposed".
 pub(crate) fn group_caption(group: &Group) -> String {
     let Some(caches) = &group.caches else {
-        return gettextrs::gettext("Cache layout not exposed");
+        return gettext("Cache layout not exposed");
     };
     let notes: Vec<String> = caches.iter().map(cache_note).collect();
     // Translators: the separator between the caches of a group, as in "L3 32 MiB shared · L2 512
     // KiB per core".
-    notes.join(&gettextrs::gettext(" · "))
+    notes.join(&gettext(" · "))
 }
 
 /// One cache of a group's caption.

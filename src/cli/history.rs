@@ -206,7 +206,10 @@ mod tests {
     use jiff::{Timestamp, tz::TimeZone};
 
     use super::*;
-    use crate::demo::{Machine, pins::pins_of, private::private, seed};
+    use crate::{
+        demo::{Machine, pins::pins_of, private::private, seed},
+        i18n::fake,
+    };
 
     /// The demo's start, as its other tests have it.
     const STARTED: u64 = 1_796_116_500_000;
@@ -293,6 +296,11 @@ mod tests {
                 assert!(line.ends_with(&entry.name), "{line}");
             }
             let json = list_json(&listed);
+            assert_eq!(
+                fake::translated(|| list_json(&listed)),
+                json,
+                "the JSON is in English whatever the language"
+            );
             assert_eq!(json["format"], 1);
             assert_eq!(json["runs"].as_array().map(Vec::len), Some(rows.len()));
             for (run, entry) in json["runs"].as_array().expect("runs").iter().zip(&listed) {

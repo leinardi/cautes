@@ -29,6 +29,7 @@ use gtk::{
 
 use crate::{
     application::Application,
+    i18n::gettext,
     sequence_model::{EditError, Editor, Step},
     test_view_model::test_icon,
     widgets::SetupPage,
@@ -407,7 +408,7 @@ impl SequencePage {
         if editable {
             let handle = gtk::Image::builder()
                 .icon_name("list-drag-handle-symbolic")
-                .tooltip_text(gettextrs::gettext("Drag to reorder"))
+                .tooltip_text(gettext("Drag to reorder"))
                 .accessible_role(gtk::AccessibleRole::Presentation)
                 .css_classes(["dimmed"])
                 .build();
@@ -456,22 +457,19 @@ impl SequencePage {
         }
         row.insert_action_group("step", Some(&group));
         let options = gio::Menu::new();
-        options.append(Some(&gettextrs::gettext("Options…")), Some("step.options"));
+        options.append(Some(&gettext("Options…")), Some("step.options"));
         let moves = gio::Menu::new();
-        moves.append(Some(&gettextrs::gettext("Move Up")), Some("step.move-up"));
-        moves.append(
-            Some(&gettextrs::gettext("Move Down")),
-            Some("step.move-down"),
-        );
+        moves.append(Some(&gettext("Move Up")), Some("step.move-up"));
+        moves.append(Some(&gettext("Move Down")), Some("step.move-down"));
         let remove = gio::Menu::new();
-        remove.append(Some(&gettextrs::gettext("Remove")), Some("step.remove"));
+        remove.append(Some(&gettext("Remove")), Some("step.remove"));
         let menu = gio::Menu::new();
         menu.append_section(None, &options);
         menu.append_section(None, &moves);
         menu.append_section(None, &remove);
         gtk::MenuButton::builder()
             .icon_name("view-more-symbolic")
-            .tooltip_text(gettextrs::gettext("Step Menu"))
+            .tooltip_text(gettext("Step Menu"))
             .menu_model(&menu)
             .valign(gtk::Align::Center)
             .css_classes(["flat"])

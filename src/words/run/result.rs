@@ -21,7 +21,7 @@
 use engine::test::{ComputationSize, CoreOrder, Kind};
 
 use crate::{
-    i18n::{gettext_f, ngettext_f},
+    i18n::{gettext, gettext_f, ngettext_f, pgettext},
     words::{
         format,
         kinds::{self, EngineVersions},
@@ -30,25 +30,22 @@ use crate::{
 
 /// The heading of the statistics.
 pub(crate) fn statistics_heading() -> String {
-    gettextrs::gettext("Sensors During the Run")
+    gettext("Sensors During the Run")
 }
 
 /// The statistics' columns: "Sensor", "Minimum", "Average", "Maximum".
 pub(crate) fn columns() -> [String; 4] {
     [
-        gettextrs::gettext("Sensor"),
-        gettextrs::gettext("Minimum"),
-        gettextrs::gettext("Average"),
-        gettextrs::gettext("Maximum"),
+        gettext("Sensor"),
+        gettext("Minimum"),
+        gettext("Average"),
+        gettext("Maximum"),
     ]
 }
 
 /// The row of the mean clock, and the line under it.
 pub(crate) fn mean_clock() -> [String; 2] {
-    [
-        gettextrs::gettext("Mean clock"),
-        gettextrs::gettext("All logical CPUs"),
-    ]
+    [gettext("Mean clock"), gettext("All logical CPUs")]
 }
 
 /// The dimmed line of a row in a narrow window: "Min 52.0 °C · avg 89.6 °C".
@@ -61,7 +58,7 @@ pub(crate) fn narrow_line(minimum: &str, average: &str) -> String {
 
 /// The heading of the parameters.
 pub(crate) fn parameters_heading() -> String {
-    gettextrs::gettext("Parameters")
+    gettext("Parameters")
 }
 
 /// A step's row title: "2 · Core by Core" in a sequence, else the test's title.
@@ -107,10 +104,10 @@ pub(crate) enum Parameter {
 pub(crate) fn parameter(parameter: &Parameter) -> String {
     match parameter {
         Parameter::Sizes(size) => match size {
-            ComputationSize::All => gettextrs::gettext("all sizes"),
-            ComputationSize::Small => gettextrs::gettext("small sizes"),
-            ComputationSize::Medium => gettextrs::gettext("medium sizes"),
-            ComputationSize::Large => gettextrs::gettext("large sizes"),
+            ComputationSize::All => gettext("all sizes"),
+            ComputationSize::Small => gettext("small sizes"),
+            ComputationSize::Medium => gettext("medium sizes"),
+            ComputationSize::Large => gettext("large sizes"),
         },
         Parameter::InstructionSet { name, automatic } => {
             if *automatic {
@@ -120,13 +117,13 @@ pub(crate) fn parameter(parameter: &Parameter) -> String {
             }
         }
         Parameter::Order(order) => match order {
-            CoreOrder::InSequence => gettextrs::gettext("in sequence"),
-            CoreOrder::Alternating => gettextrs::gettext("alternating"),
-            CoreOrder::Random => gettextrs::gettext("random order"),
-            CoreOrder::PreferredFirst => gettextrs::gettext("preferred cores first"),
+            CoreOrder::InSequence => gettext("in sequence"),
+            CoreOrder::Alternating => gettext("alternating"),
+            CoreOrder::Random => gettext("random order"),
+            CoreOrder::PreferredFirst => gettext("preferred cores first"),
         },
-        Parameter::BothThreads(true) => gettextrs::gettext("both threads"),
-        Parameter::BothThreads(false) => gettextrs::gettext("one thread per core"),
+        Parameter::BothThreads(true) => gettext("both threads"),
+        Parameter::BothThreads(false) => gettext("one thread per core"),
         Parameter::Skipping(cores) => ngettext_f(
             "skipping core {list}",
             "skipping cores {list}",
@@ -160,7 +157,7 @@ pub(crate) fn step_value(
     let parameters = parameters_text(summary, parameters);
     let then = match versions {
         Some(versions) => kinds::engine_line(kind, versions),
-        None => gettextrs::gettext("Skipped: not available on this machine."),
+        None => gettext("Skipped: not available on this machine."),
     };
     // A past run that did not keep what ran tells only its engine.
     if parameters.is_empty() {
@@ -180,17 +177,17 @@ pub(crate) fn parameters_text(summary: &str, parameters: &[Parameter]) -> String
         .into_iter()
         .collect();
     parts.extend(parameters.iter().map(parameter));
-    parts.join(&gettextrs::pgettext("joins parts", ", "))
+    parts.join(&pgettext("joins parts", ", "))
 }
 
 /// The row "When an error is found" and its value.
 pub(crate) fn on_error(stop_at_first: bool) -> [String; 2] {
     [
-        gettextrs::gettext("When an error is found"),
+        gettext("When an error is found"),
         if stop_at_first {
-            gettextrs::gettext("Stop at the first error")
+            gettext("Stop at the first error")
         } else {
-            gettextrs::gettext("Continue, to find every failing core")
+            gettext("Continue, to find every failing core")
         },
     ]
 }
@@ -198,9 +195,9 @@ pub(crate) fn on_error(stop_at_first: bool) -> [String; 2] {
 /// The row "Temperature stop" and its value: the temperature, or off.
 pub(crate) fn temperature_stop(temperature: Option<&str>) -> [String; 2] {
     [
-        gettextrs::gettext("Temperature stop"),
+        gettext("Temperature stop"),
         temperature.map_or_else(
-            || gettextrs::gettext("Off: only the processor’s own protection"),
+            || gettext("Off: only the processor’s own protection"),
             ToOwned::to_owned,
         ),
     ]
@@ -208,22 +205,22 @@ pub(crate) fn temperature_stop(temperature: Option<&str>) -> [String; 2] {
 
 /// The heading of the hardware.
 pub(crate) fn hardware_heading() -> String {
-    gettextrs::gettext("Hardware and Versions")
+    gettext("Hardware and Versions")
 }
 
 /// Its description.
 pub(crate) fn hardware_description() -> String {
-    gettextrs::gettext("A snapshot taken when the run started.")
+    gettext("A snapshot taken when the run started.")
 }
 
 /// The rows of the hardware.
 pub(crate) fn hardware_rows() -> [String; 5] {
     [
-        gettextrs::gettext("Processor"),
-        gettextrs::gettext("Memory"),
-        gettextrs::gettext("Board and firmware"),
-        gettextrs::gettext("System"),
-        gettextrs::gettext("Versions"),
+        gettext("Processor"),
+        gettext("Memory"),
+        gettext("Board and firmware"),
+        gettext("System"),
+        gettext("Versions"),
     ]
 }
 
@@ -279,7 +276,7 @@ pub(crate) fn system(os: &str, kernel: &str) -> String {
 
 /// Parts joined by " · ", as "Board and firmware" and "Versions" join them.
 pub(crate) fn dotted(parts: &[String]) -> String {
-    parts.join(&gettextrs::pgettext("joins parts of a line", " · "))
+    parts.join(&pgettext("joins parts of a line", " · "))
 }
 
 /// "Processor": its name, "2 × AMD EPYC 7543 32-Core Processor" for several packages.
@@ -308,7 +305,7 @@ pub(crate) fn arm_processor(implementer: u32, part: u32) -> String {
 
 /// A hardware value the machine did not give.
 pub(crate) fn unknown() -> String {
-    gettextrs::gettext("Unknown")
+    gettext("Unknown")
 }
 
 /// One of several devices of one kind, by its number: "Processor 1" (ui.md 2807).
@@ -326,51 +323,49 @@ pub(crate) fn cautes(version: &str) -> String {
 
 /// The heading of the alert "Delete a result".
 pub(crate) fn delete_heading() -> String {
-    gettextrs::gettext("Delete This Result?")
+    gettext("Delete This Result?")
 }
 
 /// The body of the alert "Delete a result".
 pub(crate) fn delete_body() -> String {
-    gettextrs::gettext("The run and its full result are removed from the history.")
+    gettext("The run and its full result are removed from the history.")
 }
 
 /// The toast after a result is deleted.
 pub(crate) fn deleted() -> String {
-    gettextrs::gettext("Result deleted")
+    gettext("Result deleted")
 }
 
 /// The toast when a result could not be deleted.
 pub(crate) fn not_deleted() -> String {
-    gettextrs::gettext("The result could not be deleted.")
+    gettext("The result could not be deleted.")
 }
 
 /// The toast when a result is still being written by a run, so it cannot be deleted yet.
 pub(crate) fn still_written() -> String {
-    gettextrs::gettext("The result is still being saved. Try again in a moment.")
+    gettext("The result is still being saved. Try again in a moment.")
 }
 
 /// The toast when a past run cannot be read.
 pub(crate) fn not_read() -> String {
-    gettextrs::gettext("The result could not be read.")
+    gettext("The result could not be read.")
 }
 
 /// The note of a past run whose recorder fell behind or whose samples end early.
 pub(crate) fn partial_note() -> String {
-    gettextrs::gettext(
-        "Part of this run’s data was not saved. The graph and the figures show what was kept.",
-    )
+    gettext("Part of this run’s data was not saved. The graph and the figures show what was kept.")
 }
 
 /// The note of a past run whose log ends where it stops making sense.
 pub(crate) fn log_cut_note() -> String {
-    gettextrs::gettext(
+    gettext(
         "Part of this run’s log could not be read. The graph and the events end where the readable part ends.",
     )
 }
 
 /// The tooltip of "Run Again" for a run recorded before Cautes kept its settings.
 pub(crate) fn no_rerun() -> String {
-    gettextrs::gettext(
+    gettext(
         "This run was recorded before Cautes kept its settings, so it cannot be run again with the same options.",
     )
 }

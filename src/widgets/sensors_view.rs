@@ -29,6 +29,7 @@ use crate::{
     application::Application,
     conditions::Conditions,
     config,
+    i18n::gettext,
     machine_source::MachineSource,
     run_view_model::map::MapFrame,
     sensors_view_model::{
@@ -870,13 +871,11 @@ fn actions_box(row: &RowView, targets: &mut Vec<RowView>) -> gtk::Box {
     actions.append(&pin);
     let menu = gtk::MenuButton::builder()
         .icon_name("view-more-symbolic")
-        .tooltip_text(gettextrs::gettext("Sensor Menu"))
+        .tooltip_text(gettext("Sensor Menu"))
         .menu_model(&row_menu(row, index))
         .css_classes(["flat"])
         .build();
-    menu.update_property(&[gtk::accessible::Property::Label(&gettextrs::gettext(
-        "Sensor Menu",
-    ))]);
+    menu.update_property(&[gtk::accessible::Property::Label(&gettext("Sensor Menu"))]);
     actions.append(&menu);
     actions
 }
@@ -973,7 +972,7 @@ impl SensorsView {
         };
         let toast = adw::Toast::builder()
             .title(words::hidden_toast(hidden.unpinned()))
-            .button_label(gettextrs::gettext("Undo"))
+            .button_label(gettext("Undo"))
             .build();
         let undo = std::cell::RefCell::new(Some(hidden));
         toast.connect_button_clicked(clone!(
@@ -1006,20 +1005,15 @@ impl SensorsView {
         let Some(target) = row.target.clone() else {
             return;
         };
-        let dialog = adw::AlertDialog::new(
-            Some(&gettextrs::gettext("Rename Sensor")),
-            Some(&row.rename_body),
-        );
+        let dialog = adw::AlertDialog::new(Some(&gettext("Rename Sensor")), Some(&row.rename_body));
         let entry = gtk::Entry::builder()
             .text(&row.name)
             .activates_default(true)
             .build();
-        entry.update_property(&[gtk::accessible::Property::Label(&gettextrs::gettext(
-            "Sensor name",
-        ))]);
+        entry.update_property(&[gtk::accessible::Property::Label(&gettext("Sensor name"))]);
         dialog.set_extra_child(Some(&entry));
-        dialog.add_response("cancel", &gettextrs::gettext("Cancel"));
-        dialog.add_response("rename", &gettextrs::gettext("Rename"));
+        dialog.add_response("cancel", &gettext("Cancel"));
+        dialog.add_response("rename", &gettext("Rename"));
         dialog.set_response_appearance("rename", adw::ResponseAppearance::Suggested);
         dialog.set_default_response(Some("rename"));
         dialog.set_close_response("cancel");
@@ -1312,15 +1306,15 @@ fn header_row(columns: &[gtk::SizeGroup], wide: &mut WideColumns) -> gtk::ListBo
             .css_classes(["caption-heading", "dim-label"])
             .build()
     };
-    let sensor = header(gettextrs::gettext("Sensor"), 0.0);
+    let sensor = header(gettext("Sensor"), 0.0);
     sensor.set_hexpand(true);
     line.append(&sensor);
     let titles = [
-        gettextrs::gettext("Now"),
-        gettextrs::gettext("Minimum"),
-        gettextrs::gettext("Average"),
-        gettextrs::gettext("Maximum"),
-        gettextrs::gettext("Limit"),
+        gettext("Now"),
+        gettext("Minimum"),
+        gettext("Average"),
+        gettext("Maximum"),
+        gettext("Limit"),
     ];
     for (index, title) in titles.into_iter().enumerate() {
         let label = header(title, 1.0);
@@ -1388,11 +1382,7 @@ fn row_menu(row: &RowView, index: u32) -> gio::Menu {
     let menu = gio::Menu::new();
     let target = index.to_variant();
     let first = gio::Menu::new();
-    first.append_item(&item(
-        &gettextrs::gettext("Rename…"),
-        "sensors.rename",
-        &target,
-    ));
+    first.append_item(&item(&gettext("Rename…"), "sensors.rename", &target));
     first.append_item(&item(
         &words::hide_item(row.hidden),
         "sensors.hide",
@@ -1402,7 +1392,7 @@ fn row_menu(row: &RowView, index: u32) -> gio::Menu {
     if row.renamed {
         let restore = gio::Menu::new();
         restore.append_item(&item(
-            &gettextrs::gettext("Restore Name"),
+            &gettext("Restore Name"),
             "sensors.restore-name",
             &target,
         ));
@@ -1410,14 +1400,8 @@ fn row_menu(row: &RowView, index: u32) -> gio::Menu {
     }
     if row.kind == RowKind::Derived {
         let derived = gio::Menu::new();
-        derived.append(
-            Some(&gettextrs::gettext("Change Inputs…")),
-            Some("win.derived-power"),
-        );
-        derived.append(
-            Some(&gettextrs::gettext("Remove")),
-            Some("sensors.remove-derived"),
-        );
+        derived.append(Some(&gettext("Change Inputs…")), Some("win.derived-power"));
+        derived.append(Some(&gettext("Remove")), Some("sensors.remove-derived"));
         menu.append_section(None, &derived);
     }
     menu

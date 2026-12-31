@@ -38,6 +38,7 @@ use tracing_subscriber::layer::SubscriberExt as _;
 use super::*;
 use crate::{
     demo::{Machine, seed},
+    i18n::fake,
     log::{DiagnosticLayer, Ring},
 };
 
@@ -495,4 +496,41 @@ fn a_default_host_name_is_no_private_value() {
     assert!(!identifies("localhost.localdomain", None));
     assert!(identifies("threadripper", Some(fedora)));
     assert_eq!(file_name(&now()), "cautes-report-2026-12-01.tar.gz");
+}
+
+/// Under a translation, the Hardware view's text is translated, and no file of the report is.
+#[test]
+fn a_report_is_in_english_whatever_the_language() {
+    let runs = seeded(Machine::Desktop);
+    let machine = request(Machine::Desktop, Some(runs.path()), Arc::new(Ring::new()));
+    let english = files(&build(&machine).expect("the report is made"));
+    let (report, shown) = fake::translated(|| {
+        let shown = hardware::text(
+            &Snapshot::read(&machine.root),
+            &SensorSettings::default(),
+            TemperatureUnit::Celsius,
+            Serials::Hidden,
+            Installed::of(&Inventory::probe(&machine.libexec)),
+        );
+        (build(&machine).expect("the report is made"), shown)
+    });
+    assert!(
+        fake::is_translated(&shown),
+        "the view's text is not translated; the check proves nothing"
+    );
+    let translated = files(&report);
+    for (path, contents) in &translated {
+        assert!(
+            !fake::is_translated(&String::from_utf8_lossy(contents)),
+            "{path} is translated"
+        );
+    }
+    assert_eq!(
+        text(&translated, "hardware.txt"),
+        text(&english, "hardware.txt")
+    );
+    assert_eq!(
+        text(&translated, "README.txt"),
+        text(&english, "README.txt")
+    );
 }

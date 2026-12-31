@@ -409,6 +409,7 @@ mod tests {
     };
 
     use super::*;
+    use crate::i18n::fake;
 
     #[test]
     fn a_stored_preference_reaches_the_request() {
@@ -469,6 +470,11 @@ mod tests {
             writer: WriterDone::default(),
         };
         let json = end_lines(&ended, None, Output::Json, 3, None);
+        assert_eq!(
+            fake::translated(|| end_lines(&ended, None, Output::Json, 3, None)),
+            json,
+            "the JSON is in English whatever the language"
+        );
         let line: serde_json::Value = serde_json::from_str(&json[0]).expect("JSON");
         assert_eq!(line["format"], 1);
         assert_eq!(line["end"]["id"], "1796116500000");

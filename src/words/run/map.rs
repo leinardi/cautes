@@ -25,16 +25,16 @@ use engine::{state::CpuState, test::LoadPattern};
 use super::ghz;
 use crate::{
     cpu_map::{CoreKind, RankMark, Thread},
-    i18n::{gettext_f, ngettext_f},
+    i18n::{gettext, gettext_f, ngettext_f, pgettext},
     words::format,
 };
 
 /// The card's heading: "Logical CPUs", or "Processor" in the Memory test.
 pub(crate) fn heading(memory: bool) -> String {
     if memory {
-        gettextrs::gettext("Processor")
+        gettext("Processor")
     } else {
-        gettextrs::gettext("Logical CPUs")
+        gettext("Logical CPUs")
     }
 }
 
@@ -55,16 +55,16 @@ pub(crate) enum Value {
 /// A choice of the value switch.
 pub(crate) fn value(value: Value) -> String {
     match value {
-        Value::Clock => gettextrs::gettext("Clock"),
-        Value::Temperature => gettextrs::gettext("Temperature"),
-        Value::SelfTests => gettextrs::gettext("Self-Tests"),
-        Value::Load => gettextrs::gettext("Load"),
+        Value::Clock => gettext("Clock"),
+        Value::Temperature => gettext("Temperature"),
+        Value::SelfTests => gettext("Self-Tests"),
+        Value::Load => gettext("Load"),
     }
 }
 
 /// The toast when "Temperature" is chosen on a processor without a temperature per core.
 pub(crate) fn no_temperature_per_core() -> String {
-    gettextrs::gettext("No temperature per core on this processor")
+    gettext("No temperature per core on this processor")
 }
 
 /// The caption (ui.md 1769 to 1774): "32 logical CPUs on 16 cores · clock in GHz", "128 logical
@@ -97,10 +97,10 @@ pub(crate) fn caption(
         return on;
     };
     let suffix = match value {
-        Value::Clock => gettextrs::gettext("clock in GHz"),
-        Value::Temperature => gettextrs::gettext("temperature per core"),
-        Value::SelfTests => gettextrs::gettext("self-tests completed"),
-        Value::Load => gettextrs::gettext("utilisation"),
+        Value::Clock => gettext("clock in GHz"),
+        Value::Temperature => gettext("temperature per core"),
+        Value::SelfTests => gettext("self-tests completed"),
+        Value::Load => gettext("utilisation"),
     };
     let suffix = if done {
         gettext_f("{value}, at the end", &[("value", &suffix)])
@@ -118,15 +118,15 @@ pub(crate) fn caption(
 /// A state's word; the idle state has none (ui.md 1838 to 1849).
 pub(crate) fn state(state: CpuState) -> Option<String> {
     Some(match state {
-        CpuState::NotYetTested => gettextrs::gettext("Not yet tested"),
-        CpuState::Waiting => gettextrs::gettext("Waiting"),
-        CpuState::Running => gettextrs::gettext("Running"),
-        CpuState::Passed => gettextrs::gettext("Passed"),
-        CpuState::Failed => gettextrs::gettext("Failed"),
-        CpuState::Skipped => gettextrs::gettext("Skipped"),
-        CpuState::NotPartOfTest => gettextrs::gettext("Not part of this test"),
-        CpuState::NotSelected => gettextrs::gettext("Not selected"),
-        CpuState::NoErrorsBeforeStop => gettextrs::gettext("No errors before the stop"),
+        CpuState::NotYetTested => gettext("Not yet tested"),
+        CpuState::Waiting => gettext("Waiting"),
+        CpuState::Running => gettext("Running"),
+        CpuState::Passed => gettext("Passed"),
+        CpuState::Failed => gettext("Failed"),
+        CpuState::Skipped => gettext("Skipped"),
+        CpuState::NotPartOfTest => gettext("Not part of this test"),
+        CpuState::NotSelected => gettext("Not selected"),
+        CpuState::NoErrorsBeforeStop => gettext("No errors before the stop"),
         CpuState::Idle => return None,
     })
 }
@@ -167,7 +167,7 @@ pub(crate) const fn rank_glyph(mark: RankMark) -> &'static str {
 /// The note under a map that shows the ranks.
 pub(crate) fn rank_note() -> String {
     // Translators: ★ and ● are the marks drawn before a core's rank on the map; keep them.
-    gettextrs::gettext(
+    gettext(
         "★ the best core of its cache group, ● the second best. The numbers are the preference rank, as the system reports it: higher is preferred.",
     )
 }
@@ -233,7 +233,7 @@ pub(crate) fn with_pauses(tooltip: &str, pattern: LoadPattern, pauses: u64) -> S
 
 /// The note under the map of a run under a load pattern: what its pauses are.
 pub(crate) fn pauses_note() -> String {
-    gettextrs::gettext(
+    gettext(
         "A pause is an idle window in which every thread of the core was confirmed paused; each core’s tooltip counts its pauses.",
     )
 }
@@ -297,7 +297,7 @@ pub(crate) fn cell_tooltip(tip: &CellTip) -> String {
             &[("s", &last.as_secs().to_string())],
         ));
     }
-    parts.join(&gettextrs::pgettext("joins the parts of a tooltip", " · "))
+    parts.join(&pgettext("joins the parts of a tooltip", " · "))
 }
 
 /// "56 self-tests", "1 self-test".

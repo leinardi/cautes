@@ -22,7 +22,7 @@ use engine::{plan::Unavailable, sequence::MAX_NAME_CHARS, state::Verdict, test::
 use jiff::{Timestamp, ZonedDateTime};
 
 use crate::{
-    i18n::gettext_f,
+    i18n::{gettext, gettext_f, pgettext},
     words::{format, kinds},
 };
 
@@ -30,27 +30,27 @@ use crate::{
 /// "interrupted".
 pub(crate) fn verdict_word(verdict: &Verdict) -> String {
     match verdict {
-        Verdict::Passed => gettextrs::pgettext("verdict in a sentence", "passed"),
-        Verdict::Failed => gettextrs::pgettext("verdict in a sentence", "failed"),
-        Verdict::Stopped => gettextrs::pgettext("verdict in a sentence", "stopped"),
-        Verdict::Aborted(_) => gettextrs::pgettext("verdict in a sentence", "aborted"),
-        Verdict::Interrupted(_) => gettextrs::pgettext("verdict in a sentence", "interrupted"),
+        Verdict::Passed => pgettext("verdict in a sentence", "passed"),
+        Verdict::Failed => pgettext("verdict in a sentence", "failed"),
+        Verdict::Stopped => pgettext("verdict in a sentence", "stopped"),
+        Verdict::Aborted(_) => pgettext("verdict in a sentence", "aborted"),
+        Verdict::Interrupted(_) => pgettext("verdict in a sentence", "interrupted"),
     }
 }
 
 /// The quick-check card's title: the first-start wording until anything has run.
 pub(crate) fn quick_check_title(first_start: bool) -> String {
     if first_start {
-        gettextrs::gettext("Is Anything Broken in This Machine?")
+        gettext("Is Anything Broken in This Machine?")
     } else {
-        gettextrs::gettext("Check This Machine")
+        gettext("Check This Machine")
     }
 }
 
 /// The quick-check card's text (ui.md 982 to 986); `estimate` is the Quick Check's on this
 /// machine, none when it cannot run here.
 pub(crate) fn quick_check_text(first_start: bool, estimate: Option<Duration>) -> String {
-    let mut text = gettextrs::gettext(
+    let mut text = gettext(
         "The quick check runs every core for 10 minutes, then one round of the memory test.",
     );
     if let Some(estimate) = estimate {
@@ -148,7 +148,7 @@ pub(crate) fn quick_check_skips(titles: &[String], reason: &Unavailable) -> Stri
         // Translators: {tests} are test titles joined by " and "; {reason} is a sentence.
         "The quick check skips {tests}. {reason}",
         &[
-            ("tests", &titles.join(&gettextrs::gettext(" and "))),
+            ("tests", &titles.join(&gettext(" and "))),
             ("reason", &kinds::unavailable(reason)),
         ],
     )
@@ -156,7 +156,7 @@ pub(crate) fn quick_check_skips(titles: &[String], reason: &Unavailable) -> Stri
 
 /// The quick-check card's caption while the machine and its engines are read (ui.md, "Loading").
 pub(crate) fn checking_caption() -> String {
-    gettextrs::gettext("Checking this machine and its test engines…")
+    gettext("Checking this machine and its test engines…")
 }
 
 /// The description of the page "No Test Engines Installed"; {directory} is where Cautes looked.
@@ -175,7 +175,7 @@ pub(crate) fn engine_runs(titles: &[String]) -> String {
         // Translators: the subtitle of a missing test engine; {tests} are test titles joined by
         // ", ".
         "Not installed · runs {tests}",
-        &[("tests", &titles.join(&gettextrs::gettext(", ")))],
+        &[("tests", &titles.join(&gettext(", ")))],
     )
 }
 
@@ -196,17 +196,17 @@ pub(crate) fn copy_name(name: &str) -> String {
 
 /// The toast when a sequence could not be saved.
 pub(crate) fn not_saved() -> String {
-    gettextrs::gettext("The sequence could not be saved.")
+    gettext("The sequence could not be saved.")
 }
 
 /// The toast after a sequence is deleted.
 pub(crate) fn deleted() -> String {
-    gettextrs::gettext("Sequence deleted")
+    gettext("Sequence deleted")
 }
 
 /// The toast when a sequence could not be deleted.
 pub(crate) fn not_deleted() -> String {
-    gettextrs::gettext("The sequence could not be deleted.")
+    gettext("The sequence could not be deleted.")
 }
 
 /// The toast after a duplication: "Duplicated as “Overnight (Copy)”".
@@ -229,12 +229,12 @@ pub(crate) fn delete_heading(name: &str) -> String {
 
 /// The body of the alert "Delete a sequence".
 pub(crate) fn delete_body() -> String {
-    gettextrs::gettext("The sequence is removed. Results of runs that used it stay in the history.")
+    gettext("The sequence is removed. Results of runs that used it stay in the history.")
 }
 
 /// The name of a new sequence.
 pub(crate) fn new_sequence_name() -> String {
-    gettextrs::gettext("New Sequence")
+    gettext("New Sequence")
 }
 
 #[cfg(test)]

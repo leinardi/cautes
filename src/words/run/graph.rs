@@ -22,38 +22,38 @@ use engine::safety::{Limit, LimitSource};
 
 use super::{clock_time, temperature};
 use crate::{
-    i18n::gettext_f,
+    i18n::{gettext, gettext_f},
     words::format::{self, TemperatureUnit},
 };
 
 /// The card's heading.
 pub(crate) fn heading() -> String {
-    gettextrs::gettext("Over Time")
+    gettext("Over Time")
 }
 
 /// The card's accessible label.
 pub(crate) fn card() -> String {
-    gettextrs::gettext("Over time")
+    gettext("Over time")
 }
 
 /// The button that makes the view follow the run again.
 pub(crate) fn back_to_now() -> String {
-    gettextrs::gettext("Back to Now")
+    gettext("Back to Now")
 }
 
 /// The accessible label of the range switch.
 pub(crate) fn range_switch() -> String {
-    gettextrs::gettext("Time shown")
+    gettext("Time shown")
 }
 
 /// The accessible label of the drawing.
 pub(crate) fn drawing() -> String {
-    gettextrs::gettext("Temperature, clock and power over the run")
+    gettext("Temperature, clock and power over the run")
 }
 
 /// The label of the overview strip.
 pub(crate) fn strip() -> String {
-    gettextrs::gettext("Run")
+    gettext("Run")
 }
 
 /// The time a graph shows.
@@ -89,9 +89,9 @@ pub(crate) fn ranges(length: Duration) -> Vec<Range> {
 /// A range's choice.
 pub(crate) fn range(range: Range) -> String {
     match range {
-        Range::WholeRun => gettextrs::gettext("Whole Run"),
-        Range::LastHour => gettextrs::gettext("Last Hour"),
-        Range::FiveMinutes => gettextrs::gettext("5 Minutes"),
+        Range::WholeRun => gettext("Whole Run"),
+        Range::LastHour => gettext("Last Hour"),
+        Range::FiveMinutes => gettext("5 Minutes"),
     }
 }
 
@@ -99,25 +99,23 @@ pub(crate) fn range(range: Range) -> String {
 pub(crate) fn temperature_title(sensor: Option<&str>) -> String {
     match sensor {
         Some(sensor) => gettext_f("Temperature · {sensor}", &[("sensor", sensor)]),
-        None => gettextrs::gettext("Temperature"),
+        None => gettext("Temperature"),
     }
 }
 
 /// The note of the temperature panel without a sensor.
 pub(crate) fn no_temperature() -> String {
-    gettextrs::gettext("This machine has no temperature sensor")
+    gettext("This machine has no temperature sensor")
 }
 
 /// The clock panel's title: by the kinds of cores, or "Clock" without clock information.
 pub(crate) fn clock_title(kinds: Option<ClockLines>) -> String {
     match kinds {
-        Some(ClockLines::MeanAndHighest) => {
-            gettextrs::gettext("Clock · mean, and highest (dashed)")
-        }
+        Some(ClockLines::MeanAndHighest) => gettext("Clock · mean, and highest (dashed)"),
         Some(ClockLines::PerformanceAndEfficiency) => {
-            gettextrs::gettext("Clock · performance and efficiency cores")
+            gettext("Clock · performance and efficiency cores")
         }
-        None => gettextrs::gettext("Clock"),
+        None => gettext("Clock"),
     }
 }
 
@@ -133,28 +131,25 @@ pub(crate) enum ClockLines {
 /// The names of the clock panel's two lines.
 pub(crate) fn clock_lines(lines: ClockLines) -> [String; 2] {
     match lines {
-        ClockLines::MeanAndHighest => [
-            gettextrs::gettext("Mean clock"),
-            gettextrs::gettext("Highest clock"),
-        ],
+        ClockLines::MeanAndHighest => [gettext("Mean clock"), gettext("Highest clock")],
         ClockLines::PerformanceAndEfficiency => [
-            gettextrs::gettext("Performance cores, mean"),
-            gettextrs::gettext("Efficiency cores, mean"),
+            gettext("Performance cores, mean"),
+            gettext("Efficiency cores, mean"),
         ],
     }
 }
 
 /// The note of the clock panel without clock information.
 pub(crate) fn no_clock() -> String {
-    gettextrs::gettext("This machine exposes no clock information")
+    gettext("This machine exposes no clock information")
 }
 
 /// The power panel's title: "Power · Processors", "Power · derived", or "Power".
 pub(crate) fn power_title(power: Power<'_>) -> String {
     match power {
         Power::Sensor(sensor) => gettext_f("Power · {sensor}", &[("sensor", sensor)]),
-        Power::Derived => gettextrs::gettext("Power · derived"),
-        Power::NotMeasured { .. } => gettextrs::gettext("Power"),
+        Power::Derived => gettext("Power · derived"),
+        Power::NotMeasured { .. } => gettext("Power"),
     }
 }
 
@@ -174,15 +169,15 @@ pub(crate) enum Power<'sensor> {
 
 /// The name of the derived power line.
 pub(crate) fn derived_line() -> String {
-    gettextrs::gettext("Derived power")
+    gettext("Derived power")
 }
 
 /// The note of the power panel without power.
 pub(crate) fn no_power(derivable: bool) -> String {
     if derivable {
-        gettextrs::gettext("Not measured: no power sensor, and no derived power set up")
+        gettext("Not measured: no power sensor, and no derived power set up")
     } else {
-        gettextrs::gettext("Not measured on this machine")
+        gettext("Not measured on this machine")
     }
 }
 
@@ -196,12 +191,12 @@ pub(crate) fn pinned_title(sensor: &str, device: &str) -> String {
 
 /// The note of a pinned sensor without a value.
 pub(crate) fn no_sensor_value() -> String {
-    gettextrs::gettext("This sensor has no value right now")
+    gettext("This sensor has no value right now")
 }
 
 /// The note of a panel with no value in the time shown.
 pub(crate) fn no_value_in_time() -> String {
-    gettextrs::gettext("No value in this time")
+    gettext("No value in this time")
 }
 
 /// A clock scale label: "0 GHz", "4 GHz", "3.5 GHz".
@@ -313,7 +308,7 @@ pub(crate) fn readout(at: Duration) -> String {
 
 /// The readout's placeholder for a line without a value.
 pub(crate) fn no_value() -> String {
-    gettextrs::gettext("No value")
+    gettext("No value")
 }
 
 /// The kinds of mark a graph has.
@@ -335,14 +330,14 @@ pub(crate) fn caption(derived: Option<&str>, strip: bool, marks: Marks) -> Strin
         ));
     }
     if strip {
-        caption.push_str(&gettextrs::gettext(
+        caption.push_str(&gettext(
             "The strip above shows the whole run: click it to move the view. ",
         ));
     }
     let kinds = match (marks.errors, marks.throttling) {
-        (true, true) => Some(gettextrs::gettext("errors and throttling")),
-        (true, false) => Some(gettextrs::gettext("errors")),
-        (false, true) => Some(gettextrs::gettext("throttling")),
+        (true, true) => Some(gettext("errors and throttling")),
+        (true, false) => Some(gettext("errors")),
+        (false, true) => Some(gettext("throttling")),
         (false, false) => None,
     };
     if let Some(kinds) = kinds {
@@ -351,9 +346,7 @@ pub(crate) fn caption(derived: Option<&str>, strip: bool, marks: Marks) -> Strin
             &[("kinds", &kinds)],
         ));
     }
-    caption.push_str(&gettextrs::gettext(
-        "Point at the graph for the values at a moment.",
-    ));
+    caption.push_str(&gettext("Point at the graph for the values at a moment."));
     caption
 }
 

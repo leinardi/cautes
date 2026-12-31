@@ -35,6 +35,7 @@ use crate::{
     config,
     cpu_choice::{Choice, Chooser},
     cpu_map::Layout,
+    i18n::gettext,
     settings::{self, TemperatureStop},
     setup_model::{Group, Mode, Row, Setup, Spin, SpinRange},
     start::{self, SafetySettings, StartInput},
@@ -534,7 +535,7 @@ impl SetupPage {
             .set_subtitle(&words::order_subtitle(ranks.as_ref(), |core| {
                 setup.performance(core)
             }));
-        let mut settle = vec![gettextrs::gettext("Automatic: the slowest sensor")];
+        let mut settle = vec![gettext("Automatic: the slowest sensor")];
         // The user's names (rule 5): the Sensors view is not shown while this page is.
         let names = gio::Application::default()
             .and_downcast::<crate::application::Application>()
@@ -794,8 +795,8 @@ impl SetupPage {
                 row.add_suffix(&button);
                 button
             };
-            let up = button("go-up-symbolic", gettextrs::gettext("Move Up"));
-            let down = button("go-down-symbolic", gettextrs::gettext("Move Down"));
+            let up = button("go-up-symbolic", gettext("Move Up"));
+            let down = button("go-down-symbolic", gettext("Move Down"));
             for (button, up) in [(&up, true), (&down, false)] {
                 button.connect_clicked(clone!(
                     #[weak(rename_to = page)]

@@ -23,7 +23,8 @@ use adw::{prelude::*, subclass::prelude::*};
 use gtk::{gio, glib, glib::clone};
 
 use crate::{
-    application::Application, config, widgets::TestView, words::run::verdict as verdict_words,
+    application::Application, config, i18n::gettext, widgets::TestView,
+    words::run::verdict as verdict_words,
 };
 
 mod close;
@@ -627,7 +628,7 @@ impl Window {
         let alert =
             adw::AlertDialog::new(Some(&words::clear_heading()), Some(&words::clear_body()));
         alert.add_responses(&[
-            ("cancel", &gettextrs::gettext("Cancel")),
+            ("cancel", &gettext("Cancel")),
             ("clear", &words::clear_response()),
         ]);
         alert.set_response_appearance("clear", adw::ResponseAppearance::Destructive);
@@ -702,15 +703,9 @@ impl Window {
         );
         imp.show_hidden.connect_active_notify(|toggle| {
             let (icon, tooltip) = if toggle.is_active() {
-                (
-                    "view-reveal-symbolic",
-                    gettextrs::gettext("Hide Hidden Sensors"),
-                )
+                ("view-reveal-symbolic", gettext("Hide Hidden Sensors"))
             } else {
-                (
-                    "view-conceal-symbolic",
-                    gettextrs::gettext("Show Hidden Sensors"),
-                )
+                ("view-conceal-symbolic", gettext("Show Hidden Sensors"))
             };
             toggle.set_icon_name(icon);
             toggle.set_tooltip_text(Some(&tooltip));

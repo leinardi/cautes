@@ -17,9 +17,7 @@
 //! the surfaces that offer it, its toasts and `cautes report`'s messages. The report's own files are
 //! in English, for whoever reads the issue (`crate::report`).
 
-use gettextrs::gettext;
-
-use crate::i18n::{gettext_f, ngettext_f};
+use crate::i18n::{gettext, gettext_f, ngettext_f};
 
 /// The menu item, the buttons and the alert's response that open the dialog.
 pub(crate) fn action() -> String {

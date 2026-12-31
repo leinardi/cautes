@@ -19,50 +19,46 @@
 
 use engine::retest::Refusal;
 
-use crate::i18n::gettext_f;
+use crate::i18n::{gettext, gettext_f};
 
 /// Why the button "Retest Affected Cores…" is insensitive: its tooltip.
 pub(crate) fn refusal(refusal: &Refusal) -> String {
     match refusal {
-        Refusal::NothingAffected => gettextrs::gettext("No core of this run needs a retest."),
-        Refusal::NoSetup => {
-            gettextrs::gettext("This run’s record does not tell which cores the machine had.")
-        }
-        Refusal::OtherMachine => gettextrs::gettext(
+        Refusal::NothingAffected => gettext("No core of this run needs a retest."),
+        Refusal::NoSetup => gettext("This run’s record does not tell which cores the machine had."),
+        Refusal::OtherMachine => gettext(
             "This run was recorded on another machine, or Cautes cannot tell this machine apart.",
         ),
-        Refusal::OtherProcessor => {
-            gettextrs::gettext("This run was recorded on another processor.")
-        }
+        Refusal::OtherProcessor => gettext("This run was recorded on another processor."),
         Refusal::TopologyChanged(core) => gettext_f(
             // Translators: {n} is a core's number.
             "Core {n} is no longer what it was when this run was recorded.",
             &[("n", &core.core.to_string())],
         ),
-        Refusal::Ambiguous => gettextrs::gettext("The cores of this run cannot be told apart."),
+        Refusal::Ambiguous => gettext("The cores of this run cannot be told apart."),
     }
 }
 
 /// The tooltip of "Retest Affected Cores…" on a run whose record is not saved yet.
 pub(crate) fn not_saved_yet() -> String {
-    gettextrs::gettext("The affected cores can be retested once the run’s record is saved.")
+    gettext("The affected cores can be retested once the run’s record is saved.")
 }
 
 /// The note of the setup page of a retest whose record is matched by the numbers of its cores.
 pub(crate) fn matched_by_number() -> String {
-    gettextrs::gettext(
+    gettext(
         "Cores are matched by number: this run was recorded before Cautes could tell machines apart.",
     )
 }
 
 /// `cautes run --retest` with another test than Core by Core.
 pub(crate) fn only_core_by_core() -> String {
-    gettextrs::gettext("--retest retests Core by Core only")
+    gettext("--retest retests Core by Core only")
 }
 
 /// `--retest` with `--skip-cores`.
 pub(crate) fn skip_conflicts() -> String {
-    gettextrs::gettext("--retest chooses the cores itself and takes no --skip-cores")
+    gettext("--retest chooses the cores itself and takes no --skip-cores")
 }
 
 /// The run `--retest` names cannot be retested here.

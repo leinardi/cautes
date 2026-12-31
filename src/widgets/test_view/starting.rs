@@ -33,7 +33,9 @@ use gtk::{
 
 use super::TestView;
 use crate::{
-    config, settings,
+    config,
+    i18n::gettext,
+    settings,
     start::{self, Prepared, StartInput},
     time,
     words::{sequences as sequence_words, warnings as words},
@@ -252,8 +254,8 @@ impl TestView {
         }
         alert.set_extra_child(Some(&list));
         alert.add_responses(&[
-            ("cancel", &gettextrs::gettext("Cancel")),
-            ("start", &gettextrs::gettext("Start Anyway")),
+            ("cancel", &gettext("Cancel")),
+            ("start", &gettext("Start Anyway")),
         ]);
         alert.set_response_appearance("start", adw::ResponseAppearance::Suggested);
         alert.set_response_enabled("start", !running);

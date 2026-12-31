@@ -17,11 +17,9 @@
 //! command's help, the refusals of the options, and what `cautes run`, `cautes sensors` and `cautes
 //! history` print around the words of the views.
 
-use gettextrs::gettext;
-
 use crate::{
     cli::Command,
-    i18n::{gettext_f, ngettext_f},
+    i18n::{gettext, gettext_f, ngettext_f},
 };
 
 /// The widest option the descriptions of a help are aligned after.

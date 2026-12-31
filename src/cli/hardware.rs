@@ -108,7 +108,7 @@ pub(crate) fn json(snapshot: &Snapshot) -> serde_json::Value {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::demo::Machine;
+    use crate::{demo::Machine, i18n::fake};
 
     fn strings(args: &[&str]) -> Vec<String> {
         args.iter().map(|arg| (*arg).to_owned()).collect()
@@ -161,6 +161,11 @@ mod tests {
             assert_eq!(
                 json["snapshot"],
                 serde_json::to_value(&snapshot).expect("the snapshot serialises")
+            );
+            assert_eq!(
+                fake::translated(|| super::json(&snapshot)),
+                json,
+                "translated"
             );
         }
     }

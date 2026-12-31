@@ -30,7 +30,7 @@ use super::{
     header::{Tally, capitalised, failure_parts},
 };
 use crate::{
-    i18n::{gettext_f, ngettext_f},
+    i18n::{gettext, gettext_f, ngettext_f, pgettext},
     words::{
         format::{self, DateCase, TemperatureUnit},
         interrupted::{self, Place},
@@ -51,15 +51,15 @@ pub(crate) fn look(verdict: &Verdict) -> (Glyph, Tone) {
 /// The verdict's title: "Passed", "Aborted: Temperature Limit".
 pub(crate) fn title(verdict: &Verdict) -> String {
     match verdict {
-        Verdict::Passed => gettextrs::gettext("Passed"),
-        Verdict::Failed => gettextrs::gettext("Failed"),
-        Verdict::Stopped => gettextrs::gettext("Stopped"),
+        Verdict::Passed => gettext("Passed"),
+        Verdict::Failed => gettext("Failed"),
+        Verdict::Stopped => gettext("Stopped"),
         Verdict::Aborted(reason) => gettext_f(
             // Translators: an aborted run, as in "Aborted: Temperature Limit".
             "Aborted: {reason}",
             &[("reason", &short_reason(*reason))],
         ),
-        Verdict::Interrupted(_) => gettextrs::gettext("Interrupted"),
+        Verdict::Interrupted(_) => gettext("Interrupted"),
     }
 }
 
@@ -68,29 +68,29 @@ pub(crate) fn title(verdict: &Verdict) -> String {
 pub(crate) fn short_reason(reason: AbortReason) -> String {
     match reason {
         AbortReason::Safety(stop) => safety_reason(stop),
-        AbortReason::Engine(Abort::NotStarted) => gettextrs::gettext("Engine Not Started"),
-        AbortReason::Engine(Abort::GuardFailed) => gettextrs::gettext("Supervisor Failed"),
-        AbortReason::Engine(Abort::ShortOfMemory) => gettextrs::gettext("Short of Memory"),
-        AbortReason::Engine(Abort::WorkerEnd) => gettextrs::gettext("Worker Did Not Exit"),
-        AbortReason::NothingVerified => gettextrs::gettext("Nothing Verified"),
+        AbortReason::Engine(Abort::NotStarted) => gettext("Engine Not Started"),
+        AbortReason::Engine(Abort::GuardFailed) => gettext("Supervisor Failed"),
+        AbortReason::Engine(Abort::ShortOfMemory) => gettext("Short of Memory"),
+        AbortReason::Engine(Abort::WorkerEnd) => gettext("Worker Did Not Exit"),
+        AbortReason::NothingVerified => gettext("Nothing Verified"),
     }
 }
 
 /// The short reason of a safety stop: "Temperature Limit".
 pub(crate) fn safety_reason(stop: SafetyStop) -> String {
     match stop {
-        SafetyStop::Temperature { .. } => gettextrs::gettext("Temperature Limit"),
-        SafetyStop::Battery => gettextrs::gettext("Switched to Battery"),
-        SafetyStop::ShortOfMemory => gettextrs::gettext("Short of Memory"),
+        SafetyStop::Temperature { .. } => gettext("Temperature Limit"),
+        SafetyStop::Battery => gettext("Switched to Battery"),
+        SafetyStop::ShortOfMemory => gettext("Short of Memory"),
     }
 }
 
 /// The short reason of a safety stop in lower case, inside the event "Safety stop: …".
 pub(crate) fn safety_reason_lower(stop: SafetyStop) -> String {
     match stop {
-        SafetyStop::Temperature { .. } => gettextrs::gettext("temperature limit"),
-        SafetyStop::Battery => gettextrs::gettext("switched to battery"),
-        SafetyStop::ShortOfMemory => gettextrs::gettext("short of memory"),
+        SafetyStop::Temperature { .. } => gettext("temperature limit"),
+        SafetyStop::Battery => gettext("switched to battery"),
+        SafetyStop::ShortOfMemory => gettext("short of memory"),
     }
 }
 
@@ -99,19 +99,17 @@ pub(crate) fn safety_reason_lower(stop: SafetyStop) -> String {
 pub(crate) fn reason_sentence(reason: AbortReason, at: Duration, unit: TemperatureUnit) -> String {
     match reason {
         AbortReason::Safety(stop) => safety_sentence(stop, at, unit),
-        AbortReason::Engine(Abort::NotStarted) => {
-            gettextrs::gettext("The engine could not be started.")
-        }
+        AbortReason::Engine(Abort::NotStarted) => gettext("The engine could not be started."),
         AbortReason::Engine(Abort::GuardFailed) => {
-            gettextrs::gettext("The engine’s supervisor process failed.")
+            gettext("The engine’s supervisor process failed.")
         }
-        AbortReason::Engine(Abort::ShortOfMemory) => gettextrs::gettext(
-            "The memory test gave its memory back: the system ran short of memory.",
-        ),
+        AbortReason::Engine(Abort::ShortOfMemory) => {
+            gettext("The memory test gave its memory back: the system ran short of memory.")
+        }
         AbortReason::Engine(Abort::WorkerEnd) => {
-            gettextrs::gettext("The memory worker reported its end but did not exit.")
+            gettext("The memory worker reported its end but did not exit.")
         }
-        AbortReason::NothingVerified => gettextrs::gettext(
+        AbortReason::NothingVerified => gettext(
             "The test ran to its end, but its engine verified no result, so it proves nothing.",
         ),
     }
@@ -140,9 +138,9 @@ pub(crate) fn safety_sentence(stop: SafetyStop, at: Duration, unit: TemperatureU
             "The laptop switched to battery {duration} into the run.",
             &[("duration", &format::duration(at))],
         ),
-        SafetyStop::ShortOfMemory => gettextrs::gettext(
-            "The system ran short of memory during the memory test: it started swapping.",
-        ),
+        SafetyStop::ShortOfMemory => {
+            gettext("The system ran short of memory during the memory test: it started swapping.")
+        }
     }
 }
 
@@ -243,10 +241,7 @@ fn failed(facts: &Facts<'_>) -> String {
             "{errors}: {cores}",
             &[
                 ("errors", &on),
-                (
-                    "cores",
-                    &cores.join(&gettextrs::pgettext("joins parts", ", ")),
-                ),
+                ("cores", &cores.join(&pgettext("joins parts", ", "))),
             ],
         )
     });
@@ -260,12 +255,12 @@ fn failed(facts: &Facts<'_>) -> String {
 /// The kind of a processor error as the verdict and the errors name it: "wrong result".
 pub(crate) fn error_kind(kind: ErrorKind) -> String {
     match kind {
-        ErrorKind::WrongResult => gettextrs::gettext("wrong result"),
-        ErrorKind::Crash => gettextrs::gettext("worker crashed"),
-        ErrorKind::Hang => gettextrs::gettext("worker hung"),
-        ErrorKind::DiagnosticFailure => gettextrs::gettext("diagnostic test failed"),
-        ErrorKind::Memory => gettextrs::gettext("memory error"),
-        ErrorKind::ReportedByKernel => gettextrs::gettext("reported by the kernel"),
+        ErrorKind::WrongResult => gettext("wrong result"),
+        ErrorKind::Crash => gettext("worker crashed"),
+        ErrorKind::Hang => gettext("worker hung"),
+        ErrorKind::DiagnosticFailure => gettext("diagnostic test failed"),
+        ErrorKind::Memory => gettext("memory error"),
+        ErrorKind::ReportedByKernel => gettext("reported by the kernel"),
     }
 }
 
@@ -344,27 +339,27 @@ fn uncapitalised(text: &str) -> String {
 /// The dimmed note under the sentence (ui.md 1699 to 1705).
 pub(crate) fn note(verdict: &Verdict, memory_errors: bool) -> String {
     match verdict {
-        Verdict::Passed => gettextrs::gettext(
+        Verdict::Passed => gettext(
             "No test can prove that a machine is stable. This one found no error in the time it ran.",
         ),
         Verdict::Failed if memory_errors => {
-            gettextrs::gettext("The memory test cannot tell which module holds a failing address.")
+            gettext("The memory test cannot tell which module holds a failing address.")
         }
-        Verdict::Failed => gettextrs::gettext(
-            "A run that has found an error is failed, whatever happens after it.",
-        ),
-        Verdict::Stopped => gettextrs::gettext("Not a pass: the test did not complete."),
+        Verdict::Failed => {
+            gettext("A run that has found an error is failed, whatever happens after it.")
+        }
+        Verdict::Stopped => gettext("Not a pass: the test did not complete."),
         Verdict::Aborted(AbortReason::Safety(_)) => {
-            gettextrs::gettext("Not a hardware fault: the test stopped to protect the machine.")
+            gettext("Not a hardware fault: the test stopped to protect the machine.")
         }
         Verdict::Aborted(AbortReason::Engine(_)) => {
-            gettextrs::gettext("Not a hardware fault: the test could not go on.")
+            gettext("Not a hardware fault: the test could not go on.")
         }
         Verdict::Aborted(AbortReason::NothingVerified) => {
-            gettextrs::gettext("Not a pass: the engine verified no result.")
+            gettext("Not a pass: the engine verified no result.")
         }
         Verdict::Interrupted(_) => {
-            gettextrs::gettext("For someone tuning a processor, a freeze is a result too.")
+            gettext("For someone tuning a processor, a freeze is a result too.")
         }
     }
 }
@@ -416,17 +411,17 @@ pub(crate) fn not_saved(reason: &str) -> String {
 /// The reason of a record not saved because the run was not over, which is a bug: shown as a
 /// record that could not be saved.
 pub(crate) fn not_over() -> String {
-    gettextrs::gettext("the run was not over")
+    gettext("the run was not over")
 }
 
 /// The toast when another run holds the lock while its engines are still ending.
 pub(crate) fn still_ending() -> String {
-    gettextrs::gettext("The previous test is still ending")
+    gettext("The previous test is still ending")
 }
 
 /// The heading of the alert when a run could not be started.
 pub(crate) fn start_failed_heading() -> String {
-    gettextrs::gettext("Could Not Start the Test")
+    gettext("Could Not Start the Test")
 }
 
 /// The body of that alert: the reason, and for a step of a sequence which step.
@@ -450,17 +445,17 @@ pub(crate) fn start_failed_body(step: Option<(usize, usize, &str)>, reason: &str
 /// The body of that alert when the run's thread ended without returning, a bug: the log says
 /// more.
 pub(crate) fn run_lost() -> String {
-    gettextrs::gettext("The test ended unexpectedly. The log has the details.")
+    gettext("The test ended unexpectedly. The log has the details.")
 }
 
 /// The reason a run cannot start without a runtime directory, where its lock lives.
 pub(crate) fn no_runtime_dir() -> String {
-    gettextrs::gettext("The runtime directory (XDG_RUNTIME_DIR) is not set.")
+    gettext("The runtime directory (XDG_RUNTIME_DIR) is not set.")
 }
 
 /// The response that closes that alert.
 pub(crate) fn start_failed_close() -> String {
-    gettextrs::gettext("Close")
+    gettext("Close")
 }
 
 #[cfg(test)]

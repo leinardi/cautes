@@ -23,6 +23,11 @@
 //! line continuation that Rust drops, so such a string's msgid never matches the text the app looks
 //! up. The continuation rule covers every Rust source under `src/`, listed or not, so a file that
 //! gains its first translatable string is already clean.
+//!
+//! `src/i18n.rs` is the one door to gettext: nothing else but `src/main.rs`, which sets it up, names
+//! `gettextrs`. xgettext reads literals only, so every message, plural and context is a literal at
+//! the call, and a gettext function is never used as a value: a message that reaches it through a
+//! closure would silently stay in English.
 
 use std::collections::HashSet;
 use std::fs;
@@ -31,6 +36,7 @@ use std::process::{Command, Stdio};
 use std::sync::LazyLock;
 
 use meta::repo;
+use proc_macro2::{Delimiter, TokenStream, TokenTree};
 use regex::Regex;
 use repo_meta::flatpak::string_continuation_problems;
 use repo_meta::report;
@@ -384,4 +390,185 @@ fn source_strings_reads_literal_arguments_only() {
         source_strings(source),
         ["A {b}", "ctx", "Mon", "{n} x", "{n} xs", "say \"hi\""]
     );
+}
+
+/// The gettext functions of `src/i18n.rs`, and how many literals each takes first: the context, the
+/// message and the plural.
+const GETTEXT_FUNCTIONS: [(&str, usize); 5] = [
+    ("gettext", 1),
+    ("gettext_f", 1),
+    ("ngettext", 2),
+    ("ngettext_f", 2),
+    ("pgettext", 2),
+];
+/// Where the gettext functions are defined, and may be handled as values.
+const DOOR: &str = "src/i18n.rs";
+/// Where the locale and the text domain are set up: the one other file that names `gettextrs`.
+const SETUP: &str = "src/main.rs";
+const NAMES_GETTEXTRS: &str = "names gettextrs, whose one door is src/i18n.rs";
+
+/// Whether the first `wanted` arguments of a call are each one string literal.
+fn starts_with_literals(arguments: TokenStream, wanted: usize) -> bool {
+    let tokens: Vec<TokenTree> = arguments.into_iter().collect();
+    let is_comma =
+        |token: &TokenTree| matches!(token, TokenTree::Punct(punct) if punct.as_char() == ',');
+    let literals = tokens
+        .split(is_comma)
+        .take(wanted)
+        .filter(|argument| {
+            matches!(argument, [TokenTree::Literal(literal)] if literal.to_string().starts_with('"'))
+        })
+        .count();
+    literals == wanted
+}
+
+/// Every misuse of the gettext functions in `tokens`, as its line and what is wrong. A `use` of
+/// them is fine, unless it renames one.
+fn gettext_misuses(tokens: TokenStream, problems: &mut Vec<(usize, String)>) {
+    let tokens: Vec<TokenTree> = tokens.into_iter().collect();
+    for (index, token) in tokens.iter().enumerate() {
+        if let TokenTree::Group(group) = token {
+            gettext_misuses(group.stream(), problems);
+            continue;
+        }
+        let TokenTree::Ident(ident) = token else {
+            continue;
+        };
+        let name = ident.to_string();
+        let line = ident.span().start().line;
+        if name == "gettextrs" {
+            problems.push((line, NAMES_GETTEXTRS.to_owned()));
+        }
+        let Some((_, wanted)) = GETTEXT_FUNCTIONS
+            .iter()
+            .find(|(function, _)| *function == name)
+        else {
+            continue;
+        };
+        match tokens.get(index + 1) {
+            Some(TokenTree::Group(call)) if call.delimiter() == Delimiter::Parenthesis => {
+                if !starts_with_literals(call.stream(), *wanted) {
+                    problems.push((
+                        line,
+                        format!("{name} takes {wanted} string literal(s) first: xgettext reads nothing else"),
+                    ));
+                }
+            }
+            _ => problems.push((
+                line,
+                format!("{name} is used as a value: xgettext cannot see what it translates"),
+            )),
+        }
+    }
+}
+
+/// `tokens` without the `use` declarations that only import, at every depth.
+fn without_imports(tokens: TokenStream) -> TokenStream {
+    let mut kept = Vec::new();
+    let mut tokens = tokens.into_iter();
+    while let Some(token) = tokens.next() {
+        match token {
+            TokenTree::Ident(ident) if ident == "use" => {
+                let declaration: Vec<TokenTree> = tokens
+                    .by_ref()
+                    .take_while(
+                        |token| !matches!(token, TokenTree::Punct(punct) if punct.as_char() == ';'),
+                    )
+                    .collect();
+                let declaration: TokenStream = declaration.into_iter().collect();
+                let text = declaration.to_string();
+                let renames = GETTEXT_FUNCTIONS
+                    .iter()
+                    .any(|(name, _)| regex(&format!(r"\b{name} as\b")).is_match(&text));
+                if renames || text.contains("gettextrs") {
+                    kept.extend(declaration);
+                }
+            }
+            TokenTree::Group(group) => {
+                let mut inner =
+                    proc_macro2::Group::new(group.delimiter(), without_imports(group.stream()));
+                inner.set_span(group.span());
+                kept.push(TokenTree::Group(inner));
+            }
+            other @ (TokenTree::Ident(_) | TokenTree::Punct(_) | TokenTree::Literal(_)) => {
+                kept.push(other);
+            }
+        }
+    }
+    kept.into_iter().collect()
+}
+
+/// The misuses of the gettext functions in the source `content`, one line each.
+fn gettext_problems(path: &str, content: &str) -> Vec<String> {
+    let tokens: TokenStream = content
+        .parse()
+        .unwrap_or_else(|error| panic!("{path} is not Rust: {error}"));
+    let mut problems = Vec::new();
+    gettext_misuses(without_imports(tokens), &mut problems);
+    problems
+        .into_iter()
+        .map(|(line, problem)| format!("{path}:{line}: {problem}"))
+        .collect()
+}
+
+#[test]
+fn messages_are_literals_and_go_through_one_door() {
+    let sources: Vec<(String, String)> = candidate_sources()
+        .into_iter()
+        .filter(|(path, _)| has_extension(path, "rs") && path != DOOR)
+        .collect();
+    assert!(
+        sources
+            .iter()
+            .any(|(_, content)| !source_strings(content).is_empty()),
+        "no message found; the check would pass on nothing"
+    );
+    let problems: Vec<String> = sources
+        .iter()
+        .flat_map(|(path, content)| gettext_problems(path, content))
+        .filter(|problem| !(problem.starts_with(SETUP) && problem.ends_with(NAMES_GETTEXTRS)))
+        .collect();
+    assert!(problems.is_empty(), "{}", problems.join("\n"));
+}
+
+/// The negative control: a message through a closure, a variable, a function used as a value, a
+/// rename and `gettextrs` itself are each refused; calls with literals, imports, comments and
+/// strings are not.
+#[test]
+fn messages_that_are_not_literals_are_refused() {
+    let clean = "use crate::i18n::{gettext, ngettext_f};\n\
+                 /// `gettext(name)` in a comment.\n\
+                 fn f(n: u64) -> String {\n    let _ = \"gettext(name)\";\n    \
+                 // Translators: a note.\n    \
+                 vec![gettext(\n        // Translators: a note.\n        \"One, two\",\n    )];\n    \
+                 pgettext(\"context\", \"One\");\n    \
+                 ngettext_f(\"{n} x\", \"{n} xs\", n, &[(\"n\", &n.to_string())])\n}\n";
+    assert_eq!(gettext_problems("clean.rs", clean), Vec::<String>::new());
+    for (name, bad) in [
+        ("a variable", "fn f(name: &str) { gettext(name); }"),
+        ("an expression", "fn f() { gettext(&format!(\"{x}\")); }"),
+        (
+            "a plural that is a variable",
+            "fn f() { ngettext_f(\"{n} x\", many, 2, &[]); }",
+        ),
+        (
+            "a message without its literal context",
+            "fn f() { pgettext(CONTEXT, \"One\"); }",
+        ),
+        ("inside a macro", "fn f() { vec![gettext(name)]; }"),
+        ("a value", "fn f() { let text = gettext; }"),
+        ("a value in a call", "fn f() { names.map(gettext); }"),
+        ("a renamed import", "use crate::i18n::gettext as text;"),
+        ("gettextrs", "fn f() { gettextrs::textdomain(\"x\"); }"),
+        ("an import of gettextrs", "use gettextrs::gettext;"),
+        (
+            "a closure",
+            "fn f() { let count = |one: &str, many: &str| ngettext_f(one, many, 2, &[]); }",
+        ),
+    ] {
+        assert!(
+            !gettext_problems("bad.rs", bad).is_empty(),
+            "{name} was accepted"
+        );
+    }
 }

@@ -23,15 +23,15 @@ use engine::cooling::Limit;
 
 use super::{ghz, temperature, temperature_whole};
 use crate::{
-    i18n::gettext_f,
+    i18n::{gettext, gettext_f},
     words::format::{self, TemperatureUnit},
 };
 
 /// The card's heading and its caption.
 pub(crate) fn heading() -> [String; 2] {
     [
-        gettextrs::gettext("What Holds This Processor Back"),
-        gettextrs::gettext(
+        gettext("What Holds This Processor Back"),
+        gettext(
             "Under full load a processor reaches one of three limits within seconds, so the result names the limit, not a maximum temperature.",
         ),
     ]
@@ -44,22 +44,20 @@ pub(crate) const LIMITS: [Limit; 3] = [Limit::Temperature, Limit::Power, Limit::
 pub(crate) fn limit(limit: Limit) -> [String; 2] {
     match limit {
         Limit::Temperature => [
-            gettextrs::gettext("Limited by Temperature"),
-            gettextrs::gettext(
+            gettext("Limited by Temperature"),
+            gettext(
                 "At its temperature limit, lowering its clock to stay there. Better cooling would make it faster.",
             ),
         ],
         Limit::Power => [
-            gettextrs::gettext("Limited by Power"),
-            gettextrs::gettext(
+            gettext("Limited by Power"),
+            gettext(
                 "The clock drops to stay within a power limit; the temperature stays below its limit. Typical for laptops.",
             ),
         ],
         Limit::Clock => [
-            gettextrs::gettext("Limited by Clock"),
-            gettextrs::gettext(
-                "At its highest all-core clock, and cool. The cooling holds nothing back.",
-            ),
+            gettext("Limited by Clock"),
+            gettext("At its highest all-core clock, and cool. The cooling holds nothing back."),
         ],
     }
 }
@@ -67,9 +65,9 @@ pub(crate) fn limit(limit: Limit) -> [String; 2] {
 /// The tag of the limit that applies: "This machine", or "This machine · inferred".
 pub(crate) fn tag(inferred: bool) -> String {
     if inferred {
-        gettextrs::gettext("This machine · inferred")
+        gettext("This machine · inferred")
     } else {
-        gettextrs::gettext("This machine")
+        gettext("This machine")
     }
 }
 
@@ -192,10 +190,10 @@ pub(crate) fn inferred_note(at: i64, from_khz: u64, to_khz: u64, unit: Temperatu
 /// The rows' titles: "Sustained clock", "Highest all-core clock seen", "Power", "Settling".
 pub(crate) fn rows() -> [String; 4] {
     [
-        gettextrs::gettext("Sustained clock"),
-        gettextrs::gettext("Highest all-core clock seen"),
-        gettextrs::gettext("Power"),
-        gettextrs::gettext("Settling"),
+        gettext("Sustained clock"),
+        gettext("Highest all-core clock seen"),
+        gettext("Power"),
+        gettext("Settling"),
     ]
 }
 
@@ -256,9 +254,7 @@ pub(crate) enum Power<'inputs> {
 pub(crate) fn power(power: Power<'_>) -> String {
     use super::cards::watts;
     match power {
-        Power::NotMeasured => {
-            gettextrs::gettext("Not measured: no power sensor, and no derived power set up")
-        }
+        Power::NotMeasured => gettext("Not measured: no power sensor, and no derived power set up"),
         Power::Derived(value, inputs) => gettext_f(
             "{power}, derived: {inputs}",
             &[("power", &watts(value)), ("inputs", inputs)],

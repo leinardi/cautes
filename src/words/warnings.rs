@@ -17,7 +17,10 @@
 
 use engine::safety::Warning;
 
-use crate::{i18n::gettext_f, words::format};
+use crate::{
+    i18n::{gettext, gettext_f},
+    words::format,
+};
 
 /// A warning's title and the sentence under it.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -32,19 +35,19 @@ pub(crate) struct WarningWords {
 pub(crate) fn warning(warning: &Warning) -> WarningWords {
     match warning {
         Warning::PowerSaver => WarningWords {
-            title: gettextrs::gettext("Power Saver mode is on"),
-            subtitle: gettextrs::gettext(
+            title: gettext("Power Saver mode is on"),
+            subtitle: gettext(
                 "Clocks are held down, so the load is lighter than usual. Switch to Balanced or Performance in the system menu.",
             ),
         },
         Warning::OnBattery => WarningWords {
-            title: gettextrs::gettext("The laptop runs on battery"),
-            subtitle: gettextrs::gettext(
+            title: gettext("The laptop runs on battery"),
+            subtitle: gettext(
                 "Laptops limit power on battery, so the result is not a fair one. Plug it in to test at full power.",
             ),
         },
         Warning::Busy { share } => WarningWords {
-            title: gettextrs::gettext("Something else is using the processor"),
+            title: gettext("Something else is using the processor"),
             subtitle: gettext_f(
                 // xgettext:no-c-format
                 // Translators: {share} is a whole number of percent, as in "38 %".
@@ -53,7 +56,7 @@ pub(crate) fn warning(warning: &Warning) -> WarningWords {
             ),
         },
         Warning::LittleMemory { free, total } => WarningWords {
-            title: gettextrs::gettext("Little memory is free"),
+            title: gettext("Little memory is free"),
             subtitle: gettext_f(
                 // Translators: {free} and {total} are sizes, as in "3.1 GiB" and "64.0 GiB".
                 "Only {free} of {total} is free, so the memory test can cover only a small part of the memory.",
@@ -64,10 +67,8 @@ pub(crate) fn warning(warning: &Warning) -> WarningWords {
             ),
         },
         Warning::AlreadyRunning => WarningWords {
-            title: gettextrs::gettext("A test is already running"),
-            subtitle: gettextrs::gettext(
-                "Only one test or sequence runs at a time. Stop it first.",
-            ),
+            title: gettext("A test is already running"),
+            subtitle: gettext("Only one test or sequence runs at a time. Stop it first."),
         },
     }
 }
@@ -75,9 +76,9 @@ pub(crate) fn warning(warning: &Warning) -> WarningWords {
 /// The description of the group "Before You Start" (ui.md 1171 to 1173).
 pub(crate) fn before_description(running: bool) -> String {
     if running {
-        gettextrs::gettext("Stop the running test first.")
+        gettext("Stop the running test first.")
     } else {
-        gettextrs::gettext("These may spoil the result. The test still starts if you want it to.")
+        gettext("These may spoil the result. The test still starts if you want it to.")
     }
 }
 
@@ -85,7 +86,7 @@ pub(crate) fn before_description(running: bool) -> String {
 /// otherwise "Start “{name}”?" (ui.md 345).
 pub(crate) fn start_heading(quick_check: bool, name: &str) -> String {
     if quick_check {
-        gettextrs::gettext("Start the Quick Check?")
+        gettext("Start the Quick Check?")
     } else {
         gettext_f(
             // Translators: the heading of the alert before a start; {name} is a sequence's name.
@@ -98,15 +99,15 @@ pub(crate) fn start_heading(quick_check: bool, name: &str) -> String {
 /// The body of the alert "Start with warnings", above the list of the warnings' titles.
 pub(crate) fn start_body(running: bool) -> String {
     if running {
-        gettextrs::gettext("Stop the running test first.")
+        gettext("Stop the running test first.")
     } else {
-        gettextrs::gettext("Something may spoil the result:")
+        gettext("Something may spoil the result:")
     }
 }
 
 /// The toast when a start finds a test already running (ui.md 1143).
 pub(crate) fn already_running() -> String {
-    gettextrs::gettext("A test is already running")
+    gettext("A test is already running")
 }
 
 /// A share from 0 to 1 as whole percent, in the language's digits.

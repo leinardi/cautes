@@ -20,7 +20,7 @@ use std::time::Duration;
 
 use jiff::{Timestamp, ZonedDateTime, civil::Weekday};
 
-use crate::i18n::{gettext_f, ngettext_f};
+use crate::i18n::{gettext_f, ngettext_f, pgettext};
 
 /// What stands for a value the machine or the record does not have.
 pub(crate) const MISSING: &str = "—";
@@ -74,14 +74,14 @@ impl TemperatureUnit {
 /// The decimal separator of the language.
 fn decimal_separator() -> String {
     // Translators: the decimal separator, as in "73.5 °C"; "," in many languages.
-    gettextrs::pgettext("decimal separator", ".")
+    pgettext("decimal separator", ".")
 }
 
 /// The separator between groups of three digits of the language (rule 2).
 fn grouping_separator() -> String {
     // Translators: the separator between groups of three digits, as in "1,200 RPM"; "." or a
     // narrow space in many languages.
-    gettextrs::pgettext("digit grouping", ",")
+    pgettext("digit grouping", ",")
 }
 
 /// `value` with the digits grouped by three (rule 2).
@@ -295,31 +295,31 @@ pub(crate) fn absolute_date(at: Timestamp, zone: &jiff::tz::TimeZone) -> String 
 /// The abbreviated name of a day of the week.
 fn weekday(day: Weekday) -> String {
     match day {
-        Weekday::Monday => gettextrs::pgettext("weekday", "Mon"),
-        Weekday::Tuesday => gettextrs::pgettext("weekday", "Tue"),
-        Weekday::Wednesday => gettextrs::pgettext("weekday", "Wed"),
-        Weekday::Thursday => gettextrs::pgettext("weekday", "Thu"),
-        Weekday::Friday => gettextrs::pgettext("weekday", "Fri"),
-        Weekday::Saturday => gettextrs::pgettext("weekday", "Sat"),
-        Weekday::Sunday => gettextrs::pgettext("weekday", "Sun"),
+        Weekday::Monday => pgettext("weekday", "Mon"),
+        Weekday::Tuesday => pgettext("weekday", "Tue"),
+        Weekday::Wednesday => pgettext("weekday", "Wed"),
+        Weekday::Thursday => pgettext("weekday", "Thu"),
+        Weekday::Friday => pgettext("weekday", "Fri"),
+        Weekday::Saturday => pgettext("weekday", "Sat"),
+        Weekday::Sunday => pgettext("weekday", "Sun"),
     }
 }
 
 /// The abbreviated name of a month, from 1 to 12 as jiff counts them; any other number is December.
 fn month(number: i8) -> String {
     match number {
-        1 => gettextrs::pgettext("month", "Jan"),
-        2 => gettextrs::pgettext("month", "Feb"),
-        3 => gettextrs::pgettext("month", "Mar"),
-        4 => gettextrs::pgettext("month", "Apr"),
-        5 => gettextrs::pgettext("month", "May"),
-        6 => gettextrs::pgettext("month", "Jun"),
-        7 => gettextrs::pgettext("month", "Jul"),
-        8 => gettextrs::pgettext("month", "Aug"),
-        9 => gettextrs::pgettext("month", "Sep"),
-        10 => gettextrs::pgettext("month", "Oct"),
-        11 => gettextrs::pgettext("month", "Nov"),
-        _ => gettextrs::pgettext("month", "Dec"),
+        1 => pgettext("month", "Jan"),
+        2 => pgettext("month", "Feb"),
+        3 => pgettext("month", "Mar"),
+        4 => pgettext("month", "Apr"),
+        5 => pgettext("month", "May"),
+        6 => pgettext("month", "Jun"),
+        7 => pgettext("month", "Jul"),
+        8 => pgettext("month", "Aug"),
+        9 => pgettext("month", "Sep"),
+        10 => pgettext("month", "Oct"),
+        11 => pgettext("month", "Nov"),
+        _ => pgettext("month", "Dec"),
     }
 }
 

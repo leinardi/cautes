@@ -22,7 +22,7 @@ use engine::{state::Phase, test::Kind};
 
 use super::{Glyph, Tone};
 use crate::{
-    i18n::{gettext_f, ngettext_f},
+    i18n::{gettext, gettext_f, ngettext_f, pgettext},
     words::format,
 };
 
@@ -154,10 +154,10 @@ impl Status {
     /// The pill's word.
     pub(crate) fn pill(&self) -> String {
         match self {
-            Self::Preparing { .. } => gettextrs::gettext("Preparing"),
-            Self::Stopping => gettextrs::gettext("Stopping"),
-            Self::Failing { .. } => gettextrs::gettext("Failed · Still Testing"),
-            Self::Cooling { .. } | Self::Running => gettextrs::gettext("Running"),
+            Self::Preparing { .. } => gettext("Preparing"),
+            Self::Stopping => gettext("Stopping"),
+            Self::Failing { .. } => gettext("Failed · Still Testing"),
+            Self::Cooling { .. } | Self::Running => gettext("Running"),
         }
     }
 
@@ -182,14 +182,14 @@ impl Status {
                     ("taken", &format::size(*taken)),
                 ],
             ),
-            Self::Stopping => gettextrs::gettext(
-                "Stopping the workers and returning the memory. This takes a few seconds.",
-            ),
+            Self::Stopping => {
+                gettext("Stopping the workers and returning the memory. This takes a few seconds.")
+            }
             Self::Failing { tally, kind } => goes_on(*tally, *kind),
             Self::Cooling { elapsed } if *elapsed < COOLING_LOADING => {
-                gettextrs::gettext("Loading every logical CPU.")
+                gettext("Loading every logical CPU.")
             }
-            Self::Cooling { .. } => gettextrs::gettext(
+            Self::Cooling { .. } => gettext(
                 "Waiting for the temperatures to settle. The slowest sensor is still rising. No errors so far.",
             ),
             Self::Running => no_errors(),
@@ -199,7 +199,7 @@ impl Status {
 
 /// "No errors so far."
 pub(crate) fn no_errors() -> String {
-    gettextrs::gettext("No errors so far.")
+    gettext("No errors so far.")
 }
 
 /// The "goes on" sentence of a run that has found an error and goes on (ui.md 1670 to 1677):
@@ -207,16 +207,16 @@ pub(crate) fn no_errors() -> String {
 pub(crate) fn goes_on(tally: Tally, kind: Kind) -> String {
     let parts = tally
         .parts(tally.on_cores())
-        .join(&gettextrs::pgettext("joins parts", ", "));
+        .join(&pgettext("joins parts", ", "));
     let tail = match kind {
-        Kind::Memory => gettextrs::gettext(
-            "the test goes on through its pattern tests and rounds, to count every error.",
-        ),
-        Kind::ProcessorAndMemory => gettextrs::gettext(
-            "the test goes on, to find every failing core and every memory error.",
-        ),
+        Kind::Memory => {
+            gettext("the test goes on through its pattern tests and rounds, to count every error.")
+        }
+        Kind::ProcessorAndMemory => {
+            gettext("the test goes on, to find every failing core and every memory error.")
+        }
         Kind::AllCores | Kind::CoreByCore | Kind::ProcessorDiagnostic | Kind::Cooling => {
-            gettextrs::gettext("the test goes on to find every failing core.")
+            gettext("the test goes on to find every failing core.")
         }
     };
     capitalised(&gettext_f(
@@ -231,7 +231,7 @@ pub(crate) fn goes_on(tally: Tally, kind: Kind) -> String {
 pub(super) fn failure_parts(tally: Tally, processor: Option<String>) -> String {
     tally
         .parts(processor)
-        .join(&gettextrs::pgettext("joins parts of a verdict", "; "))
+        .join(&pgettext("joins parts of a verdict", "; "))
 }
 
 /// `text` with its first letter in upper case.
@@ -298,7 +298,7 @@ pub(crate) fn remaining(position: Option<Position>, remaining: Remaining) -> Str
             "{left} left",
             &[("left", &format::duration(left))],
         ),
-        Remaining::UntilStopped => gettextrs::gettext("Runs until stopped"),
+        Remaining::UntilStopped => gettext("Runs until stopped"),
         Remaining::Cooling { maximum } => gettext_f(
             // Translators: {maximum} is a number of minutes.
             "Ends when settled, at most {maximum} min",
@@ -394,7 +394,7 @@ pub(crate) fn banner(title: &str, elapsed: Duration, errors: u64) -> String {
 
 /// The banner's button.
 pub(crate) fn banner_show() -> String {
-    gettextrs::gettext("Show")
+    gettext("Show")
 }
 
 /// The words of the alert "Stop the Test?" (ui.md 341, 1681 to 1683).
@@ -413,12 +413,12 @@ pub(crate) struct StopAlert {
 /// The alert "Stop the Test?".
 pub(crate) fn stop_alert() -> StopAlert {
     StopAlert {
-        heading: gettextrs::gettext("Stop the Test?"),
-        body: gettextrs::gettext(
+        heading: gettext("Stop the Test?"),
+        body: gettext(
             "The run ends as stopped, which is not a pass, even without errors. Stopping takes a few seconds.",
         ),
-        keep: gettextrs::gettext("Keep Testing"),
-        stop: gettextrs::gettext("Stop"),
+        keep: gettext("Keep Testing"),
+        stop: gettext("Stop"),
     }
 }
 

@@ -21,7 +21,7 @@ use std::time::Duration;
 
 use engine::{cooling::Limit, driver::ramtest::Reread, record::Privacy};
 
-use crate::i18n::{gettext_f, ngettext_f};
+use crate::i18n::{gettext, gettext_f, ngettext_f, pgettext};
 
 /// The indentation of a block's lines.
 const INDENT: &str = "  ";
@@ -274,7 +274,7 @@ pub(crate) fn when(started: &str, ran: Duration, host: Option<&str>) -> String {
 
 /// The heading of the steps.
 pub(crate) fn test_heading() -> String {
-    gettextrs::gettext("Test")
+    gettext("Test")
 }
 
 /// A step's line: "Core by Core: 2 rounds, 3 min per core, …", numbered in a run of several steps
@@ -310,33 +310,33 @@ pub(crate) fn skipped_step(line: &str) -> String {
 
 /// The heading of the errors.
 pub(crate) fn errors_heading() -> String {
-    gettextrs::gettext("Errors")
+    gettext("Errors")
 }
 
 /// The labels of a memory error's details: "Address", "Expected", "Read", "Bits differ", "Second
 /// read".
 pub(crate) fn memory_labels() -> [String; 5] {
     [
-        gettextrs::gettext("Address"),
-        gettextrs::gettext("Expected"),
-        gettextrs::gettext("Read"),
-        gettextrs::gettext("Bits differ"),
-        gettextrs::gettext("Second read"),
+        gettext("Address"),
+        gettext("Expected"),
+        gettext("Read"),
+        gettext("Bits differ"),
+        gettext("Second read"),
     ]
 }
 
 /// What the second read found, in the shared text.
 pub(crate) fn second_read(reread: Reread) -> String {
     match reread {
-        Reread::Correct => gettextrs::gettext("correct"),
-        Reread::Same => gettextrs::gettext("wrong again"),
-        Reread::Other => gettextrs::gettext("wrong again, with another value"),
+        Reread::Correct => gettext("correct"),
+        Reread::Same => gettext("wrong again"),
+        Reread::Other => gettext("wrong again, with another value"),
     }
 }
 
 /// The heading of the cooling result.
 pub(crate) fn cooling_heading() -> String {
-    gettextrs::gettext("Cooling")
+    gettext("Cooling")
 }
 
 /// The cooling result's line: "Limited by temperature (inferred). Sustained 3.70 GHz, highest
@@ -349,9 +349,9 @@ pub(crate) fn cooling_line(
     not_settled: Option<Duration>,
 ) -> String {
     let limit = match limit {
-        Limit::Temperature => gettextrs::gettext("temperature"),
-        Limit::Power => gettextrs::gettext("power"),
-        Limit::Clock => gettextrs::gettext("clock"),
+        Limit::Temperature => gettext("temperature"),
+        Limit::Power => gettext("power"),
+        Limit::Clock => gettext("clock"),
     };
     let mut line = if inferred {
         gettext_f("Limited by {limit} (inferred).", &[("limit", &limit)])
@@ -383,21 +383,36 @@ pub(crate) fn cooling_line(
 
 /// The heading of the machine.
 pub(crate) fn machine_heading() -> String {
-    gettextrs::gettext("Machine")
+    gettext("Machine")
 }
 
 /// The processor's line: "AMD Ryzen 9 5950X 16-Core Processor (1 package, 16 cores, 32 threads)".
 pub(crate) fn processor_line(name: &str, packages: usize, cores: usize, threads: usize) -> String {
-    let count = |singular: &str, plural: &str, n: usize| {
-        ngettext_f(singular, plural, n as u64, &[("n", &n.to_string())])
-    };
+    let packages = ngettext_f(
+        "{n} package",
+        "{n} packages",
+        packages as u64,
+        &[("n", &packages.to_string())],
+    );
+    let cores = ngettext_f(
+        "{n} core",
+        "{n} cores",
+        cores as u64,
+        &[("n", &cores.to_string())],
+    );
+    let threads = ngettext_f(
+        "{n} thread",
+        "{n} threads",
+        threads as u64,
+        &[("n", &threads.to_string())],
+    );
     gettext_f(
         "{name} ({packages}, {cores}, {threads})",
         &[
             ("name", name),
-            ("packages", &count("{n} package", "{n} packages", packages)),
-            ("cores", &count("{n} core", "{n} cores", cores)),
-            ("threads", &count("{n} thread", "{n} threads", threads)),
+            ("packages", &packages),
+            ("cores", &cores),
+            ("threads", &threads),
         ],
     )
 }
@@ -424,7 +439,7 @@ pub(crate) fn board_line(board: Option<&str>, firmware: &[String]) -> String {
             "firmware {firmware}",
             &[(
                 "firmware",
-                &firmware.join(&gettextrs::pgettext("joins parts of the firmware", ", ")),
+                &firmware.join(&pgettext("joins parts of the firmware", ", ")),
             )],
         )
     });
@@ -441,7 +456,7 @@ pub(crate) fn board_line(board: Option<&str>, firmware: &[String]) -> String {
 
 /// The heading of the sensors.
 pub(crate) fn sensors_heading() -> String {
-    gettextrs::gettext("Sensors during the run (min / avg / max)")
+    gettext("Sensors during the run (min / avg / max)")
 }
 
 /// A sensor's values: "51.9 °C / 72.0 °C / 73.8 °C".
@@ -463,19 +478,19 @@ pub(crate) fn dialog_title(title: &str) -> String {
 
 /// The paragraph at the top of the share dialog.
 pub(crate) fn paragraph() -> String {
-    gettextrs::gettext(
+    gettext(
         "Text that reads well when pasted into a forum or a support request. No serial numbers and no host name unless you add them.",
     )
 }
 
 /// The subtitle of "Include the Host Name" for a run that kept none.
 pub(crate) fn no_host_name() -> String {
-    gettextrs::gettext("Not recorded for this run")
+    gettext("Not recorded for this run")
 }
 
 /// The toast after "Copy Text".
 pub(crate) fn copied() -> String {
-    gettextrs::gettext("Result copied as text")
+    gettext("Result copied as text")
 }
 
 /// The toast after "Save as JSON…": "Saved as cautes-result-2026-11-30.json".
@@ -485,12 +500,12 @@ pub(crate) fn saved(file: &str) -> String {
 
 /// The name of the file chooser's filter.
 pub(crate) fn json_filter() -> String {
-    gettextrs::gettext("JSON files")
+    gettext("JSON files")
 }
 
 /// The toast when the JSON file could not be written.
 pub(crate) fn not_saved() -> String {
-    gettextrs::gettext("The result could not be saved.")
+    gettext("The result could not be saved.")
 }
 
 /// The name "Save as JSON…" suggests, with the run's local start date in `zone`, like every other
@@ -507,7 +522,7 @@ pub(crate) fn file_name(started_unix_ms: u64, zone: &jiff::tz::TimeZone) -> Stri
 
 /// The tooltip of "Share…" on the Test view's verdict card while the run's record is not saved.
 pub(crate) fn not_saved_yet() -> String {
-    gettextrs::gettext("The result can be shared once its record is saved.")
+    gettext("The result can be shared once its record is saved.")
 }
 
 #[cfg(test)]

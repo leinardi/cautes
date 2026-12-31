@@ -30,6 +30,7 @@ use jiff::tz::TimeZone;
 use crate::{
     application::Application,
     config,
+    i18n::gettext,
     retest::Offer,
     run::{Notes, Past},
     run_view_model::{self, FinishedInput},
@@ -303,8 +304,8 @@ impl ResultPage {
         let alert =
             adw::AlertDialog::new(Some(&words::delete_heading()), Some(&words::delete_body()));
         alert.add_responses(&[
-            ("cancel", &gettextrs::gettext("Cancel")),
-            ("delete", &gettextrs::gettext("Delete")),
+            ("cancel", &gettext("Cancel")),
+            ("delete", &gettext("Delete")),
         ]);
         alert.set_response_appearance("delete", adw::ResponseAppearance::Destructive);
         alert.set_default_response(Some("cancel"));

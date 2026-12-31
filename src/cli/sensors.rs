@@ -34,6 +34,7 @@ use machine::{
 
 use super::{Command, status};
 use crate::{
+    i18n,
     paths::{self, Paths},
     run_view_model::map::MapFrame,
     sensor_feed::SensorFeed,
@@ -89,11 +90,11 @@ pub(crate) fn run(args: &[String]) -> u8 {
     let mut feed = SensorFeed::new();
     feed.set_pair(settings.derived());
     let shown = |feed: &SensorFeed| {
-        let view = view_of(&snapshot, &map, feed, &settings, unit, options.all);
+        let view = || view_of(&snapshot, &map, feed, &settings, unit, options.all);
         if options.json {
-            json(&view, current_sensors(&snapshot, feed), feed).to_string()
+            json_of(view, current_sensors(&snapshot, feed), feed).to_string()
         } else {
-            text(&view, feed.since().is_some())
+            text(&view(), feed.since().is_some())
         }
     };
     if !options.watch {
@@ -305,10 +306,20 @@ fn channel_of<'sensors>(
     found.next().is_none().then_some(first).flatten()
 }
 
+/// What `--json` prints of the view that `view` makes: in English, whatever the locale, so that a
+/// script reads the same words everywhere.
+fn json_of(
+    view: impl FnOnce() -> SensorsView,
+    sensors: &Sensors,
+    feed: &SensorFeed,
+) -> serde_json::Value {
+    i18n::in_english(|| json(&view(), sensors, feed))
+}
+
 /// `view` as JSON: `{"format": 1, "groups": [...]}`, each row with its sensor, its kind, its raw
 /// value now (millidegrees, RPM, millivolts, milliamperes, microwatts as the kernel gives them) and
 /// its statistics in the same unit, and the words the text shows.
-pub(crate) fn json(view: &SensorsView, sensors: &Sensors, feed: &SensorFeed) -> serde_json::Value {
+fn json(view: &SensorsView, sensors: &Sensors, feed: &SensorFeed) -> serde_json::Value {
     let row_json = |row: &RowView| {
         let id = row.target.as_ref().map(sensor_settings::Target::id);
         let channel = id.and_then(|id| channel_of(sensors, id));
@@ -355,7 +366,10 @@ pub(crate) fn json(view: &SensorsView, sensors: &Sensors, feed: &SensorFeed) -> 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::demo::{Machine, feed as demo_feed};
+    use crate::{
+        demo::{Machine, feed as demo_feed},
+        i18n::fake,
+    };
 
     fn strings(args: &[&str]) -> Vec<String> {
         args.iter().map(|arg| (*arg).to_owned()).collect()
@@ -458,6 +472,33 @@ mod tests {
                     );
                 }
             }
+        }
+    }
+
+    /// Under a translation the text is translated, and the JSON holds the English words.
+    #[test]
+    fn the_json_is_in_english_whatever_the_language() {
+        for machine in Machine::ALL {
+            let snapshot = machine.snapshot();
+            let map = MapFrame::new(&snapshot);
+            let settings = SensorSettings::default();
+            let mut feed = SensorFeed::new();
+            demo_feed::fill(&mut feed, &demo_feed::IdleSamples::new(&snapshot));
+            let view = || {
+                view_of(
+                    &snapshot,
+                    &map,
+                    &feed,
+                    &settings,
+                    TemperatureUnit::Celsius,
+                    true,
+                )
+            };
+            let printed = || json_of(view, current_sensors(&snapshot, &feed), &feed).to_string();
+            let english = printed();
+            let (shown, translated) = fake::translated(|| (text(&view(), true), printed()));
+            assert!(fake::is_translated(&shown), "{machine:?}: {shown}");
+            assert_eq!(translated, english, "{machine:?}");
         }
     }
 }

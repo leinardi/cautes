@@ -16,7 +16,7 @@
 //! The words of the Hardware view (ui.md, "Hardware view") and the text "Copy as Text" copies.
 
 use crate::{
-    i18n::{gettext_f, ngettext_f},
+    i18n::{gettext, gettext_f, ngettext_f},
     words::format,
 };
 
@@ -38,22 +38,22 @@ pub(crate) enum Heading {
 /// The title of a group.
 pub(crate) fn heading(heading: Heading) -> String {
     match heading {
-        Heading::Processor => gettextrs::gettext("Processor"),
-        Heading::InstructionSets => gettextrs::gettext("Instruction Sets"),
-        Heading::Memory => gettextrs::gettext("Memory"),
-        Heading::Modules => gettextrs::gettext("Modules"),
-        Heading::Machine => gettextrs::gettext("Machine"),
+        Heading::Processor => gettext("Processor"),
+        Heading::InstructionSets => gettext("Instruction Sets"),
+        Heading::Memory => gettext("Memory"),
+        Heading::Modules => gettext("Modules"),
+        Heading::Machine => gettext("Machine"),
     }
 }
 
 /// The description of "Instruction Sets".
 pub(crate) fn instruction_sets_description() -> String {
-    gettextrs::gettext("The few that matter to the tests. All of them are in the copied text.")
+    gettext("The few that matter to the tests. All of them are in the copied text.")
 }
 
 /// The description of "Modules".
 pub(crate) fn modules_description() -> String {
-    gettextrs::gettext(
+    gettext(
         "What each module declares (SPD) is what it offers, not what the machine uses: of the settings in use only the speed is known.",
     )
 }
@@ -130,38 +130,38 @@ pub(crate) enum Label {
 /// The text of a row's label.
 pub(crate) fn label(label: Label) -> String {
     match label {
-        Label::Name => gettextrs::gettext("Name"),
-        Label::VendorAndModel => gettextrs::gettext("Vendor and model"),
-        Label::PackagesCoresThreads => gettextrs::gettext("Packages, cores and threads"),
-        Label::KindsOfCores => gettextrs::gettext("Kinds of cores"),
-        Label::ClockRange => gettextrs::gettext("Clock range"),
-        Label::Ranking => gettextrs::gettext("Preference ranking of the cores"),
-        Label::Microcode => gettextrs::gettext("Microcode"),
-        Label::DriverAndMode => gettextrs::gettext("Frequency driver and power mode"),
-        Label::PowerLimits => gettextrs::gettext("Configured power limits"),
-        Label::TestVariant => gettextrs::gettext("Test variant on this processor"),
-        Label::Total => gettextrs::gettext("Total"),
-        Label::Available => gettextrs::gettext("Available"),
-        Label::Swap => gettextrs::gettext("Swap"),
-        Label::ReportsErrors => gettextrs::gettext("Reports memory errors to the system"),
-        Label::FormFactor => gettextrs::gettext("Form factor"),
-        Label::ConfiguredSpeed => gettextrs::gettext("Configured speed"),
-        Label::Manufacturer => gettextrs::gettext("Manufacturer"),
-        Label::PartNumber => gettextrs::gettext("Part number"),
-        Label::Rank => gettextrs::gettext("Rank"),
-        Label::Temperature => gettextrs::gettext("Temperature"),
-        Label::SerialNumber => gettextrs::gettext("Serial number"),
-        Label::MemoryChips => gettextrs::gettext("Memory chips"),
-        Label::Made => gettextrs::gettext("Made"),
-        Label::PerformanceProfiles => gettextrs::gettext("Performance profiles (XMP, EXPO)"),
-        Label::Vendor => gettextrs::gettext("Vendor"),
-        Label::Product => gettextrs::gettext("Product"),
-        Label::Board => gettextrs::gettext("Board"),
-        Label::Firmware => gettextrs::gettext("Firmware"),
-        Label::System => gettextrs::gettext("System"),
-        Label::Graphics => gettextrs::gettext("Graphics"),
-        Label::Drives => gettextrs::gettext("Drives"),
-        Label::Versions => gettextrs::gettext("Versions"),
+        Label::Name => gettext("Name"),
+        Label::VendorAndModel => gettext("Vendor and model"),
+        Label::PackagesCoresThreads => gettext("Packages, cores and threads"),
+        Label::KindsOfCores => gettext("Kinds of cores"),
+        Label::ClockRange => gettext("Clock range"),
+        Label::Ranking => gettext("Preference ranking of the cores"),
+        Label::Microcode => gettext("Microcode"),
+        Label::DriverAndMode => gettext("Frequency driver and power mode"),
+        Label::PowerLimits => gettext("Configured power limits"),
+        Label::TestVariant => gettext("Test variant on this processor"),
+        Label::Total => gettext("Total"),
+        Label::Available => gettext("Available"),
+        Label::Swap => gettext("Swap"),
+        Label::ReportsErrors => gettext("Reports memory errors to the system"),
+        Label::FormFactor => gettext("Form factor"),
+        Label::ConfiguredSpeed => gettext("Configured speed"),
+        Label::Manufacturer => gettext("Manufacturer"),
+        Label::PartNumber => gettext("Part number"),
+        Label::Rank => gettext("Rank"),
+        Label::Temperature => gettext("Temperature"),
+        Label::SerialNumber => gettext("Serial number"),
+        Label::MemoryChips => gettext("Memory chips"),
+        Label::Made => gettext("Made"),
+        Label::PerformanceProfiles => gettext("Performance profiles (XMP, EXPO)"),
+        Label::Vendor => gettext("Vendor"),
+        Label::Product => gettext("Product"),
+        Label::Board => gettext("Board"),
+        Label::Firmware => gettext("Firmware"),
+        Label::System => gettext("System"),
+        Label::Graphics => gettext("Graphics"),
+        Label::Drives => gettext("Drives"),
+        Label::Versions => gettext("Versions"),
     }
 }
 
@@ -189,14 +189,14 @@ pub(crate) enum Missing {
 /// The phrase of a value that cannot be read.
 pub(crate) fn missing(missing: Missing) -> String {
     match missing {
-        Missing::VirtualNotExposed => gettextrs::gettext("Not exposed in this virtual machine"),
-        Missing::VirtualNotAvailable => gettextrs::gettext("Not available in this virtual machine"),
-        Missing::NotExposed => gettextrs::gettext("Not exposed by the system"),
-        Missing::AmdLimits => gettextrs::gettext("Not readable on AMD processors"),
-        Missing::NotRanked => gettextrs::gettext("The system does not rank these cores"),
-        Missing::NotDescribed => gettextrs::gettext("Not described by the firmware"),
-        Missing::NoModuleSensor => gettextrs::gettext("This module has no sensor"),
-        Missing::NoProfiles => gettextrs::gettext("None on this module"),
+        Missing::VirtualNotExposed => gettext("Not exposed in this virtual machine"),
+        Missing::VirtualNotAvailable => gettext("Not available in this virtual machine"),
+        Missing::NotExposed => gettext("Not exposed by the system"),
+        Missing::AmdLimits => gettext("Not readable on AMD processors"),
+        Missing::NotRanked => gettext("The system does not rank these cores"),
+        Missing::NotDescribed => gettext("Not described by the firmware"),
+        Missing::NoModuleSensor => gettext("This module has no sensor"),
+        Missing::NoProfiles => gettext("None on this module"),
     }
 }
 
@@ -267,50 +267,57 @@ pub(crate) fn packages_cores_threads(packages: u64, cores: u64, threads: u64) ->
 
 /// "One kind of core".
 pub(crate) fn one_kind() -> String {
-    gettextrs::gettext("One kind of core")
+    gettext("One kind of core")
 }
 
 /// "6 performance cores (2 threads each), 8 efficiency cores": `threads` is the threads of each
 /// core of a kind where they have more than one.
 pub(crate) fn two_kinds(performance: (u64, u64), efficiency: (u64, u64)) -> String {
-    let kind = |(cores, threads): (u64, u64), one: &str, many: &str, threaded: &str| {
-        if threads > 1 {
-            gettext_f(
-                threaded,
-                &[
-                    ("count", &cores.to_string()),
-                    ("threads", &threads.to_string()),
-                ],
-            )
-        } else {
-            ngettext_f(one, many, cores, &[("count", &cores.to_string())])
-        }
-    };
     gettext_f(
         // Translators: the kinds of cores, as in "6 performance cores (2 threads each), 8
         // efficiency cores".
         "{performance}, {efficiency}",
         &[
-            (
-                "performance",
-                &kind(
-                    performance,
-                    "{count} performance core",
-                    "{count} performance cores",
-                    "{count} performance cores ({threads} threads each)",
-                ),
-            ),
-            (
-                "efficiency",
-                &kind(
-                    efficiency,
-                    "{count} efficiency core",
-                    "{count} efficiency cores",
-                    "{count} efficiency cores ({threads} threads each)",
-                ),
-            ),
+            ("performance", &performance_cores(performance)),
+            ("efficiency", &efficiency_cores(efficiency)),
         ],
     )
+}
+
+/// "6 performance cores (2 threads each)", of the cores and the threads of each.
+fn performance_cores((cores, threads): (u64, u64)) -> String {
+    let count = cores.to_string();
+    if threads > 1 {
+        gettext_f(
+            "{count} performance cores ({threads} threads each)",
+            &[("count", &count), ("threads", &threads.to_string())],
+        )
+    } else {
+        ngettext_f(
+            "{count} performance core",
+            "{count} performance cores",
+            cores,
+            &[("count", &count)],
+        )
+    }
+}
+
+/// "8 efficiency cores", of the cores and the threads of each.
+fn efficiency_cores((cores, threads): (u64, u64)) -> String {
+    let count = cores.to_string();
+    if threads > 1 {
+        gettext_f(
+            "{count} efficiency cores ({threads} threads each)",
+            &[("count", &count), ("threads", &threads.to_string())],
+        )
+    } else {
+        ngettext_f(
+            "{count} efficiency core",
+            "{count} efficiency cores",
+            cores,
+            &[("count", &count)],
+        )
+    }
 }
 
 /// The kind of core a clock range is of.
@@ -327,9 +334,9 @@ pub(crate) enum ClockKind {
 /// "Clock range, all cores".
 pub(crate) fn clock_range_label(kind: ClockKind) -> String {
     match kind {
-        ClockKind::All => gettextrs::gettext("Clock range, all cores"),
-        ClockKind::Performance => gettextrs::gettext("Clock range, performance cores"),
-        ClockKind::Efficiency => gettextrs::gettext("Clock range, efficiency cores"),
+        ClockKind::All => gettext("Clock range, all cores"),
+        ClockKind::Performance => gettext("Clock range, performance cores"),
+        ClockKind::Efficiency => gettext("Clock range, efficiency cores"),
     }
 }
 
@@ -478,9 +485,9 @@ pub(crate) fn test_variant(build: &str, diagnostic: bool) -> String {
 /// "Available" or "Not on this processor", the subtitle of an instruction set.
 pub(crate) fn instruction_set(available: bool) -> String {
     if available {
-        gettextrs::gettext("Available")
+        gettext("Available")
     } else {
-        gettextrs::gettext("Not on this processor")
+        gettext("Not on this processor")
     }
 }
 
@@ -496,7 +503,7 @@ pub(crate) fn all_features(count: u64) -> String {
 
 /// "Vulnerability Mitigations".
 pub(crate) fn mitigations() -> String {
-    gettextrs::gettext("Vulnerability Mitigations")
+    gettext("Vulnerability Mitigations")
 }
 
 /// "Mitigated: 10 · Not affected: 9 · Vulnerable: 0".
@@ -517,23 +524,23 @@ pub(crate) fn vulnerability(name: &str) -> String {
     match name {
         "spectre_v1" => "Spectre v1".to_owned(),
         "spectre_v2" => "Spectre v2".to_owned(),
-        "spec_store_bypass" => gettextrs::gettext("Speculative store bypass"),
+        "spec_store_bypass" => gettext("Speculative store bypass"),
         "meltdown" => "Meltdown".to_owned(),
         "mds" => "MDS".to_owned(),
         "l1tf" => "L1TF".to_owned(),
-        "tsx_async_abort" => gettextrs::gettext("TSX asynchronous abort"),
-        "itlb_multihit" => gettextrs::gettext("iTLB multihit"),
+        "tsx_async_abort" => gettext("TSX asynchronous abort"),
+        "itlb_multihit" => gettext("iTLB multihit"),
         "srbds" => "SRBDS".to_owned(),
-        "mmio_stale_data" => gettextrs::gettext("MMIO stale data"),
+        "mmio_stale_data" => gettext("MMIO stale data"),
         "retbleed" => "Retbleed".to_owned(),
-        "spec_rstack_overflow" => gettextrs::gettext("Speculative return stack overflow"),
-        "gather_data_sampling" => gettextrs::gettext("Gather data sampling"),
-        "reg_file_data_sampling" => gettextrs::gettext("Register file data sampling"),
-        "indirect_target_selection" => gettextrs::gettext("Indirect target selection"),
-        "tsa" => gettextrs::gettext("Transient scheduler attacks"),
+        "spec_rstack_overflow" => gettext("Speculative return stack overflow"),
+        "gather_data_sampling" => gettext("Gather data sampling"),
+        "reg_file_data_sampling" => gettext("Register file data sampling"),
+        "indirect_target_selection" => gettext("Indirect target selection"),
+        "tsa" => gettext("Transient scheduler attacks"),
         "vmscape" => "VMScape".to_owned(),
         "ghostwrite" => "GhostWrite".to_owned(),
-        "old_microcode" => gettextrs::gettext("Old microcode"),
+        "old_microcode" => gettext("Old microcode"),
         // The names of attacks are proper names, the same in every language.
         _ => name.to_owned(),
     }
@@ -549,41 +556,38 @@ pub(crate) fn reports_errors(driver: &str, count: u64) -> String {
 
 /// "No: this machine does not report memory errors to the system".
 pub(crate) fn reports_no_errors() -> String {
-    gettextrs::gettext("No: this machine does not report memory errors to the system")
+    gettext("No: this machine does not report memory errors to the system")
 }
 
 /// "None", a swap of no size.
 pub(crate) fn no_swap() -> String {
-    gettextrs::gettext("None")
+    gettext("None")
 }
 
 /// The card "Structure": its heading, caption and accessible label.
 pub(crate) fn structure() -> (String, String, String) {
     (
-        gettextrs::gettext("Structure"),
-        gettextrs::gettext("Packages, groups of cores sharing a cache, cores and their threads"),
-        gettextrs::gettext("Structure of the processor"),
+        gettext("Structure"),
+        gettext("Packages, groups of cores sharing a cache, cores and their threads"),
+        gettext("Structure of the processor"),
     )
 }
 
 /// The note under the map: with the ranks where the system ranks the cores.
 pub(crate) fn structure_note(ranked: bool) -> String {
     if ranked {
-        gettextrs::gettext(
+        gettext(
             // Translators: ★ and ● are the marks drawn before a core's rank on the map; keep them.
             "★ the best core of its cache group, ● the second best. The numbers are the preference rank, as the system reports it: higher is preferred. Cells are logical CPUs; boxes are cores, grouped by shared cache.",
         )
     } else {
-        gettextrs::gettext("Cells are logical CPUs; boxes are cores, grouped by shared cache.")
+        gettext("Cells are logical CPUs; boxes are cores, grouped by shared cache.")
     }
 }
 
 /// The card "Slots": its heading and accessible label.
 pub(crate) fn slots() -> (String, String) {
-    (
-        gettextrs::gettext("Slots"),
-        gettextrs::gettext("Memory slots"),
-    )
+    (gettext("Slots"), gettext("Memory slots"))
 }
 
 /// "4 of 4 slots filled, from the firmware’s description of the machine".
@@ -602,9 +606,9 @@ pub(crate) fn slots_caption(filled: u64, total: u64) -> String {
 /// The note that replaces the slots and the modules.
 pub(crate) fn no_slots(virtual_machine: bool) -> String {
     if virtual_machine {
-        gettextrs::gettext("The firmware of this virtual machine describes no memory modules.")
+        gettext("The firmware of this virtual machine describes no memory modules.")
     } else {
-        gettextrs::gettext("The firmware of this machine describes no memory modules.")
+        gettext("The firmware of this machine describes no memory modules.")
     }
 }
 
@@ -619,7 +623,7 @@ pub(crate) fn module_size(bytes: u64) -> String {
 
 /// "Empty", a slot without a module.
 pub(crate) fn empty_slot() -> String {
-    gettextrs::gettext("Empty")
+    gettext("Empty")
 }
 
 /// The tooltip of a slot: `DIMM_A1: 16 GiB DDR4` or `DIMM_A1: empty`.
@@ -635,12 +639,12 @@ pub(crate) fn slot_tooltip(name: &str, module: Option<(&str, &str)>) -> String {
 
 /// "Show Serial Numbers".
 pub(crate) fn show_serials() -> String {
-    gettextrs::gettext("Show Serial Numbers")
+    gettext("Show Serial Numbers")
 }
 
 /// "Hidden", a serial number while the switch is off.
 pub(crate) fn hidden_serial() -> String {
-    gettextrs::gettext("Hidden")
+    gettext("Hidden")
 }
 
 /// The title of a module's row: `DIMM_A1 · 16 GiB DDR4`.
@@ -669,9 +673,9 @@ pub(crate) fn configured_speed(mts: u32) -> String {
 /// "Dual rank", "Dual rank, registered".
 pub(crate) fn rank(ranks: u32, registered: bool) -> String {
     let ranks = match ranks {
-        1 => gettextrs::gettext("Single rank"),
-        2 => gettextrs::gettext("Dual rank"),
-        4 => gettextrs::gettext("Quad rank"),
+        1 => gettext("Single rank"),
+        2 => gettext("Dual rank"),
+        4 => gettext("Quad rank"),
         other => ngettext_f(
             "{count} rank",
             "{count} ranks",
@@ -754,7 +758,7 @@ pub(crate) fn profile(grade: &str, timings: &str) -> String {
 /// "Declared by the module (SPD)" and its subtitle where the kernel exposes none.
 pub(crate) fn spd_not_exposed(modules: u64) -> (String, String) {
     (
-        gettextrs::gettext("Declared by the module (SPD)"),
+        gettext("Declared by the module (SPD)"),
         ngettext_f(
             "Not exposed by the kernel for this module",
             "Not exposed by the kernel for these modules",
@@ -816,12 +820,12 @@ pub(crate) fn not_installed(engine: &str) -> String {
 
 /// "Copy as Text".
 pub(crate) fn copy_as_text() -> String {
-    gettextrs::gettext("Copy as Text")
+    gettext("Copy as Text")
 }
 
 /// "Hardware information copied".
 pub(crate) fn copied() -> String {
-    gettextrs::gettext("Hardware information copied")
+    gettext("Hardware information copied")
 }
 
 /// What "Copy as Text" copies: its sections, each a title and its lines.
