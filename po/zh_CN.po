@@ -1,0 +1,6991 @@
+# Simplified Chinese translation for Cautes.
+# Copyright (C) 2026 Roberto Leinardi
+# This file is distributed under the same license as the cautes package.
+# Machine translation; corrections are welcome: https://github.com/leinardi/cautes/issues
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: cautes\n"
+"Report-Msgid-Bugs-To: https://github.com/leinardi/cautes/issues\n"
+"POT-Creation-Date: 2026-12-31 22:55+0100\n"
+"PO-Revision-Date: 2026-12-31 12:00+0100\n"
+"Last-Translator: Machine translation\n"
+"Language-Team: Simplified Chinese\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: data/resources/ui/cooling-card.blp
+msgid "Cooling result"
+msgstr "散热结果"
+
+#. Translators: what the colours and the shapes of the CPU map mean.
+#: data/resources/ui/cpu-chooser.blp data/resources/ui/cpu-map.blp
+msgid "Legend"
+msgstr "图例"
+
+#: data/resources/ui/cpu-chooser.blp data/resources/ui/run-view.blp
+msgid "Done"
+msgstr "完成"
+
+#: data/resources/ui/cpu-map.blp
+msgid "Value shown for each logical CPU"
+msgstr "每个逻辑 CPU 显示的值"
+
+#: data/resources/ui/derived-power-dialog.blp
+#: data/resources/ui/preferences-dialog.blp
+msgid "Derived Power"
+msgstr "推算功率"
+
+#: data/resources/ui/derived-power-dialog.blp
+msgid ""
+"Cautes can’t tell which board sensors belong to the processor’s voltage "
+"regulator, so it never computes power by itself. If you know them, choose a "
+"current and a voltage: Cautes shows their product as power, tagged Derived, "
+"wherever power appears."
+msgstr ""
+"Cautes 无法判断主板上的哪些传感器属于处理器的稳压器，因此从不自行计算功率。如"
+"果您知道，请选择一个电流和一个电压：凡是显示功率的地方，Cautes 都会显示两者的"
+"乘积，并标注“推算”。"
+
+#. Translators: the choice of the sensor of an electric current, in amperes. Not
+#. "present".
+#: data/resources/ui/derived-power-dialog.blp
+msgid "Current"
+msgstr "电流"
+
+#. Translators: the choice of the sensor of an electric voltage.
+#: data/resources/ui/derived-power-dialog.blp
+msgid "Voltage"
+msgstr "电压"
+
+#: data/resources/ui/derived-power-dialog.blp
+msgid "Derived power now"
+msgstr "当前推算功率"
+
+#: data/resources/ui/derived-power-dialog.blp
+msgid ""
+"Check the value against what you expect: a wrong pair still gives a number "
+"that looks plausible."
+msgstr "请将该值与您的预期对照：即使选错了组合，得出的数字看起来也可能合理。"
+
+#: data/resources/ui/derived-power-dialog.blp
+msgid "Turn Off"
+msgstr "关闭"
+
+#: data/resources/ui/derived-power-dialog.blp
+msgid "Use This Pair"
+msgstr "使用此组合"
+
+#. Translators: the errors a test found: a heading, a column and a page of settings.
+#: data/resources/ui/errors-section.blp data/resources/ui/history-view.blp
+#: data/resources/ui/preferences-dialog.blp src/words/cli.rs
+#: src/words/run/cards.rs src/words/run/errors.rs src/words/share.rs
+msgid "Errors"
+msgstr "错误"
+
+#. Translators: the log of what happened in a run.
+#: data/resources/ui/events-section.blp src/words/run/events.rs
+msgid "Events"
+msgstr "事件"
+
+#: data/resources/ui/hardware-view.blp
+msgid "Reading the Hardware"
+msgstr "正在读取硬件信息"
+
+#: data/resources/ui/hardware-view.blp
+msgid "Cautes is reading the processor, the memory modules and the firmware."
+msgstr "Cautes 正在读取处理器、内存模块和固件的信息。"
+
+#: data/resources/ui/hardware-view.blp
+msgid "Reading the hardware"
+msgstr "正在读取硬件信息"
+
+#: data/resources/ui/history-view.blp
+msgid "No Runs Yet"
+msgstr "尚无运行记录"
+
+#: data/resources/ui/history-view.blp
+msgid ""
+"Every test you run is kept here with its full result: errors, graphs, events "
+"and the hardware it ran on."
+msgstr ""
+"您运行的每次测试都会连同完整结果保存在这里：错误、图表、事件以及测试所用的硬"
+"件。"
+
+#. Translators: what a screen reader says of the table of past runs (a noun).
+#: data/resources/ui/history-view.blp
+msgid "Runs"
+msgstr "运行记录"
+
+#. Translators: when a run started.
+#: data/resources/ui/history-view.blp src/words/cli.rs
+msgid "Date"
+msgstr "日期"
+
+#: data/resources/ui/history-view.blp src/words/cli.rs
+msgid "Test or Sequence"
+msgstr "测试或序列"
+
+#. Translators: how long a test runs, or ran.
+#: data/resources/ui/history-view.blp data/resources/ui/setup-page.blp
+#: src/words/cli.rs
+msgid "Duration"
+msgstr "时长"
+
+#. Translators: how a run ended: passed, failed, stopped, aborted or interrupted.
+#: data/resources/ui/history-view.blp data/resources/ui/run-view.blp
+#: src/words/cli.rs
+msgid "Verdict"
+msgstr "结论"
+
+#. Translators: the order of the sorted table.
+#: data/resources/ui/history-view.blp
+msgid "Ascending"
+msgstr "升序"
+
+#: data/resources/ui/history-view.blp
+msgid "Descending"
+msgstr "降序"
+
+#: data/resources/ui/interrupted-card.blp src/words/interrupted.rs
+msgid "The Last Test Did Not Finish"
+msgstr "上次测试没有完成"
+
+#: data/resources/ui/interrupted-card.blp
+msgid "Open Result"
+msgstr "打开结果"
+
+#: data/resources/ui/interrupted-card.blp data/resources/ui/run-view.blp
+msgid "Retest Affected Cores…"
+msgstr "重新测试受影响的核心…"
+
+#. Translators: the button that closes the card about an interrupted run.
+#: data/resources/ui/interrupted-card.blp
+msgid "Dismiss"
+msgstr "忽略"
+
+#: data/resources/ui/memory-card.blp
+msgid "Memory test"
+msgstr "内存测试"
+
+#. Translators: the first page of Preferences.
+#: data/resources/ui/preferences-dialog.blp
+msgid "General"
+msgstr "常规"
+
+#. Translators: the heading of the settings of the units of measurement.
+#: data/resources/ui/preferences-dialog.blp
+msgid "Units"
+msgstr "单位"
+
+#. Translators: the temperature of the processor or of a memory module; in Preferences, its
+#. unit.
+#: data/resources/ui/preferences-dialog.blp src/words/hardware.rs
+#: src/words/run/cards.rs src/words/run/errors.rs src/words/run/graph.rs
+msgid "Temperature"
+msgstr "温度"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "Celsius (°C)"
+msgstr "摄氏度（°C）"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "Fahrenheit (°F)"
+msgstr "华氏度（°F）"
+
+#. Translators: the heading of the settings of what ends a test by itself, to protect the
+#. machine.
+#: data/resources/ui/preferences-dialog.blp
+msgid "Safety Stops"
+msgstr "安全停止"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "A safety stop ends a run as aborted. It is not a hardware fault."
+msgstr "安全停止会以“已中止”结束运行。这不是硬件故障。"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "Checking This Machine"
+msgstr "正在检查这台计算机"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid ""
+"The temperature stop offered depends on the processor’s limit and sensors"
+msgstr "可用的温度停止选项取决于处理器的限值和传感器"
+
+#: data/resources/ui/preferences-dialog.blp src/widgets/test_view.rs
+msgid "Checking this machine"
+msgstr "正在检查这台计算机"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "Stop When a Laptop Switches to Battery"
+msgstr "笔记本电脑改用电池时停止"
+
+#: data/resources/ui/preferences-dialog.blp data/resources/ui/setup-page.blp
+msgid "When an Error Is Found"
+msgstr "发现错误时"
+
+#: data/resources/ui/preferences-dialog.blp data/resources/ui/setup-page.blp
+#: src/words/run/result.rs
+msgid "Continue, to find every failing core"
+msgstr "继续，找出每个出错的核心"
+
+#: data/resources/ui/preferences-dialog.blp data/resources/ui/setup-page.blp
+#: src/words/cli.rs src/words/run/result.rs
+msgid "Stop at the first error"
+msgstr "在第一个错误处停止"
+
+#. Translators: the heading of the settings of running with the window closed. Nothing to do
+#. with a wallpaper.
+#: data/resources/ui/preferences-dialog.blp
+msgid "Background"
+msgstr "后台运行"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "Run in the Background"
+msgstr "在后台运行"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "Notifications"
+msgstr "通知"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "End of a Run"
+msgstr "运行结束"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "With its verdict"
+msgstr "附带其结论"
+
+#. Translators: the notification of the first error of a test.
+#: data/resources/ui/preferences-dialog.blp
+msgid "First Error"
+msgstr "第一个错误"
+
+#. Translators: the notification of a test that ended by itself, to protect the machine.
+#: data/resources/ui/preferences-dialog.blp
+msgid "Safety Stop"
+msgstr "安全停止"
+
+#. Translators: the heading of the settings of what Cautes keeps.
+#: data/resources/ui/preferences-dialog.blp
+msgid "Data"
+msgstr "数据"
+
+#. Translators: the view of the past runs, and the group of its settings.
+#: data/resources/ui/preferences-dialog.blp data/resources/ui/window.blp
+msgid "History"
+msgstr "历史记录"
+
+#. Translators: how long Cautes keeps the past runs.
+#: data/resources/ui/preferences-dialog.blp
+msgid "Keep Runs"
+msgstr "保留运行记录"
+
+#. Translators: a choice of "Keep Runs": never delete one.
+#: data/resources/ui/preferences-dialog.blp
+msgid "Forever"
+msgstr "永久"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "For a year"
+msgstr "一年"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "For 3 months"
+msgstr "3 个月"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "For a month"
+msgstr "一个月"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "Clear History…"
+msgstr "清空历史记录…"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "Sharing Results"
+msgstr "分享结果"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "What a copied or saved result includes."
+msgstr "复制或保存的结果包含哪些内容。"
+
+#: data/resources/ui/preferences-dialog.blp data/resources/ui/share-dialog.blp
+msgid "Include Serial Numbers"
+msgstr "包含序列号"
+
+#: data/resources/ui/preferences-dialog.blp data/resources/ui/share-dialog.blp
+msgid "Include the Host Name"
+msgstr "包含主机名"
+
+#. Translators: the view of the machine’s sensors, and the page of their settings.
+#: data/resources/ui/preferences-dialog.blp data/resources/ui/window.blp
+msgid "Sensors"
+msgstr "传感器"
+
+#: data/resources/ui/preferences-dialog.blp
+msgid "Reset Names, Hidden Sensors and Pins"
+msgstr "重置名称、隐藏的传感器和固定项"
+
+#. Translators: the heading of the card that offers the sequence "Quick Check".
+#: data/resources/ui/quick-check-card.blp
+msgid "Quick check"
+msgstr "快速检查"
+
+#: data/resources/ui/quick-check-card.blp
+msgid "Start Quick Check"
+msgstr "开始快速检查"
+
+#: data/resources/ui/result-page.blp
+msgid "Result Menu"
+msgstr "结果菜单"
+
+#: data/resources/ui/result-page.blp
+msgid "Share Result…"
+msgstr "分享结果…"
+
+#: data/resources/ui/result-page.blp
+msgid "Delete Result"
+msgstr "删除结果"
+
+#: data/resources/ui/result-sections.blp
+msgid "Sensors during the run"
+msgstr "运行期间的传感器"
+
+#: data/resources/ui/run-view.blp src/words/run/graph.rs
+msgctxt "a run, a noun"
+msgid "Run"
+msgstr "运行"
+
+#: data/resources/ui/run-view.blp
+msgid "Progress of the run"
+msgstr "运行进度"
+
+#. Translators: the button that ends the running test (a verb).
+#: data/resources/ui/run-view.blp src/words/run/header.rs
+msgid "Stop"
+msgstr "停止"
+
+#. Translators: a run that is ending, in the pill of its state.
+#: data/resources/ui/run-view.blp src/words/run/header.rs
+msgid "Stopping"
+msgstr "正在停止"
+
+#. Translators: the button or the menu item while a test is ending.
+#: data/resources/ui/run-view.blp src/words/tray.rs
+msgid "Stopping…"
+msgstr "正在停止…"
+
+#: data/resources/ui/run-view.blp
+msgid "Run Again"
+msgstr "再次运行"
+
+#: data/resources/ui/run-view.blp
+msgid "Share…"
+msgstr "分享…"
+
+#: data/resources/ui/run-view.blp data/resources/ui/sensors-view.blp
+#: data/resources/ui/test-view.blp data/resources/ui/window.blp
+#: src/words/report.rs
+msgid "Save Support Report…"
+msgstr "保存支持报告…"
+
+#: data/resources/ui/run-view.blp
+msgid "Steps of the sequence"
+msgstr "序列的步骤"
+
+#: data/resources/ui/run-view.blp data/resources/ui/sensors-view.blp
+msgid "Pinned sensors"
+msgstr "固定的传感器"
+
+#: data/resources/ui/sensors-view.blp
+msgid "Reading the Sensors"
+msgstr "正在读取传感器"
+
+#: data/resources/ui/sensors-view.blp
+msgid ""
+"Cautes is asking the kernel for every temperature, fan, voltage and power "
+"sensor."
+msgstr "Cautes 正在向内核查询所有温度、风扇、电压和功率传感器。"
+
+#: data/resources/ui/sensors-view.blp
+msgid "Reading the sensors"
+msgstr "正在读取传感器"
+
+#: data/resources/ui/sensors-view.blp src/words/run/cards.rs
+msgid "Pinned Sensors"
+msgstr "固定的传感器"
+
+#: data/resources/ui/sensors-view.blp
+msgid "Pin a sensor to graph it here and to keep it in view while a test runs."
+msgstr "固定一个传感器，即可在此查看其图表，并在测试运行时随时关注它。"
+
+#. Translators: the processor of the machine (CPU).
+#: data/resources/ui/sensors-view.blp data/resources/ui/setup-page.blp
+#: src/words/hardware.rs src/words/run/map.rs src/words/run/result.rs
+#: src/words/setup.rs
+msgid "Processor"
+msgstr "处理器"
+
+#: data/resources/ui/sensors-view.blp src/words/preferences.rs
+msgid "Set Up…"
+msgstr "设置…"
+
+#. Translators: a button (a verb): starts a test or a sequence. In the tray menu, the submenu
+#. that lists them.
+#: data/resources/ui/sequence-page.blp data/resources/ui/setup-page.blp
+#: src/widgets/test_view/actions.rs src/words/tray.rs
+msgid "Start"
+msgstr "开始"
+
+#: data/resources/ui/sequence-page.blp
+msgid "Built-in Sequence"
+msgstr "内置序列"
+
+#: data/resources/ui/sequence-page.blp
+msgid "It can’t be changed. Duplicate it to make one of your own."
+msgstr "无法更改。复制一份即可创建自己的序列。"
+
+#. Translators: a menu item (a verb): makes a copy of a sequence.
+#: data/resources/ui/sequence-page.blp src/widgets/test_view/actions.rs
+msgid "Duplicate"
+msgstr "创建副本"
+
+#. Translators: a name: of the processor in Hardware, of a sequence on its page.
+#: data/resources/ui/sequence-page.blp src/words/hardware.rs
+msgid "Name"
+msgstr "名称"
+
+#. Translators: the steps of a sequence: the tests it runs.
+#: data/resources/ui/sequence-page.blp
+msgid "Steps"
+msgstr "步骤"
+
+#: data/resources/ui/sequence-page.blp
+msgid "Add Step"
+msgstr "添加步骤"
+
+#. Translators: the name a sequence gets when you give it none.
+#: data/resources/ui/sequence-page.blp src/words/sequences.rs
+msgid "Sequence"
+msgstr "序列"
+
+#. Translators: how often a sequence runs through its steps.
+#: data/resources/ui/sequence-page.blp
+msgid "Repeat"
+msgstr "重复"
+
+#: data/resources/ui/sequence-page.blp
+msgid "Times through the whole sequence"
+msgstr "整个序列的运行次数"
+
+#: data/resources/ui/sequence-page.blp
+msgid "When a Step Fails"
+msgstr "步骤未通过时"
+
+#: data/resources/ui/sequence-page.blp
+msgid "Stop the sequence"
+msgstr "停止序列"
+
+#: data/resources/ui/sequence-page.blp
+msgid "Go on to the next step"
+msgstr "继续下一步骤"
+
+#: data/resources/ui/sequence-page.blp
+msgid "Delete Sequence"
+msgstr "删除序列"
+
+#: data/resources/ui/setup-page.blp
+msgid "Not Available on This Machine"
+msgstr "在这台计算机上不可用"
+
+#: data/resources/ui/setup-page.blp
+msgid "Before You Start"
+msgstr "开始之前"
+
+#: data/resources/ui/setup-page.blp src/words/warnings.rs
+msgid "These may spoil the result. The test still starts if you want it to."
+msgstr "这些情况可能影响结果的准确性。您仍然可以开始测试。"
+
+#: data/resources/ui/setup-page.blp
+msgctxt "how long a test runs"
+msgid "Run"
+msgstr "时长"
+
+#. Translators: how many rounds a test runs for.
+#: data/resources/ui/setup-page.blp
+msgid "Rounds"
+msgstr "轮数"
+
+#. Translators: how many minutes a test runs for.
+#: data/resources/ui/setup-page.blp
+msgid "Minutes"
+msgstr "分钟数"
+
+#: data/resources/ui/setup-page.blp
+msgid "The test ends by itself when the temperatures have settled."
+msgstr "温度稳定后，测试会自行结束。"
+
+#: data/resources/ui/setup-page.blp
+msgid "Maximum Time"
+msgstr "最长时间"
+
+#. Translators: the choice of the sensor whose steady temperature ends the cooling
+#. test.
+#: data/resources/ui/setup-page.blp
+msgid "Settled When"
+msgstr "稳定的依据"
+
+#: data/resources/ui/setup-page.blp
+msgid "This temperature stops rising"
+msgstr "此温度不再上升"
+
+#: data/resources/ui/setup-page.blp
+msgid "The defaults suit most machines."
+msgstr "默认值适合大多数计算机。"
+
+#: data/resources/ui/setup-page.blp
+msgid "Computation Size"
+msgstr "计算规模"
+
+#: data/resources/ui/setup-page.blp
+msgid "Small sizes stay in the cache and make the most heat"
+msgstr "小规模的数据留在缓存中，发热最多"
+
+#: data/resources/ui/setup-page.blp
+msgid "Instruction Set"
+msgstr "指令集"
+
+#. Translators: the CPUs the system sees: two for a core with two threads.
+#: data/resources/ui/setup-page.blp src/words/cpu_map.rs src/words/run/map.rs
+msgid "Logical CPUs"
+msgstr "逻辑 CPU"
+
+#: data/resources/ui/setup-page.blp
+msgid "Choose…"
+msgstr "选择…"
+
+#. Translators: the title of the test that loads one core after the other.
+#: data/resources/ui/setup-page.blp src/words/kinds.rs
+msgid "Core by Core"
+msgstr "逐个核心"
+
+#: data/resources/ui/setup-page.blp
+msgid "Time on Each Core"
+msgstr "每个核心的时间"
+
+#. Translators: the order in which the cores are tested.
+#: data/resources/ui/setup-page.blp
+msgid "Order"
+msgstr "顺序"
+
+#: data/resources/ui/setup-page.blp
+msgid "Load Both Threads of a Core"
+msgstr "让核心的两个线程都承受负载"
+
+#: data/resources/ui/setup-page.blp
+msgid "Off: one thread per core, so the core reaches its highest clock"
+msgstr "关闭：每个核心一个线程，使核心达到最高频率"
+
+#: data/resources/ui/setup-page.blp
+msgid "Load Pattern"
+msgstr "负载模式"
+
+#: data/resources/ui/setup-page.blp src/words/cpu_map.rs
+msgid "Cores to Skip"
+msgstr "要跳过的核心"
+
+#. Translators: the memory of the machine (RAM), also the title of the test of it.
+#: data/resources/ui/setup-page.blp src/words/hardware.rs src/words/kinds.rs
+#: src/words/run/result.rs
+msgid "Memory"
+msgstr "内存"
+
+#: data/resources/ui/setup-page.blp
+msgid "Memory to Test, GiB"
+msgstr "要测试的内存（GiB）"
+
+#. Translators: how many threads the memory test uses.
+#: data/resources/ui/setup-page.blp
+msgid "Threads"
+msgstr "线程"
+
+#: data/resources/ui/setup-page.blp
+msgid "Pattern Tests"
+msgstr "模式测试"
+
+#: data/resources/ui/setup-page.blp
+msgid "Safety and Errors"
+msgstr "安全与错误"
+
+#: data/resources/ui/setup-page.blp
+msgid "The same settings as in Preferences."
+msgstr "与首选项中的设置相同。"
+
+#: data/resources/ui/setup-page.blp
+msgid "Stop When Switched to Battery"
+msgstr "改用电池时停止"
+
+#: data/resources/ui/share-dialog.blp
+msgid "Text to share"
+msgstr "要分享的文本"
+
+#: data/resources/ui/share-dialog.blp
+msgid "Of the memory modules"
+msgstr "内存模块的序列号"
+
+#: data/resources/ui/share-dialog.blp
+msgid "Save as JSON…"
+msgstr "另存为 JSON…"
+
+#: data/resources/ui/share-dialog.blp
+msgid "Copy Text"
+msgstr "复制文本"
+
+#: data/resources/ui/shortcuts-dialog.blp
+msgctxt "shortcut window"
+msgid "Tests"
+msgstr "测试"
+
+#: data/resources/ui/shortcuts-dialog.blp
+msgctxt "shortcut window"
+msgid "Start the Quick Check"
+msgstr "开始快速检查"
+
+#: data/resources/ui/shortcuts-dialog.blp
+msgctxt "shortcut window"
+msgid "Stop the Test"
+msgstr "停止测试"
+
+#: data/resources/ui/shortcuts-dialog.blp
+msgctxt "shortcut window"
+msgid "Views"
+msgstr "视图"
+
+#: data/resources/ui/shortcuts-dialog.blp
+msgctxt "shortcut window"
+msgid "Test"
+msgstr "测试"
+
+#: data/resources/ui/shortcuts-dialog.blp
+msgctxt "shortcut window"
+msgid "Sensors"
+msgstr "传感器"
+
+#: data/resources/ui/shortcuts-dialog.blp
+msgctxt "shortcut window"
+msgid "Hardware"
+msgstr "硬件"
+
+#: data/resources/ui/shortcuts-dialog.blp
+msgctxt "shortcut window"
+msgid "History"
+msgstr "历史记录"
+
+#: data/resources/ui/shortcuts-dialog.blp
+msgctxt "shortcut window"
+msgid "Copy Hardware Information"
+msgstr "复制硬件信息"
+
+#: data/resources/ui/shortcuts-dialog.blp
+msgctxt "shortcut window"
+msgid "General"
+msgstr "常规"
+
+#: data/resources/ui/shortcuts-dialog.blp
+msgctxt "shortcut window"
+msgid "Preferences"
+msgstr "首选项"
+
+#: data/resources/ui/shortcuts-dialog.blp
+msgctxt "shortcut window"
+msgid "Keyboard Shortcuts"
+msgstr "键盘快捷键"
+
+#: data/resources/ui/shortcuts-dialog.blp
+msgctxt "shortcut window"
+msgid "Close Window"
+msgstr "关闭窗口"
+
+#: data/resources/ui/shortcuts-dialog.blp
+msgctxt "shortcut window"
+msgid "Quit"
+msgstr "退出"
+
+#: data/resources/ui/test-view.blp
+msgid "No Test Engines Installed"
+msgstr "未安装测试引擎"
+
+#: data/resources/ui/test-view.blp
+msgid "Check Again"
+msgstr "再次检查"
+
+#. Translators: the programs that run the tests, such as Mlucas.
+#: data/resources/ui/test-view.blp src/words/about.rs
+msgid "Test Engines"
+msgstr "测试引擎"
+
+#. Translators: the heading of the list of tests.
+#: data/resources/ui/test-view.blp
+msgid "Tests"
+msgstr "测试"
+
+#: data/resources/ui/test-view.blp
+msgid ""
+"Each test checks its own results: a wrong answer, a crash or a hang is an "
+"error, named by the core it ran on."
+msgstr ""
+"每个测试都会检查自己的结果：错误的答案、崩溃或卡死都算错误，并注明发生在哪个"
+"核心。"
+
+#: data/resources/ui/test-view.blp
+msgid "Sequences"
+msgstr "序列"
+
+#: data/resources/ui/test-view.blp
+msgid "Tests that run one after another, each with its own options."
+msgstr "依次运行的多个测试，每个测试都有自己的选项。"
+
+#: data/resources/ui/test-view.blp src/words/test_view.rs
+msgid "New Sequence"
+msgstr "新建序列"
+
+#: data/resources/ui/window.blp src/words/tray.rs
+#: data/com.leinardi.Cautes.desktop.in.in
+#: data/com.leinardi.Cautes.metainfo.xml.in.in
+msgid "Cautes"
+msgstr "Cautes"
+
+#: data/resources/ui/window.blp
+msgid "Reset Minimum, Average and Maximum"
+msgstr "重置最小值、平均值和最大值"
+
+#: data/resources/ui/window.blp src/words/hardware.rs
+msgid "Copy as Text"
+msgstr "复制为文本"
+
+#. Translators: the menu of the order of the table (narrow window).
+#: data/resources/ui/window.blp
+msgid "Sort"
+msgstr "排序"
+
+#: data/resources/ui/window.blp src/window.rs
+msgid "Show Hidden Sensors"
+msgstr "显示隐藏的传感器"
+
+#. Translators: what a screen reader says of the switch between Test, Sensors,
+#. Hardware and History.
+#: data/resources/ui/window.blp
+msgid "Views"
+msgstr "视图"
+
+#: data/resources/ui/window.blp
+msgid "Main Menu"
+msgstr "主菜单"
+
+#. Translators: which test ran: the label of the interrupted run, and the heading in the shared
+#. text. In the window, the view where you start tests.
+#: data/resources/ui/window.blp src/words/interrupted.rs src/words/share.rs
+msgid "Test"
+msgstr "测试"
+
+#. Translators: the view that describes the machine, and its row in a support report.
+#: data/resources/ui/window.blp src/words/report.rs
+msgid "Hardware"
+msgstr "硬件"
+
+#: data/resources/ui/window.blp
+msgid "Copy Hardware Information"
+msgstr "复制硬件信息"
+
+#: data/resources/ui/window.blp
+msgid "Preferences"
+msgstr "首选项"
+
+#: data/resources/ui/window.blp
+msgid "Keyboard Shortcuts"
+msgstr "键盘快捷键"
+
+#: data/resources/ui/window.blp
+msgid "About Cautes"
+msgstr "关于 Cautes"
+
+#: data/resources/ui/window.blp src/words/tray.rs
+msgid "Quit"
+msgstr "退出"
+
+#. Translators: two sentences, one after the other. Keep the space if your language
+#. writes one there; Chinese does not: "{first}{second}".
+#: src/i18n.rs
+msgctxt "two sentences"
+msgid "{first} {second}"
+msgstr "{first}{second}"
+
+#: src/widgets/result_page.rs src/widgets/sensors_view.rs
+#: src/widgets/test_view/actions.rs src/widgets/test_view/starting.rs
+#: src/window.rs src/words/background.rs src/words/report.rs
+msgid "Cancel"
+msgstr "取消"
+
+#: src/widgets/result_page.rs src/widgets/test_view/actions.rs
+msgid "Delete"
+msgstr "删除"
+
+#: src/widgets/sensors_view.rs
+msgid "Sensor Menu"
+msgstr "传感器菜单"
+
+#: src/widgets/sensors_view.rs
+msgid "Undo"
+msgstr "撤销"
+
+#: src/widgets/sensors_view.rs
+msgid "Rename Sensor"
+msgstr "重命名传感器"
+
+#: src/widgets/sensors_view.rs
+msgid "Sensor name"
+msgstr "传感器名称"
+
+#: src/widgets/sensors_view.rs
+msgid "Rename"
+msgstr "重命名"
+
+#. Translators: a sensor of the machine (a column).
+#: src/widgets/sensors_view.rs src/words/run/result.rs
+msgid "Sensor"
+msgstr "传感器"
+
+#. Translators: the current value of a sensor (a column).
+#: src/widgets/sensors_view.rs src/words/sensors.rs
+msgid "Now"
+msgstr "当前"
+
+#. Translators: the lowest value of a sensor (a column).
+#: src/widgets/sensors_view.rs src/words/run/result.rs
+msgid "Minimum"
+msgstr "最小值"
+
+#. Translators: the average value of a sensor (a column).
+#: src/widgets/sensors_view.rs src/words/run/result.rs
+msgid "Average"
+msgstr "平均值"
+
+#. Translators: the highest value of a sensor (a column).
+#: src/widgets/sensors_view.rs src/words/run/result.rs
+msgid "Maximum"
+msgstr "最大值"
+
+#. Translators: the limit that a sensor reports for its own value (a column).
+#: src/widgets/sensors_view.rs
+msgid "Limit"
+msgstr "限值"
+
+#: src/widgets/sensors_view.rs
+msgid "Rename…"
+msgstr "重命名…"
+
+#: src/widgets/sensors_view.rs
+msgid "Restore Name"
+msgstr "恢复名称"
+
+#: src/widgets/sensors_view.rs
+msgid "Change Inputs…"
+msgstr "更改输入…"
+
+#. Translators: a menu item (a verb): removes a step from a sequence, or the derived power.
+#: src/widgets/sensors_view.rs src/widgets/sequence_page.rs
+msgid "Remove"
+msgstr "移除"
+
+#: src/widgets/sequence_page.rs
+msgid "Drag to reorder"
+msgstr "拖动以调整顺序"
+
+#. Translators: the menu item of a step: opens the options of its test.
+#: src/widgets/sequence_page.rs
+msgid "Options…"
+msgstr "选项…"
+
+#. Translators: a menu item (a verb): moves a step or a pattern test up in the list.
+#: src/widgets/sequence_page.rs src/widgets/setup_page.rs
+msgid "Move Up"
+msgstr "上移"
+
+#: src/widgets/sequence_page.rs src/widgets/setup_page.rs
+msgid "Move Down"
+msgstr "下移"
+
+#: src/widgets/sequence_page.rs
+msgid "Step Menu"
+msgstr "步骤菜单"
+
+#: src/widgets/setup_page.rs
+msgid "Automatic: the slowest sensor"
+msgstr "自动：最慢的传感器"
+
+#: src/widgets/test_view.rs
+msgid "Sequence Menu"
+msgstr "序列菜单"
+
+#. Translators: a menu item (a verb): opens a built-in sequence, which cannot be changed.
+#: src/widgets/test_view/actions.rs
+msgid "View"
+msgstr "查看"
+
+#. Translators: a menu item (a verb): opens a sequence to change it.
+#: src/widgets/test_view/actions.rs
+msgid "Edit"
+msgstr "编辑"
+
+#: src/widgets/test_view/starting.rs
+msgid "Start Anyway"
+msgstr "仍然开始"
+
+#: src/window.rs
+msgid "Hide Hidden Sensors"
+msgstr "不显示隐藏的传感器"
+
+#: src/words/about.rs
+msgid ""
+"Test whether the processor and the memory work correctly under load, and "
+"watch the sensors meanwhile. The processor tests run on Mlucas, with changes "
+"by the Cautes project, and on OpenDCDiag."
+msgstr ""
+"测试处理器和内存在负载下能否正常工作，同时监视传感器。处理器测试由 Mlucas"
+"（经 Cautes 项目修改）和 OpenDCDiag 执行。"
+
+#: src/words/about.rs
+msgid "© 2018–2026 Roberto Leinardi"
+msgstr "© 2018–2026 Roberto Leinardi"
+
+#: src/words/about.rs
+msgid ""
+"Mlucas {version}, development snapshot {snapshot}, by Ernst W. Mayer, with "
+"changes by the Cautes project"
+msgstr ""
+"Mlucas {version}，开发快照 {snapshot}，作者 Ernst W. Mayer，经 Cautes 项目修"
+"改"
+
+#: src/words/about.rs
+msgid "OpenDCDiag, snapshot {snapshot}, by Intel Corporation and contributors"
+msgstr "OpenDCDiag，快照 {snapshot}，作者 Intel Corporation 及贡献者"
+
+#: src/words/about.rs
+msgid "Mlucas, with changes by the Cautes project"
+msgstr "Mlucas，经 Cautes 项目修改"
+
+#. Translators: Replace "translator-credits" with your name/username, and optionally an email
+#. or URL.
+#: src/words/about.rs
+msgid "translator-credits"
+msgstr "机器翻译，欢迎指正 https://github.com/leinardi/cautes/issues"
+
+#: src/words/background.rs
+msgid "A Test Is Running"
+msgstr "测试正在运行"
+
+#: src/words/background.rs
+msgid ""
+"Closing the window ends the test unless Cautes keeps it running in the "
+"background."
+msgstr "关闭窗口会结束测试，除非让 Cautes 在后台继续运行。"
+
+#: src/words/background.rs
+msgid "This desktop has no tray, so the test can’t go on without its window."
+msgstr "此桌面环境没有托盘，因此关闭窗口后测试无法继续。"
+
+#: src/words/background.rs
+msgid ""
+"This desktop doesn’t allow Cautes to run in the background, so the test "
+"can’t go on without its window."
+msgstr "此桌面环境不允许 Cautes 在后台运行，因此关闭窗口后测试无法继续。"
+
+#: src/words/background.rs
+msgid ""
+"Cautes is still asking the desktop whether it may run in the background, so "
+"the test can’t go on without its window."
+msgstr ""
+"Cautes 仍在询问桌面环境能否在后台运行，因此目前关闭窗口后测试无法继续。"
+
+#: src/words/background.rs
+msgid ""
+"Cautes could not find out whether it may run in the background, so the test "
+"can’t go on without its window."
+msgstr "Cautes 无法确定能否在后台运行，因此关闭窗口后测试无法继续。"
+
+#: src/words/background.rs
+msgid "Keep Window Open"
+msgstr "保持窗口打开"
+
+#: src/words/background.rs
+msgid "Keep Testing in the Background"
+msgstr "在后台继续测试"
+
+#: src/words/background.rs
+msgid "Stop Test and Close"
+msgstr "停止测试并关闭"
+
+#: src/words/background.rs
+msgid "Quit and Stop the Test?"
+msgstr "退出并停止测试？"
+
+#: src/words/background.rs
+msgid "The run ends as stopped, which is not a pass."
+msgstr "运行会以“已停止”结束，这不等于通过。"
+
+#: src/words/background.rs
+msgid "Stop and Quit"
+msgstr "停止并退出"
+
+#: src/words/background.rs
+msgid ""
+"Closing the window hides Cautes in the top bar instead of quitting. When "
+"off, Cautes asks during a test."
+msgstr ""
+"关闭窗口时，Cautes 会隐藏到顶栏，而不是退出。关闭此选项后，Cautes 会在测试期"
+"间询问。"
+
+#: src/words/background.rs
+msgid ""
+"Not available on this desktop: it has no tray. Closing the window quits "
+"Cautes, which asks first during a test."
+msgstr ""
+"在此桌面环境中不可用：没有托盘。关闭窗口会退出 Cautes，测试期间会先询问。"
+
+#: src/words/background.rs
+msgid ""
+"This desktop did not allow it when Cautes last asked. Cautes asks again the "
+"next time its window is about to hide."
+msgstr ""
+"Cautes 上次询问时，此桌面环境没有允许。下次窗口将要隐藏时，Cautes 会再次询"
+"问。"
+
+#: src/words/background.rs
+msgid "To go on testing while its window is closed"
+msgstr "以便在窗口关闭后继续测试"
+
+#: src/words/background.rs
+msgid "A stress test is running"
+msgstr "正在运行压力测试"
+
+#. Translators: the start of the help on the command line.
+#: src/words/cli.rs
+msgid "Usage:"
+msgstr "用法："
+
+#: src/words/cli.rs
+msgid "Without a command, Cautes opens its window."
+msgstr "不带命令时，Cautes 会打开窗口。"
+
+#. Translators: the heading of the list of commands in the help on the command line.
+#: src/words/cli.rs
+msgid "Commands:"
+msgstr "命令："
+
+#: src/words/cli.rs
+msgid "Run a test or a sequence in the terminal"
+msgstr "在终端中运行测试或序列"
+
+#: src/words/cli.rs
+msgid "Show the sensors and their values"
+msgstr "显示传感器及其数值"
+
+#: src/words/cli.rs
+msgid "Show the hardware, as the Hardware view copies it"
+msgstr "显示硬件信息，内容与“硬件”视图复制的相同"
+
+#: src/words/cli.rs
+msgid "List the past runs, or show one as its shared text"
+msgstr "列出以往的运行，或以分享文本的形式显示其中一次"
+
+#: src/words/cli.rs
+msgid "Save a support report, to attach to an issue"
+msgstr "保存支持报告，以便附加到问题反馈"
+
+#: src/words/cli.rs
+msgid "Show this help, or the help of a command"
+msgstr "显示此帮助，或某个命令的帮助"
+
+#: src/words/cli.rs
+msgid "“cautes COMMAND --help” shows the options of a command."
+msgstr "“cautes COMMAND --help”显示某个命令的选项。"
+
+#: src/words/cli.rs
+msgid ""
+"Runs a test or a sequence as the window does, with the window’s sensor "
+"settings and safety preferences, and keeps it in the history. The safety "
+"options below override a preference for this run only. Ctrl+C stops it, as "
+"the Stop button does. It is refused while another run is active."
+msgstr ""
+"像窗口一样运行测试或序列，使用窗口的传感器设置和安全首选项，并将结果保存在历"
+"史记录中。下面的安全选项只在本次运行中覆盖首选项。Ctrl+C 可停止运行，与“停止”"
+"按钮相同。另一次运行正在进行时，此命令会被拒绝。"
+
+#: src/words/cli.rs
+msgid ""
+"A sequence of yours, Quick Check, Overnight or Undervolt Check, or a "
+"sequence file"
+msgstr "您自己的序列、快速检查、通宵测试或降压检查，或者序列文件"
+
+#: src/words/cli.rs
+msgid "How long, as 45m, 2h or 1h30m"
+msgstr "运行多久，例如 45m、2h 或 1h30m"
+
+#: src/words/cli.rs
+msgid "How long, in minutes"
+msgstr "运行多久（分钟）"
+
+#: src/words/cli.rs
+msgid "How many rounds"
+msgstr "运行多少轮"
+
+#: src/words/cli.rs
+msgid "Until Ctrl+C"
+msgstr "直到按下 Ctrl+C"
+
+#: src/words/cli.rs
+msgid "The CPUs, as 0-3,8"
+msgstr "所用的 CPU，例如 0-3,8"
+
+#: src/words/cli.rs
+msgid "The computation size"
+msgstr "计算规模"
+
+#: src/words/cli.rs
+msgid "The instruction set"
+msgstr "指令集"
+
+#: src/words/cli.rs
+msgid "Core by Core’s time on each core"
+msgstr "“逐个核心”在每个核心上的时间"
+
+#: src/words/cli.rs
+msgid "The cores Core by Core skips"
+msgstr "“逐个核心”跳过的核心"
+
+#: src/words/cli.rs
+msgid "Core by Core on the affected cores of a run cautes history lists"
+msgstr "对 cautes history 所列某次运行中受影响的核心执行“逐个核心”"
+
+#: src/words/cli.rs
+msgid "The order of the cores"
+msgstr "核心的顺序"
+
+#: src/words/cli.rs
+msgid "Both threads of each core"
+msgstr "每个核心的两个线程"
+
+#: src/words/cli.rs
+msgid "Pauses in the load of Core by Core"
+msgstr "“逐个核心”负载中的暂停"
+
+#: src/words/cli.rs
+msgid "The memory to test, in steps of 0.5 GiB"
+msgstr "要测试的内存，以 0.5 GiB 为单位"
+
+#: src/words/cli.rs
+msgid "The memory test’s threads"
+msgstr "内存测试的线程数"
+
+#: src/words/cli.rs
+msgid "The memory test’s pattern tests, in order"
+msgstr "内存测试的模式测试，按顺序"
+
+#: src/words/cli.rs
+msgid "The sensor Cooling waits on"
+msgstr "“散热”所依据的传感器"
+
+#: src/words/cli.rs
+msgid "Cooling’s longest time"
+msgstr "“散热”的最长时间"
+
+#: src/words/cli.rs
+msgid "Continue after an error"
+msgstr "出错后继续"
+
+#: src/words/cli.rs data/com.leinardi.Cautes.gschema.xml.in
+msgid "Stop when switched to battery"
+msgstr "改用电池时停止"
+
+#: src/words/cli.rs
+msgid "Continue on battery"
+msgstr "使用电池时继续"
+
+#: src/words/cli.rs
+msgid "Stop at this temperature"
+msgstr "在此温度停止"
+
+#: src/words/cli.rs
+msgid "No temperature stop"
+msgstr "不因温度停止"
+
+#: src/words/cli.rs
+msgid "JSON lines instead of text"
+msgstr "输出 JSON 行而不是文本"
+
+#: src/words/cli.rs
+msgid ""
+"Exit status: 0 passed, 1 error, 2 failed, 3 another verdict, 4 refused, 5 "
+"not saved, 64 usage error."
+msgstr ""
+"退出状态：0 通过，1 出错，2 未通过，3 其他结论，4 被拒绝，5 未保存，64 用法错"
+"误。"
+
+#. Translators: the heading of the list of options in the help on the command line.
+#: src/words/cli.rs
+msgid "Options:"
+msgstr "选项："
+
+#: src/words/cli.rs
+msgid "Shows the sensors as the Sensors view does, with your names for them."
+msgstr "像“传感器”视图一样显示传感器，并使用您为它们取的名称。"
+
+#: src/words/cli.rs
+msgid "Show the hidden sensors too"
+msgstr "同时显示隐藏的传感器"
+
+#: src/words/cli.rs
+msgid "Read them again every second, with their minimum, average and maximum"
+msgstr "每秒重新读取一次，并附带最小值、平均值和最大值"
+
+#: src/words/cli.rs
+msgid "JSON instead of text"
+msgstr "输出 JSON 而不是文本"
+
+#: src/words/cli.rs
+msgid "Shows the hardware as the Hardware view copies it."
+msgstr "显示硬件信息，内容与“硬件”视图复制的相同。"
+
+#: src/words/cli.rs
+msgid "Include the serial numbers of the memory modules"
+msgstr "包含内存模块的序列号"
+
+#: src/words/cli.rs
+msgid "The machine’s description as JSON, without serial numbers"
+msgstr "以 JSON 格式输出计算机的描述，不含序列号"
+
+#: src/words/cli.rs
+msgid ""
+"Lists the past runs, newest first, each with its identifier, or shows one "
+"run as the text the Share dialog copies."
+msgstr ""
+"列出以往的运行，最新的在前，每次运行都带有标识符；或者以“分享”对话框所复制的"
+"文本形式显示一次运行。"
+
+#: src/words/cli.rs
+msgid "Include the serial numbers of the memory modules tested"
+msgstr "包含所测试内存模块的序列号"
+
+#: src/words/cli.rs data/com.leinardi.Cautes.gschema.xml.in
+msgid "Include the host name"
+msgstr "包含主机名"
+
+#: src/words/cli.rs
+msgid "The list, or the run’s record, as JSON"
+msgstr "以 JSON 格式输出列表或运行的记录"
+
+#: src/words/cli.rs
+msgid ""
+"Saves a support report to attach to an issue: Cautes’s version and the test "
+"engines found, the hardware without serial numbers, a recording of the "
+"sensors and of the hardware files Cautes reads, and Cautes’s diagnostic log. "
+"Serial numbers, the host name and the names you gave are left out, and every "
+"file is checked for private values before it is saved."
+msgstr ""
+"保存一份支持报告，以便附加到问题反馈：Cautes 的版本和找到的测试引擎、不含序列"
+"号的硬件信息、传感器以及 Cautes 所读取硬件文件的记录，还有 Cautes 的诊断日"
+"志。序列号、主机名和您取的名称都不会包含在内，每个文件在保存前都会检查是否含"
+"有隐私信息。"
+
+#: src/words/cli.rs
+msgid "Where to save it"
+msgstr "保存位置"
+
+#: src/words/cli.rs
+msgid "Include the last five runs"
+msgstr "包含最近五次运行"
+
+#. Translators: the last paragraph of "cautes report --help"; {folder} is a path such
+#. as "~/.var/app/com.leinardi.Cautes/data".
+#: src/words/cli.rs
+msgid ""
+"Without -o, the report is saved as cautes-report-DATE.tar.gz in the current "
+"folder, or in {folder} when Cautes runs as a Flatpak."
+msgstr ""
+"不使用 -o 时，报告会以 cautes-report-日期.tar.gz 的名称保存在当前文件夹中；"
+"当 Cautes 以 Flatpak 形式运行时，则保存在 {folder} 中。"
+
+#. Translators: after a mistake on the command line; {command} is "run", "sensors"…
+#: src/words/cli.rs
+msgid "Try “cautes {command} --help”."
+msgstr "请尝试“cautes {command} --help”。"
+
+#: src/words/cli.rs
+msgid "There is no command “{name}”"
+msgstr "没有名为“{name}”的命令"
+
+#: src/words/cli.rs
+msgid "Unknown argument “{argument}”"
+msgstr "未知参数“{argument}”"
+
+#: src/words/cli.rs
+msgid "{option} takes a number"
+msgstr "{option} 需要一个数字"
+
+#: src/words/cli.rs
+msgid "{option} takes a directory"
+msgstr "{option} 需要一个目录"
+
+#: src/words/cli.rs
+msgid "{option} takes a file"
+msgstr "{option} 需要一个文件"
+
+#: src/words/cli.rs
+msgid "{option} takes one of the names its help lists"
+msgstr "{option} 需要帮助中列出的某个名称"
+
+#: src/words/cli.rs
+msgid "{option} takes the identifier of a run, as cautes history lists it"
+msgstr "{option} 需要一次运行的标识符，即 cautes history 所列出的"
+
+#: src/words/cli.rs
+msgid "{option} takes the name of a sequence, or its file"
+msgstr "{option} 需要序列的名称或其文件"
+
+#: src/words/cli.rs
+msgid "{option} takes {low} to {high} °C with at most one decimal"
+msgstr "{option} 需要 {low} 到 {high} °C 之间的值，最多一位小数"
+
+#: src/words/cli.rs
+msgid "{option} takes GiB in steps of 0.5, as 2 or 2.5"
+msgstr "{option} 需要以 0.5 为单位的 GiB 数，例如 2 或 2.5"
+
+#: src/words/cli.rs
+msgid "{option} takes whole minutes, as 45m, 2h or 1h30m"
+msgstr "{option} 需要整分钟数，例如 45m、2h 或 1h30m"
+
+#: src/words/cli.rs
+msgid "{option} takes cores as PACKAGE:CORE, separated by commas"
+msgstr "{option} 需要以 PACKAGE:CORE 表示的核心，用逗号分隔"
+
+#: src/words/cli.rs
+msgid "{option} takes pattern tests, separated by commas"
+msgstr "{option} 需要模式测试的名称，用逗号分隔"
+
+#: src/words/cli.rs
+msgid "{option} takes DRIVER,DEVICE,CHANNEL"
+msgstr "{option} 需要 DRIVER,DEVICE,CHANNEL"
+
+#: src/words/cli.rs
+msgid "{option}: {reason}"
+msgstr "{option}：{reason}"
+
+#: src/words/cli.rs
+msgid "Give one test or one sequence"
+msgstr "请指定一个测试或一个序列"
+
+#: src/words/cli.rs
+msgid "Give a test or a sequence to run"
+msgstr "请指定要运行的测试或序列"
+
+#: src/words/cli.rs
+msgid ""
+"--duration, --minutes, --rounds and --until-stopped do not apply to {kind}: "
+"it ends when its temperatures settle, or at --maximum-minutes"
+msgstr ""
+"--duration、--minutes、--rounds 和 --until-stopped 不适用于“{kind}”：它在温度"
+"稳定后结束，或在达到 --maximum-minutes 时结束"
+
+#. Translators: {options} are options of the command line; {kind} is the title of a test.
+#: src/words/cli.rs
+msgid "{options} do not apply to {kind}"
+msgstr "{options} 不适用于“{kind}”"
+
+#: src/words/cli.rs
+msgid "{path}: {problem}"
+msgstr "{path}：{problem}"
+
+#: src/words/cli.rs
+msgid "there is no such file"
+msgstr "没有这个文件"
+
+#: src/words/cli.rs
+msgid "There is no sequence named “{name}”"
+msgstr "没有名为“{name}”的序列"
+
+#: src/words/cli.rs
+msgid "More than one sequence is named “{name}”: give its file instead"
+msgstr "有多个序列名为“{name}”：请改为指定其文件"
+
+#. Translators: {names} are names to type instead, as in "quick-check, overnight".
+#: src/words/cli.rs
+msgid "More than one sequence is named “{name}”: give one of {names} instead"
+msgstr "有多个序列名为“{name}”：请改用以下名称之一：{names}"
+
+#: src/words/cli.rs
+msgid "{time}  {text}"
+msgstr "{time}  {text}"
+
+#. Translators: the last lines of "cautes run", as in "Stopped after 12 s".
+#: src/words/cli.rs
+msgid "{verdict} after {duration}"
+msgstr "{verdict}，用时 {duration}"
+
+#: src/words/cli.rs
+msgid "The run ended without a verdict"
+msgstr "运行结束，但没有结论"
+
+#: src/words/cli.rs
+msgid "Kept in the history as {id}: “cautes history {id}” shows it"
+msgstr "已保存到历史记录，标识符为 {id}：可用“cautes history {id}”查看"
+
+#: src/words/cli.rs
+msgid ""
+"{n} line of progress was not printed: the output did not take it in time"
+msgid_plural ""
+"{n} lines of progress were not printed: the output did not take them in time"
+msgstr[0] "有 {n} 行进度没有打印：输出端没有及时接收"
+
+#: src/words/cli.rs
+msgid "{title} ({caption})"
+msgstr "{title}（{caption}）"
+
+#. Translators: a sensor's statistics in "cautes sensors --watch".
+#: src/words/cli.rs
+msgid "min {minimum}  avg {average}  max {maximum}"
+msgstr "最小 {minimum}  平均 {average}  最大 {maximum}"
+
+#. Translators: marks a hidden sensor on the command line.
+#: src/words/cli.rs
+msgid "(hidden)"
+msgstr "（已隐藏）"
+
+#: src/words/cli.rs
+msgid ""
+"--serial-numbers does not apply to --json: the machine’s description holds "
+"none"
+msgstr "--serial-numbers 不适用于 --json：计算机的描述不含序列号"
+
+#: src/words/cli.rs
+msgid "--serial-numbers and --host-name apply to one run: give its identifier"
+msgstr "--serial-numbers 和 --host-name 只适用于一次运行：请指定其标识符"
+
+#: src/words/cli.rs
+msgid "There is no run “{id}” in the history"
+msgstr "历史记录中没有运行“{id}”"
+
+#: src/words/cli.rs
+msgid "The run “{id}” has not ended yet, or is still being saved"
+msgstr "运行“{id}”尚未结束，或仍在保存"
+
+#: src/words/cli.rs
+msgid "No runs yet"
+msgstr "尚无运行记录"
+
+#. Translators: the column of the number that names a run on the command line.
+#: src/words/cli.rs
+msgid "Identifier"
+msgstr "标识符"
+
+#. Translators: the status of the dialog "Logical CPUs"; {n} of {total} are numbers.
+#: src/words/cpu_map.rs
+msgid "Choose which logical CPUs take part. {n} of {total} selected."
+msgstr "选择要参与的逻辑 CPU。已选择 {n} 个，共 {total} 个。"
+
+#: src/words/cpu_map.rs
+msgid "Click a core to skip it, or to test it again. None skipped."
+msgstr "点击核心可跳过它，再次点击可恢复测试。没有跳过任何核心。"
+
+#: src/words/cpu_map.rs
+msgid "Click a core to skip it, or to test it again. {n} skipped."
+msgid_plural "Click a core to skip it, or to test it again. {n} skipped."
+msgstr[0] "点击核心可跳过它，再次点击可恢复测试。已跳过 {n} 个。"
+
+#. Translators: the button that chooses every logical CPU.
+#: src/words/cpu_map.rs
+msgid "Select All"
+msgstr "全选"
+
+#. Translators: the button that skips no core any more, instead of "Select All".
+#: src/words/cpu_map.rs
+msgid "Skip None"
+msgstr "全不跳过"
+
+#: src/words/cpu_map.rs
+msgctxt "state of a logical CPU"
+msgid "Selected"
+msgstr "已选择"
+
+#: src/words/cpu_map.rs src/words/run/map.rs
+msgctxt "state of a logical CPU"
+msgid "Not selected"
+msgstr "未选择"
+
+#: src/words/cpu_map.rs
+msgctxt "state of a logical CPU"
+msgid "Tested"
+msgstr "参与测试"
+
+#: src/words/cpu_map.rs src/words/run/map.rs
+msgctxt "state of a logical CPU"
+msgid "Skipped"
+msgstr "跳过"
+
+#: src/words/cpu_map.rs
+msgctxt "state of a logical CPU"
+msgid "Outside the CPUs Cautes may use"
+msgstr "不在 Cautes 可用的 CPU 之内"
+
+#: src/words/cpu_map.rs
+msgid "Core {n}"
+msgstr "核心 {n}"
+
+#. Translators: the badge of a performance core, one letter.
+#: src/words/cpu_map.rs
+msgid "P"
+msgstr "P"
+
+#. Translators: the badge of an efficiency core, one letter.
+#: src/words/cpu_map.rs
+msgid "E"
+msgstr "E"
+
+#. Translators: {core} is like "Core 3", or "core 3" inside a title.
+#: src/words/cpu_map.rs src/words/run/errors.rs src/words/run/map.rs
+msgid "{core}, performance core"
+msgstr "{core}，性能核"
+
+#. Translators: {core} is like "Core 3", or "core 3" inside a title.
+#: src/words/cpu_map.rs src/words/run/errors.rs src/words/run/map.rs
+msgid "{core}, efficiency core"
+msgstr "{core}，能效核"
+
+#: src/words/cpu_map.rs src/words/run/map.rs
+msgid "CPU {cpu} · {core}"
+msgstr "CPU {cpu} · {core}"
+
+#: src/words/cpu_map.rs src/words/run/map.rs
+msgid "CPU {cpu} · {core}, first thread"
+msgstr "CPU {cpu} · {core}，第一个线程"
+
+#: src/words/cpu_map.rs src/words/run/map.rs
+msgid "CPU {cpu} · {core}, second thread"
+msgstr "CPU {cpu} · {core}，第二个线程"
+
+#. Translators: a logical CPU and its state, as in "CPU 19 · Core 3, second thread · Selected".
+#: src/words/cpu_map.rs
+msgid "{place} · {state}"
+msgstr "{place} · {state}"
+
+#: src/words/cpu_map.rs
+msgid "Core complex {n}"
+msgstr "核心复合体 {n}"
+
+#. Translators: a group in the CPU map: every core of the processor.
+#: src/words/cpu_map.rs
+msgid "All cores"
+msgstr "所有核心"
+
+#. Translators: a group in the CPU map of a virtual machine.
+#: src/words/cpu_map.rs
+msgid "Virtual processors"
+msgstr "虚拟处理器"
+
+#. Translators: a group of cores in the CPU map.
+#: src/words/cpu_map.rs
+msgid "Performance cores"
+msgstr "性能核"
+
+#: src/words/cpu_map.rs
+msgid "Efficiency cluster {n}"
+msgstr "能效核簇 {n}"
+
+#: src/words/cpu_map.rs
+msgid "Efficiency cores"
+msgstr "能效核"
+
+#: src/words/cpu_map.rs
+msgid "Cache layout not exposed"
+msgstr "未提供缓存布局"
+
+#. Translators: a cache that the cores of a group share, as in "L3 32 MiB shared".
+#: src/words/cpu_map.rs
+msgid "L{level} {size} shared"
+msgstr "L{level} {size} 共享"
+
+#. Translators: a cache each core of a group has, as in "L2 512 KiB per core".
+#: src/words/cpu_map.rs
+msgid "L{level} {size} per core"
+msgstr "L{level} {size} 每核心"
+
+#: src/words/cpu_map.rs
+msgid "{value} KiB"
+msgstr "{value} KiB"
+
+#: src/words/cpu_map.rs
+msgid "{value} MiB"
+msgstr "{value} MiB"
+
+#: src/words/cpu_map.rs
+msgid "Package {n}"
+msgstr "封装 {n}"
+
+#: src/words/cpu_map.rs
+msgid "{n} core complex"
+msgid_plural "{n} core complexes"
+msgstr[0] "{n} 个核心复合体"
+
+#: src/words/cpu_map.rs src/words/share.rs
+msgid "{n} core"
+msgid_plural "{n} cores"
+msgstr[0] "{n} 个核心"
+
+#. Translators: every one of the logical CPUs, {n} of them.
+#: src/words/cpu_map.rs
+msgid "All {n}"
+msgstr "全部 {n} 个"
+
+#. Translators: {k} of the {n} logical CPUs are chosen.
+#: src/words/cpu_map.rs
+msgid "{k} of {n}"
+msgstr "{k} 个，共 {n} 个"
+
+#. Translators: {test} is a test's title, as in "Cooling".
+#: src/words/errors.rs
+msgid "{test} runs for a time, not a number of rounds"
+msgstr "“{test}”按时间运行，不按轮数"
+
+#: src/words/errors.rs
+msgid "no logical CPU is chosen"
+msgstr "没有选择任何逻辑 CPU"
+
+#: src/words/errors.rs
+msgid "the pattern tests must be one to eight different tests"
+msgstr "模式测试必须是一到八个互不相同的测试"
+
+#. Translators: both are titles of tests, as in "options of Memory for a test of Cooling".
+#: src/words/errors.rs
+msgid "options of {given} for a test of {test}"
+msgstr "为“{test}”测试指定了“{given}”的选项"
+
+#: src/words/errors.rs
+msgid ""
+"the memory to test must be 1 GiB to 1 PiB in steps of 0.5 GiB, not {value} "
+"GiB"
+msgstr ""
+"要测试的内存必须在 1 GiB 到 1 PiB 之间，以 0.5 GiB 为单位，不能是 {value} GiB"
+
+#: src/words/errors.rs
+msgid "the time must be {low} to {high} minutes, not {value}"
+msgstr "时间必须在 {low} 到 {high} 分钟之间，不能是 {value}"
+
+#: src/words/errors.rs
+msgid "the rounds must be {low} to {high}, not {value}"
+msgstr "轮数必须在 {low} 到 {high} 之间，不能是 {value}"
+
+#: src/words/errors.rs
+msgid ""
+"the time on each core must be {low} to {high} seconds in steps of 30, not "
+"{value}"
+msgstr ""
+"每个核心的时间必须在 {low} 到 {high} 秒之间，以 30 为单位，不能是 {value}"
+
+#: src/words/errors.rs
+msgid "the threads must be {low} to {high}, not {value}"
+msgstr "线程数必须在 {low} 到 {high} 之间，不能是 {value}"
+
+#: src/words/errors.rs
+msgid ""
+"the maximum time must be {low} to {high} minutes in steps of 5, not {value}"
+msgstr "最长时间必须在 {low} 到 {high} 分钟之间，以 5 为单位，不能是 {value}"
+
+#: src/words/errors.rs
+msgid "a sequence has at least one step"
+msgstr "序列至少要有一个步骤"
+
+#: src/words/errors.rs
+msgid "a sequence has at most {most} steps, not {n}"
+msgstr "序列最多有 {most} 个步骤，不能是 {n} 个"
+
+#: src/words/errors.rs
+msgid "the name is empty"
+msgstr "名称为空"
+
+#: src/words/errors.rs
+msgid "the name is longer than {n} characters"
+msgstr "名称超过 {n} 个字符"
+
+#: src/words/errors.rs
+msgid "the repeat count must be 1 to 50, not {n}"
+msgstr "重复次数必须在 1 到 50 之间，不能是 {n}"
+
+#: src/words/errors.rs
+msgid "only the last step can run until stopped, not step {n}"
+msgstr "只有最后一个步骤可以运行到手动停止，步骤 {n} 不行"
+
+#: src/words/errors.rs
+msgid "there is no step {n}"
+msgstr "没有步骤 {n}"
+
+#. Translators: {error} is what the system says, as in "Permission denied".
+#: src/words/errors.rs
+msgid "cannot read the file: {error}"
+msgstr "无法读取文件：{error}"
+
+#: src/words/errors.rs
+msgid "the file is larger than {n} bytes"
+msgstr "文件大于 {n} 字节"
+
+#: src/words/errors.rs
+msgid "the file is not text"
+msgstr "文件不是文本"
+
+#. Translators: {error} is what the TOML parser says, in English.
+#: src/words/errors.rs
+msgid "the file is not valid TOML: {error}"
+msgstr "文件不是有效的 TOML：{error}"
+
+#: src/words/errors.rs
+msgid "the file has no format number"
+msgstr "文件没有格式编号"
+
+#: src/words/errors.rs
+msgid "the file has format {n}, newer than this version of Cautes reads"
+msgstr "文件的格式为 {n}，比此版本的 Cautes 所能读取的更新"
+
+#: src/words/errors.rs
+msgid "the file has format {n}, which no version of Cautes writes"
+msgstr "文件的格式为 {n}，没有任何版本的 Cautes 会写入这种格式"
+
+#. Translators: a key of a sequence file is missing, as in "step[0].test: missing".
+#: src/words/errors.rs
+msgid "missing"
+msgstr "缺失"
+
+#: src/words/errors.rs
+msgid "must be a whole number"
+msgstr "必须是整数"
+
+#: src/words/errors.rs
+msgid "must be a multiple of {n}"
+msgstr "必须是 {n} 的倍数"
+
+#. Translators: a key of a sequence file; {test} is a test's title.
+#: src/words/errors.rs
+msgid "does not apply to {test}"
+msgstr "不适用于“{test}”"
+
+#. Translators: {value} is a word of the file's format.
+#: src/words/errors.rs
+msgid "only {value} is meaningful; leave it out instead"
+msgstr "只有 {value} 有意义；否则请省略"
+
+#. Translators: the three are keys of a sequence file.
+#: src/words/errors.rs
+msgid ""
+"one of {minutes} and {rounds}; with {until_stopped}, the one its test keeps"
+msgstr ""
+"{minutes} 和 {rounds} 二选一；使用 {until_stopped} 时，选该测试所保留的那一个"
+
+#. Translators: {list} is in quotes, as in "0-x".
+#: src/words/errors.rs
+msgid "invalid CPU list {list}"
+msgstr "无效的 CPU 列表 {list}"
+
+#. Translators: the decimal separator, as in "73.5 °C"; "," in many languages.
+#: src/words/format.rs
+msgctxt "decimal separator"
+msgid "."
+msgstr "."
+
+#. Translators: the separator between groups of three digits, as in "1,200 RPM"; "." or a
+#. narrow space in many languages.
+#: src/words/format.rs
+msgctxt "digit grouping"
+msgid ","
+msgstr ","
+
+#. Translators: a temperature; {value} is the number, {unit} "°C" or "°F".
+#: src/words/format.rs
+msgid "{value} {unit}"
+msgstr "{value} {unit}"
+
+#. Translators: a size; {value} is the number of gibibytes.
+#. Translators: a module's size; {value} is the number of gibibytes.
+#: src/words/format.rs src/words/hardware.rs src/words/run/cards.rs
+#: src/words/run/result.rs
+msgid "{value} GiB"
+msgstr "{value} GiB"
+
+#. Translators: a duration below a minute.
+#: src/words/format.rs
+msgid "{seconds} s"
+msgstr "{seconds} 秒"
+
+#. Translators: a duration in whole minutes.
+#: src/words/format.rs
+msgid "{minutes} min"
+msgstr "{minutes} 分钟"
+
+#. Translators: a duration in minutes and seconds; {seconds} has two digits.
+#: src/words/format.rs
+msgid "{minutes} min {seconds} s"
+msgstr "{minutes} 分 {seconds} 秒"
+
+#. Translators: a duration in whole hours.
+#: src/words/format.rs
+msgid "{hours} h"
+msgstr "{hours} 小时"
+
+#. Translators: a duration in hours and minutes; {minutes} has two digits.
+#: src/words/format.rs
+msgid "{hours} h {minutes} min"
+msgstr "{hours} 小时 {minutes} 分"
+
+#. Translators: an estimate inside a sentence, as in "Built in · All Cores · about 12 min".
+#: src/words/format.rs
+msgid "about {estimate}"
+msgstr "约 {estimate}"
+
+#. Translators: a date; {time} is "14:05".
+#: src/words/format.rs
+msgid "Today {time}"
+msgstr "今天 {time}"
+
+#. Translators: a date inside a sentence, as in "Last run: passed, today 14:05".
+#: src/words/format.rs
+msgid "today {time}"
+msgstr "今天 {time}"
+
+#. Translators: a date; {time} is "09:12".
+#: src/words/format.rs
+msgid "Yesterday {time}"
+msgstr "昨天 {time}"
+
+#. Translators: a date inside a sentence, as in "Last run: failed, yesterday 09:12".
+#: src/words/format.rs
+msgid "yesterday {time}"
+msgstr "昨天 {time}"
+
+#. Translators: a date, as in "Mon 1 Dec 14:05"; {weekday} and {month} are abbreviated.
+#: src/words/format.rs
+msgid "{weekday} {day} {month} {time}"
+msgstr "{month}{day}日 {weekday} {time}"
+
+#. Translators: a date with its year, as in "Mon 30 Nov 2026, 19:49"; {weekday} and {month}
+#. are abbreviated.
+#: src/words/format.rs
+msgid "{weekday} {day} {month} {year}, {time}"
+msgstr "{year}年{month}{day}日 {weekday} {time}"
+
+#: src/words/format.rs
+msgctxt "weekday"
+msgid "Mon"
+msgstr "周一"
+
+#: src/words/format.rs
+msgctxt "weekday"
+msgid "Tue"
+msgstr "周二"
+
+#: src/words/format.rs
+msgctxt "weekday"
+msgid "Wed"
+msgstr "周三"
+
+#: src/words/format.rs
+msgctxt "weekday"
+msgid "Thu"
+msgstr "周四"
+
+#: src/words/format.rs
+msgctxt "weekday"
+msgid "Fri"
+msgstr "周五"
+
+#: src/words/format.rs
+msgctxt "weekday"
+msgid "Sat"
+msgstr "周六"
+
+#: src/words/format.rs
+msgctxt "weekday"
+msgid "Sun"
+msgstr "周日"
+
+#: src/words/format.rs
+msgctxt "month"
+msgid "Jan"
+msgstr "1月"
+
+#: src/words/format.rs
+msgctxt "month"
+msgid "Feb"
+msgstr "2月"
+
+#: src/words/format.rs
+msgctxt "month"
+msgid "Mar"
+msgstr "3月"
+
+#: src/words/format.rs
+msgctxt "month"
+msgid "Apr"
+msgstr "4月"
+
+#: src/words/format.rs
+msgctxt "month"
+msgid "May"
+msgstr "5月"
+
+#: src/words/format.rs
+msgctxt "month"
+msgid "Jun"
+msgstr "6月"
+
+#: src/words/format.rs
+msgctxt "month"
+msgid "Jul"
+msgstr "7月"
+
+#: src/words/format.rs
+msgctxt "month"
+msgid "Aug"
+msgstr "8月"
+
+#: src/words/format.rs
+msgctxt "month"
+msgid "Sep"
+msgstr "9月"
+
+#: src/words/format.rs
+msgctxt "month"
+msgid "Oct"
+msgstr "10月"
+
+#: src/words/format.rs
+msgctxt "month"
+msgid "Nov"
+msgstr "11月"
+
+#: src/words/format.rs
+msgctxt "month"
+msgid "Dec"
+msgstr "12月"
+
+#. Translators: a list continues, as in "1, 3"; the last item uses "and".
+#: src/words/format.rs
+msgid "{list}, {item}"
+msgstr "{list}、{item}"
+
+#. Translators: the last item of a list, as in "1, 3 and 5".
+#: src/words/format.rs
+msgid "{list} and {last}"
+msgstr "{list} 和 {last}"
+
+#. Translators: the separator between the items of a line, as in "10 minutes, all cores, AVX2".
+#: src/words/format.rs
+msgctxt "joins parts"
+msgid ", "
+msgstr "，"
+
+#: src/words/format.rs
+msgid "Core {list}"
+msgid_plural "Cores {list}"
+msgstr[0] "核心 {list}"
+
+#: src/words/format.rs
+msgid "CPU {list}"
+msgid_plural "CPUs {list}"
+msgstr[0] "CPU {list}"
+
+#. Translators: any other ordinal number: "4th", "11th", "12th".
+#: src/words/format.rs
+msgid "{n}th"
+msgstr "第 {n} 个"
+
+#. Translators: an ordinal number ending in 1 but not in 11: "1st", "21st".
+#: src/words/format.rs
+msgid "{n}st"
+msgstr "第 {n} 个"
+
+#. Translators: an ordinal number ending in 2 but not in 12: "2nd", "22nd".
+#: src/words/format.rs
+msgid "{n}nd"
+msgstr "第 {n} 个"
+
+#. Translators: an ordinal number ending in 3 but not in 13: "3rd", "23rd".
+#: src/words/format.rs
+msgid "{n}rd"
+msgstr "第 {n} 个"
+
+#. Translators: {position} is an ordinal number, as in "Runs 1st".
+#: src/words/format.rs
+msgid "Runs {position}"
+msgstr "执行顺序：{position}"
+
+#: src/words/hardware.rs
+msgid "Instruction Sets"
+msgstr "指令集"
+
+#. Translators: the memory modules.
+#: src/words/hardware.rs
+msgid "Modules"
+msgstr "内存模块"
+
+#. Translators: the computer that Cautes runs on.
+#: src/words/hardware.rs src/words/share.rs
+msgid "Machine"
+msgstr "计算机"
+
+#: src/words/hardware.rs
+msgid "The few that matter to the tests. All of them are in the copied text."
+msgstr "对测试有影响的几种。复制的文本中包含全部指令集。"
+
+#: src/words/hardware.rs
+msgid ""
+"What each module declares (SPD) is what it offers, not what the machine "
+"uses: of the settings in use only the speed is known."
+msgstr ""
+"每个模块声明的信息（SPD）是它所支持的，而不是计算机正在使用的：在用的设置中，"
+"只有速度是已知的。"
+
+#: src/words/hardware.rs
+msgid "Vendor and model"
+msgstr "厂商和型号"
+
+#: src/words/hardware.rs
+msgid "Packages, cores and threads"
+msgstr "封装、核心和线程"
+
+#: src/words/hardware.rs
+msgid "Kinds of cores"
+msgstr "核心类型"
+
+#: src/words/hardware.rs
+msgid "Clock range"
+msgstr "频率范围"
+
+#: src/words/hardware.rs
+msgid "Preference ranking of the cores"
+msgstr "核心的优先级排序"
+
+#. Translators: the version of the processor’s microcode.
+#: src/words/hardware.rs
+msgid "Microcode"
+msgstr "微码"
+
+#: src/words/hardware.rs
+msgid "Frequency driver and power mode"
+msgstr "频率驱动和电源模式"
+
+#: src/words/hardware.rs
+msgid "Configured power limits"
+msgstr "配置的功率限值"
+
+#: src/words/hardware.rs
+msgid "Test variant on this processor"
+msgstr "此处理器使用的测试程序变体"
+
+#. Translators: the total amount of memory.
+#: src/words/hardware.rs
+msgid "Total"
+msgstr "总计"
+
+#: src/words/hardware.rs
+msgctxt "available memory"
+msgid "Available"
+msgstr "可用"
+
+#. Translators: swap memory.
+#: src/words/hardware.rs
+msgid "Swap"
+msgstr "交换空间"
+
+#: src/words/hardware.rs
+msgid "Reports memory errors to the system"
+msgstr "向系统报告内存错误"
+
+#. Translators: the shape of a memory module, as in "DIMM" or "SO-DIMM".
+#: src/words/hardware.rs
+msgid "Form factor"
+msgstr "外形规格"
+
+#: src/words/hardware.rs
+msgid "Configured speed"
+msgstr "配置的速度"
+
+#: src/words/hardware.rs
+msgid "Manufacturer"
+msgstr "制造商"
+
+#: src/words/hardware.rs
+msgid "Part number"
+msgstr "部件号"
+
+#. Translators: the ranks of a memory module: "Single rank", "Dual rank".
+#: src/words/hardware.rs
+msgid "Rank"
+msgstr "Rank"
+
+#: src/words/hardware.rs
+msgid "Serial number"
+msgstr "序列号"
+
+#: src/words/hardware.rs
+msgid "Memory chips"
+msgstr "内存颗粒"
+
+#. Translators: when a memory module was manufactured, as in "Week 32, 2021".
+#: src/words/hardware.rs
+msgid "Made"
+msgstr "生产日期"
+
+#: src/words/hardware.rs
+msgid "Performance profiles (XMP, EXPO)"
+msgstr "性能配置文件（XMP、EXPO）"
+
+#. Translators: the maker of the machine.
+#: src/words/hardware.rs
+msgid "Vendor"
+msgstr "厂商"
+
+#. Translators: the model of the machine.
+#: src/words/hardware.rs
+msgid "Product"
+msgstr "产品"
+
+#. Translators: the motherboard: its vendor and its model.
+#: src/words/hardware.rs
+msgid "Board"
+msgstr "主板"
+
+#. Translators: the BIOS or UEFI: its vendor, version and date.
+#: src/words/hardware.rs
+msgid "Firmware"
+msgstr "固件"
+
+#. Translators: the operating system and its kernel.
+#: src/words/hardware.rs src/words/run/result.rs
+msgid "System"
+msgstr "系统"
+
+#. Translators: graphics cards.
+#: src/words/hardware.rs
+msgid "Graphics"
+msgstr "显卡"
+
+#. Translators: disks: hard disks and SSDs.
+#: src/words/hardware.rs
+msgid "Drives"
+msgstr "驱动器"
+
+#. Translators: the versions of Cautes and of its test engines.
+#: src/words/hardware.rs src/words/run/result.rs
+msgid "Versions"
+msgstr "版本"
+
+#: src/words/hardware.rs src/words/sensors.rs
+msgid "Not exposed in this virtual machine"
+msgstr "此虚拟机未提供"
+
+#: src/words/hardware.rs
+msgid "Not available in this virtual machine"
+msgstr "在此虚拟机中不可用"
+
+#: src/words/hardware.rs
+msgid "Not exposed by the system"
+msgstr "系统未提供"
+
+#: src/words/hardware.rs
+msgid "Not readable on AMD processors"
+msgstr "在 AMD 处理器上无法读取"
+
+#: src/words/hardware.rs
+msgid "The system does not rank these cores"
+msgstr "系统没有对这些核心排序"
+
+#: src/words/hardware.rs
+msgid "Not described by the firmware"
+msgstr "固件中没有描述"
+
+#: src/words/hardware.rs
+msgid "This module has no sensor"
+msgstr "此模块没有传感器"
+
+#: src/words/hardware.rs
+msgid "None on this module"
+msgstr "此模块没有"
+
+#. Translators: the processor's vendor, then its family, model and stepping.
+#: src/words/hardware.rs
+msgid "{vendor} · {model}"
+msgstr "{vendor} · {model}"
+
+#: src/words/hardware.rs
+msgid "Family {family}, model {model}, stepping {stepping}"
+msgstr "系列 {family}，型号 {model}，步进 {stepping}"
+
+#: src/words/hardware.rs
+msgid "Family {family}, model {model}"
+msgstr "系列 {family}，型号 {model}"
+
+#: src/words/hardware.rs
+msgid "{count} package"
+msgid_plural "{count} packages"
+msgstr[0] "{count} 个封装"
+
+#: src/words/hardware.rs
+msgid "{count} core"
+msgid_plural "{count} cores"
+msgstr[0] "{count} 个核心"
+
+#: src/words/hardware.rs
+msgid "{count} thread"
+msgid_plural "{count} threads"
+msgstr[0] "{count} 个线程"
+
+#. Translators: "1 package, 16 cores, 32 threads".
+#: src/words/hardware.rs
+msgid "{packages}, {cores}, {threads}"
+msgstr "{packages}，{cores}，{threads}"
+
+#: src/words/hardware.rs
+msgid "One kind of core"
+msgstr "一种核心"
+
+#. Translators: the kinds of cores, as in "6 performance cores (2 threads each), 8
+#. efficiency cores".
+#: src/words/hardware.rs
+msgid "{performance}, {efficiency}"
+msgstr "{performance}，{efficiency}"
+
+#. Translators: {threads} is 2 or more.
+#: src/words/hardware.rs
+msgid "{count} performance core ({threads} threads each)"
+msgid_plural "{count} performance cores ({threads} threads each)"
+msgstr[0] "{count} 个性能核（每核 {threads} 个线程）"
+
+#: src/words/hardware.rs
+msgid "{count} performance core"
+msgid_plural "{count} performance cores"
+msgstr[0] "{count} 个性能核"
+
+#. Translators: {threads} is 2 or more.
+#: src/words/hardware.rs
+msgid "{count} efficiency core ({threads} threads each)"
+msgid_plural "{count} efficiency cores ({threads} threads each)"
+msgstr[0] "{count} 个能效核（每核 {threads} 个线程）"
+
+#: src/words/hardware.rs
+msgid "{count} efficiency core"
+msgid_plural "{count} efficiency cores"
+msgstr[0] "{count} 个能效核"
+
+#: src/words/hardware.rs
+msgid "Clock range, all cores"
+msgstr "频率范围，所有核心"
+
+#: src/words/hardware.rs
+msgid "Clock range, performance cores"
+msgstr "频率范围，性能核"
+
+#: src/words/hardware.rs
+msgid "Clock range, efficiency cores"
+msgstr "频率范围，能效核"
+
+#. Translators: a range of clocks in GHz, as in "0.58 to 5.09 GHz".
+#: src/words/hardware.rs src/words/run/cooling.rs
+msgid "{low} to {high} GHz"
+msgstr "{low} 到 {high} GHz"
+
+#. Translators: cores inside a sentence, as in "(cores 0 and 3)".
+#: src/words/hardware.rs src/words/setup.rs
+msgid "core {list}"
+msgid_plural "cores {list}"
+msgstr[0] "核心 {list}"
+
+#. Translators: how the system ranks the cores, as in "From 236 (cores 0 and 3) down
+#. to 166".
+#: src/words/hardware.rs
+msgid "From {high} ({cores}) down to {low}"
+msgstr "从 {high}（{cores}）到 {low}"
+
+#. Translators: how a processor with two kinds of cores ranks them, as in "Performance
+#. cores first (70 to 66), efficiency cores 41".
+#: src/words/hardware.rs
+msgid "Performance cores first ({performance}), efficiency cores {efficiency}"
+msgstr "性能核优先（{performance}），能效核 {efficiency}"
+
+#. Translators: a range of ranks, as in "70 to 66".
+#: src/words/hardware.rs src/words/setup.rs
+msgid "{high} to {low}"
+msgstr "{high} 到 {low}"
+
+#. Translators: the frequency driver, then the power mode.
+#: src/words/hardware.rs
+msgid "{driver} · Power Saver"
+msgstr "{driver} · 节电"
+
+#: src/words/hardware.rs
+msgid "Long term {watts} W"
+msgstr "长期 {watts} W"
+
+#. Translators: two power limits, as in "15 W long term, 25 W for the first 28 s".
+#: src/words/hardware.rs
+msgid "{long} W long term, {short} W for the first {seconds} s"
+msgstr "长期 {long} W，前 {seconds} 秒 {short} W"
+
+#. Translators: the instruction set the test programs use, as in "AVX2 workers".
+#: src/words/hardware.rs
+msgid "{build} workers"
+msgstr "{build} 计算进程"
+
+#. Translators: the instruction set the test programs use, on a processor the
+#. diagnostic test cannot run on.
+#: src/words/hardware.rs
+msgid "{build} workers. The diagnostic test needs AVX2."
+msgstr "{build} 计算进程。诊断测试需要 AVX2。"
+
+#. Translators: this processor has the instruction set. Agrees with "instruction set".
+#: src/words/hardware.rs
+msgid "Available"
+msgstr "可用"
+
+#: src/words/hardware.rs
+msgid "Not on this processor"
+msgstr "此处理器不支持"
+
+#: src/words/hardware.rs
+msgid "All {count} feature"
+msgid_plural "All {count} features"
+msgstr[0] "全部 {count} 项特性"
+
+#: src/words/hardware.rs
+msgid "Vulnerability Mitigations"
+msgstr "漏洞缓解措施"
+
+#: src/words/hardware.rs
+msgid ""
+"Mitigated: {mitigated} · Not affected: {unaffected} · Vulnerable: "
+"{vulnerable}"
+msgstr "已缓解：{mitigated} · 不受影响：{unaffected} · 存在漏洞：{vulnerable}"
+
+#: src/words/hardware.rs
+msgid "Speculative store bypass"
+msgstr "Speculative store bypass"
+
+#: src/words/hardware.rs
+msgid "TSX asynchronous abort"
+msgstr "TSX asynchronous abort"
+
+#: src/words/hardware.rs
+msgid "iTLB multihit"
+msgstr "iTLB multihit"
+
+#: src/words/hardware.rs
+msgid "MMIO stale data"
+msgstr "MMIO stale data"
+
+#: src/words/hardware.rs
+msgid "Speculative return stack overflow"
+msgstr "Speculative return stack overflow"
+
+#: src/words/hardware.rs
+msgid "Gather data sampling"
+msgstr "Gather data sampling"
+
+#: src/words/hardware.rs
+msgid "Register file data sampling"
+msgstr "Register file data sampling"
+
+#: src/words/hardware.rs
+msgid "Indirect target selection"
+msgstr "Indirect target selection"
+
+#: src/words/hardware.rs
+msgid "Transient scheduler attacks"
+msgstr "Transient scheduler attacks"
+
+#: src/words/hardware.rs
+msgid "Old microcode"
+msgstr "微码过旧"
+
+#. Translators: the machine reports memory errors through a driver of the kernel; {count} of
+#. them.
+#: src/words/hardware.rs
+msgid "Yes, through {driver}. Count: {count}"
+msgstr "是，通过 {driver}。数量：{count}"
+
+#: src/words/hardware.rs
+msgid "No: this machine does not report memory errors to the system"
+msgstr "否：这台计算机不向系统报告内存错误"
+
+#: src/words/hardware.rs
+msgctxt "no swap"
+msgid "None"
+msgstr "无"
+
+#. Translators: a heading (a noun): how the processor is built, of packages, cores and
+#. threads.
+#: src/words/hardware.rs
+msgid "Structure"
+msgstr "结构"
+
+#: src/words/hardware.rs
+msgid "Packages, groups of cores sharing a cache, cores and their threads"
+msgstr "封装、共享缓存的核心组、核心及其线程"
+
+#: src/words/hardware.rs
+msgid "Structure of the processor"
+msgstr "处理器的结构"
+
+#. Translators: ★ and ● are the marks drawn before a core's rank on the map; keep them.
+#: src/words/hardware.rs
+msgid ""
+"★ the best core of its cache group, ● the second best. The numbers are the "
+"preference rank, as the system reports it: higher is preferred. Cells are "
+"logical CPUs; boxes are cores, grouped by shared cache."
+msgstr ""
+"★ 是其缓存组中最好的核心，● 是第二好的。数字是系统报告的优先级：越高越优先。"
+"格子代表逻辑 CPU，方框代表核心，并按共享缓存分组。"
+
+#: src/words/hardware.rs
+msgid "Cells are logical CPUs; boxes are cores, grouped by shared cache."
+msgstr "格子代表逻辑 CPU，方框代表核心，并按共享缓存分组。"
+
+#. Translators: the memory slots of the motherboard.
+#: src/words/hardware.rs
+msgid "Slots"
+msgstr "插槽"
+
+#: src/words/hardware.rs
+msgid "Memory slots"
+msgstr "内存插槽"
+
+#: src/words/hardware.rs
+msgid ""
+"{filled} of {total} slot filled, from the firmware’s description of the "
+"machine"
+msgid_plural ""
+"{filled} of {total} slots filled, from the firmware’s description of the "
+"machine"
+msgstr[0] "根据固件对计算机的描述，已使用 {filled} 个插槽，共 {total} 个"
+
+#: src/words/hardware.rs
+msgid "The firmware of this virtual machine describes no memory modules."
+msgstr "此虚拟机的固件没有描述任何内存模块。"
+
+#: src/words/hardware.rs
+msgid "The firmware of this machine describes no memory modules."
+msgstr "这台计算机的固件没有描述任何内存模块。"
+
+#. Translators: a memory slot without a module.
+#: src/words/hardware.rs
+msgid "Empty"
+msgstr "空"
+
+#: src/words/hardware.rs
+msgid "{slot}: {size} {type}"
+msgstr "{slot}：{size} {type}"
+
+#: src/words/hardware.rs
+msgid "{slot}: empty"
+msgstr "{slot}：空"
+
+#: src/words/hardware.rs
+msgid "Show Serial Numbers"
+msgstr "显示序列号"
+
+#. Translators: the serial number is hidden, as in "Serial number: Hidden".
+#: src/words/hardware.rs
+msgid "Hidden"
+msgstr "已隐藏"
+
+#: src/words/hardware.rs
+msgid "{slot} · {size} {type}"
+msgstr "{slot} · {size} {type}"
+
+#: src/words/hardware.rs
+msgid "{speed} MT/s"
+msgstr "{speed} MT/s"
+
+#: src/words/hardware.rs
+msgid "{speed}, the only setting in use that is known"
+msgstr "{speed}，这是唯一已知的在用设置"
+
+#. Translators: a memory module with one rank.
+#: src/words/hardware.rs
+msgid "Single rank"
+msgstr "单 Rank"
+
+#: src/words/hardware.rs
+msgid "Dual rank"
+msgstr "双 Rank"
+
+#: src/words/hardware.rs
+msgid "Quad rank"
+msgstr "四 Rank"
+
+#: src/words/hardware.rs
+msgid "{count} rank"
+msgid_plural "{count} ranks"
+msgstr[0] "{count} 个 Rank"
+
+#. Translators: {rank} is like "Dual rank"; registered (RDIMM) is a kind of memory module.
+#: src/words/hardware.rs
+msgid "{rank}, registered"
+msgstr "{rank}，带寄存器"
+
+#: src/words/hardware.rs
+msgid "{temperature} (sensor {sensor}, no limit)"
+msgstr "{temperature}（传感器 {sensor}，无限值）"
+
+#: src/words/hardware.rs
+msgid "Week {week}, {year}"
+msgstr "{year} 年第 {week} 周"
+
+#: src/words/hardware.rs
+msgid "Standard timings, {grade}"
+msgstr "标准时序，{grade}"
+
+#: src/words/hardware.rs
+msgid "{timings} at {voltage} V"
+msgstr "{timings}，{voltage} V"
+
+#: src/words/hardware.rs
+msgid "EXPO profile {number}"
+msgstr "EXPO 配置文件 {number}"
+
+#: src/words/hardware.rs
+msgid "XMP profile {number}"
+msgstr "XMP 配置文件 {number}"
+
+#: src/words/hardware.rs
+msgid "{grade}, {timings}"
+msgstr "{grade}，{timings}"
+
+#: src/words/hardware.rs
+msgid "Declared by the module (SPD)"
+msgstr "由模块声明（SPD）"
+
+#: src/words/hardware.rs
+msgid "Not exposed by the kernel for this module"
+msgid_plural "Not exposed by the kernel for these modules"
+msgstr[0] "内核没有为所装的模块提供此信息"
+
+#: src/words/hardware.rs
+msgid "{text} (a placeholder from the firmware)"
+msgstr "{text}（来自固件的占位符）"
+
+#: src/words/hardware.rs
+msgid "{distribution}, kernel {kernel}"
+msgstr "{distribution}，内核 {kernel}"
+
+#: src/words/hardware.rs
+msgid "{maker} graphics ({driver})"
+msgstr "{maker} 显卡（{driver}）"
+
+#: src/words/hardware.rs
+msgid "Graphics ({driver})"
+msgstr "显卡（{driver}）"
+
+#: src/words/hardware.rs src/words/report.rs src/words/run/result.rs
+msgid "Cautes {version}"
+msgstr "Cautes {version}"
+
+#. Translators: in the row "Versions", an engine Cautes did not find, as in "Mlucas: not
+#. installed".
+#: src/words/hardware.rs
+msgid "{engine}: not installed"
+msgstr "{engine}：未安装"
+
+#: src/words/hardware.rs
+msgid "Hardware information copied"
+msgstr "硬件信息已复制"
+
+#. Translators: a row of the Hardware view in the copied text, as in "Microcode: 0x0a201210".
+#: src/words/hardware.rs
+msgid "{label}: {value}"
+msgstr "{label}：{value}"
+
+#: src/words/hardware.rs
+msgid "{group}: {caches}, {count} core"
+msgid_plural "{group}: {caches}, {count} cores"
+msgstr[0] "{group}：{caches}，{count} 个核心"
+
+#: src/words/history.rs
+msgctxt "runs kept"
+msgid "forever"
+msgstr "永久"
+
+#: src/words/history.rs
+msgctxt "runs kept"
+msgid "for a year"
+msgstr "一年"
+
+#: src/words/history.rs
+msgctxt "runs kept"
+msgid "for 3 months"
+msgstr "3 个月"
+
+#: src/words/history.rs
+msgctxt "runs kept"
+msgid "for a month"
+msgstr "一个月"
+
+#. Translators: the caption of the History view; {period} is "forever", "for a year"…
+#: src/words/history.rs
+msgid "{n} run on this machine, kept {period}."
+msgid_plural "{n} runs on this machine, kept {period}."
+msgstr[0] "这台计算机上有 {n} 次运行，保留时间：{period}。"
+
+#. Translators: the caption of a sequence in the History view.
+#: src/words/history.rs src/words/run/verdict.rs
+msgid "{n} step"
+msgid_plural "{n} steps"
+msgstr[0] "{n} 个步骤"
+
+#. Translators: the verdict of a run: the test passed. Agrees with "test".
+#: src/words/history.rs src/words/run/verdict.rs
+msgid "Passed"
+msgstr "通过"
+
+#. Translators: the verdict of a run: the test failed. Agrees with "test".
+#: src/words/history.rs src/words/run/verdict.rs
+msgid "Failed"
+msgstr "未通过"
+
+#. Translators: the verdict of a run that you stopped. Agrees with "test".
+#: src/words/history.rs src/words/run/verdict.rs
+msgid "Stopped"
+msgstr "已停止"
+
+#. Translators: the verdict of a run that the test itself ended: the run could not go on.
+#. Agrees with "test".
+#: src/words/history.rs
+msgid "Aborted"
+msgstr "已中止"
+
+#. Translators: the verdict of a run that a freeze or a restart of the machine cut short.
+#. Agrees with "test".
+#: src/words/history.rs src/words/run/verdict.rs
+msgid "Interrupted"
+msgstr "已中断"
+
+#: src/words/history.rs src/words/run/cards.rs
+msgctxt "no errors in a run"
+msgid "None"
+msgstr "无"
+
+#. Translators: a run of the History view as a screen reader reads it.
+#: src/words/history.rs
+msgid "{title}, {date}, {verdict}"
+msgstr "{title}，{date}，{verdict}"
+
+#. Translators: a run without errors, inside a line, as in "8 min · no errors".
+#: src/words/history.rs
+msgid "no errors"
+msgstr "无错误"
+
+#: src/words/history.rs src/words/run/header.rs src/words/run/verdict.rs
+msgid "{n} error"
+msgid_plural "{n} errors"
+msgstr[0] "{n} 个错误"
+
+#. Translators: a run in a narrow History view: its date, how long it ran, its errors.
+#: src/words/history.rs
+msgid "{date} · {duration} · {errors}"
+msgstr "{date} · {duration} · {errors}"
+
+#: src/words/history.rs
+msgid "Clear the History?"
+msgstr "清空历史记录？"
+
+#: src/words/history.rs
+msgid ""
+"Every result on this machine is deleted, with its errors, graphs and events."
+msgstr "这台计算机上的所有结果，连同其错误、图表和事件，都会被删除。"
+
+#: src/words/history.rs
+msgid "Clear History"
+msgstr "清空历史记录"
+
+#: src/words/history.rs
+msgid "History cleared"
+msgstr "历史记录已清空"
+
+#: src/words/history.rs
+msgid "History cleared, except a run still being saved"
+msgid_plural "History cleared, except {n} runs still being saved"
+msgstr[0] "历史记录已清空，仍在保存的 {n} 次运行除外"
+
+#: src/words/history.rs
+msgid "Part of the history could not be cleared"
+msgstr "部分历史记录无法清空"
+
+#: src/words/history.rs
+msgid "The history could not be cleared"
+msgstr "无法清空历史记录"
+
+#. Translators: {title} is the title of the test or the name of the sequence.
+#: src/words/interrupted.rs
+msgid ""
+"The machine froze or restarted while “{title}” was running. Cautes found its "
+"log when it started again."
+msgstr ""
+"“{title}”运行期间，计算机死机或重新启动了。Cautes 在再次启动时找到了它的日"
+"志。"
+
+#: src/words/interrupted.rs
+msgid "For someone tuning a processor, that is a result too."
+msgstr "对正在调校处理器的人来说，这也是一种结果。"
+
+#: src/words/interrupted.rs
+msgid "It had already found an error, so the run is failed."
+msgstr "此前已经发现了错误，因此这次运行未通过。"
+
+#. Translators: the run's title and when it started, as in "All Cores, started today 14:05".
+#: src/words/interrupted.rs
+msgid "{title}, started {date}"
+msgstr "{title}，开始于{date}"
+
+#: src/words/interrupted.rs
+msgid "When the log ended"
+msgstr "日志结束时"
+
+#. Translators: {duration} after the start of the run, as in "17 min 40 s into the run".
+#: src/words/interrupted.rs
+msgid "{duration} into the run"
+msgstr "运行开始后 {duration}"
+
+#: src/words/interrupted.rs
+msgctxt "what was running"
+msgid "Running"
+msgstr "当时正在运行"
+
+#. Translators: a step of a sequence, as in "Core by Core (step 2 of 4)".
+#: src/words/interrupted.rs
+msgid "{title} (step {step} of {steps})"
+msgstr "{title}（步骤 {step}，共 {steps} 步）"
+
+#. Translators: the core of a Core by Core turn, as in "Core by Core, Core 7 (CPUs 7
+#. and 23)".
+#: src/words/interrupted.rs
+msgid "{place}, {core} ({cpus})"
+msgstr "{place}，{core}（{cpus}）"
+
+#. Translators: the round of a turn, as in "Core 7 (CPU 7) in round 2".
+#: src/words/interrupted.rs
+msgid "{place} in round {round}"
+msgstr "{place}，第 {round} 轮"
+
+#. Translators: how far into its turn a core was, as in "…, 2 min 40 s into its turn".
+#: src/words/interrupted.rs
+msgid "{place}, {duration} into its turn"
+msgstr "{place}，该核心本次已测试 {duration}"
+
+#. Translators: the round of a memory test, as in "Memory, round 2".
+#: src/words/interrupted.rs
+msgid "{place}, round {round}"
+msgstr "{place}，第 {round} 轮"
+
+#. Translators: the last value of a sensor before the log ended, as in "Last Tctl".
+#: src/words/interrupted.rs
+msgid "Last {name}"
+msgstr "最后的值：{name}"
+
+#. Translators: {core} is "Core 5".
+#: src/words/interrupted.rs
+msgid "{core} clock"
+msgstr "{core} 频率"
+
+#. Translators: the average clock of all logical CPUs.
+#: src/words/interrupted.rs src/words/run/graph.rs src/words/run/result.rs
+msgid "Mean clock"
+msgstr "平均频率"
+
+#: src/words/interrupted.rs src/words/run/cooling.rs src/words/run/errors.rs
+#: src/words/run/graph.rs src/words/run/map.rs
+msgid "{value} GHz"
+msgstr "{value} GHz"
+
+#: src/words/interrupted.rs src/words/run/cards.rs src/words/run/graph.rs
+#: src/words/sensors.rs
+msgid "{value} V"
+msgstr "{value} V"
+
+#. Translators: the last temperature of an interrupted run, as in "Last package temperature".
+#: src/words/interrupted.rs
+msgid "package temperature"
+msgstr "封装温度"
+
+#. Translators: the last voltage of an interrupted run, as in "Last core voltage".
+#: src/words/interrupted.rs
+msgid "core voltage"
+msgstr "核心电压"
+
+#. Translators: the title of the test that loads every core at once.
+#: src/words/kinds.rs
+msgid "All Cores"
+msgstr "所有核心"
+
+#. Translators: the title of the test that runs OpenDCDiag.
+#: src/words/kinds.rs
+msgid "Processor Diagnostic"
+msgstr "处理器诊断"
+
+#. Translators: the title of the test of the machine’s cooling, and the heading of its
+#. result.
+#: src/words/kinds.rs src/words/share.rs
+msgid "Cooling"
+msgstr "散热"
+
+#: src/words/kinds.rs
+msgid "Processor and Memory"
+msgstr "处理器和内存"
+
+#: src/words/kinds.rs
+msgid ""
+"Every logical CPU at once: the most load and heat. A result per logical CPU."
+msgstr "同时使用所有逻辑 CPU：负载和发热最大。每个逻辑 CPU 各有一个结果。"
+
+#: src/words/kinds.rs
+msgid ""
+"One core at a time, at its highest clock and voltage, where many undervolts "
+"fail."
+msgstr "每次一个核心，处于其最高频率和电压，许多降压设置正是在此时出错。"
+
+#: src/words/kinds.rs
+msgid ""
+"Many small tests of instruction groups: less heat, the most detailed error "
+"reports."
+msgstr "许多针对指令组的小测试：发热较少，错误报告最详细。"
+
+#: src/words/kinds.rs
+msgid ""
+"Writes patterns over most of the free memory and reads them back, in rounds."
+msgstr "向大部分空闲内存写入模式数据再读回，逐轮进行。"
+
+#: src/words/kinds.rs
+msgid ""
+"Full load until the temperatures settle. Tells which limit holds the "
+"processor back."
+msgstr "满载运行直到温度稳定。指出是哪个限值限制了处理器。"
+
+#: src/words/kinds.rs
+msgid ""
+"Large computations next to the memory test, for a machine that fails only "
+"when everything is hot."
+msgstr "大规模计算与内存测试同时进行，适合只在整机发热时才出错的计算机。"
+
+#: src/words/kinds.rs
+msgid ""
+"One verifying worker runs on every logical CPU at the same time. Each "
+"computes something whose answer is known; a wrong answer, a crash or a hang "
+"is an error, named by the CPU it ran on."
+msgstr ""
+"每个逻辑 CPU 上同时运行一个带校验的进程。每个进程计算答案已知的内容；错误的答"
+"案、崩溃或卡死都算错误，并注明发生在哪个 CPU。"
+
+#: src/words/kinds.rs
+msgid ""
+"Loads one physical core at a time and steps through the cores. A core that "
+"works alone runs at its highest clock and voltage, which is where many "
+"undervolted processors fail."
+msgstr ""
+"每次向一个物理核心施加负载，并依次测试各个核心。单独工作的核心会以最高频率和"
+"电压运行，许多降压的处理器正是在此时出错。"
+
+#: src/words/kinds.rs
+msgid ""
+"A battery of many small tests, each for a group of instructions. Less heat "
+"than the other tests, and the most detailed error reports: the failing test, "
+"the expected and the actual value."
+msgstr ""
+"由许多小测试组成，每个测试针对一组指令。发热比其他测试少，错误报告也最详细："
+"未通过的测试、预期值和实际值。"
+
+#: src/words/kinds.rs
+msgid ""
+"Eight pattern tests over most of the free memory, in rounds. An error "
+"reports the address and the bits that differed. The test cannot tell which "
+"module holds that address."
+msgstr ""
+"对大部分空闲内存执行八种模式测试，逐轮进行。错误会报告地址和不同的位。此测试"
+"无法判断该地址位于哪个模块。"
+
+#: src/words/kinds.rs
+msgid ""
+"The hottest load on every logical CPU until the slowest temperature stops "
+"rising. Under full load a processor reaches one of three limits within "
+"seconds, so the result names the limit and what the processor sustained "
+"there, not a maximum temperature. It also checks its computations."
+msgstr ""
+"在每个逻辑 CPU 上施加发热最大的负载，直到变化最慢的温度读数不再上升。满载时，"
+"处理器会在几秒内达到三种限值之一，因此结果给出的是该限值以及处理器在该限值下"
+"所能维持的状态，而不是最高温度。此测试也会检查自己的计算。"
+
+#: src/words/kinds.rs
+msgid ""
+"The processor test with large computations, next to the memory test. For a "
+"machine that fails only when everything is hot."
+msgstr ""
+"使用大规模计算的处理器测试，与内存测试同时进行。适合只在整机发热时才出错的计"
+"算机。"
+
+#. Translators: the engine line of a test two engines run.
+#: src/words/kinds.rs
+msgid "Run by {first} and {second}."
+msgstr "执行引擎：{first} 和 {second}。"
+
+#. Translators: the engine line of a test; {engine} is a name and a version.
+#: src/words/kinds.rs
+msgid "Run by {engine}."
+msgstr "执行引擎：{engine}。"
+
+#. Translators: an engine and its version; "Cautes’s patches" are the changes Cautes makes.
+#: src/words/kinds.rs
+msgid ""
+"Mlucas {version} (development snapshot {snapshot}, with Cautes’s patches)"
+msgstr "Mlucas {version}（开发快照 {snapshot}，含 Cautes 的补丁）"
+
+#: src/words/kinds.rs
+msgid "OpenDCDiag (snapshot {snapshot})"
+msgstr "OpenDCDiag（快照 {snapshot}）"
+
+#: src/words/kinds.rs
+msgid "Cautes memory engine"
+msgstr "Cautes 内存引擎"
+
+#. Translators: the memory test engine Cautes brings, and its version.
+#: src/words/kinds.rs
+msgid "Cautes memory engine {version}"
+msgstr "Cautes 内存引擎 {version}"
+
+#. Translators: the choice of the instruction set: the widest this processor has.
+#: src/words/kinds.rs
+msgid "Automatic"
+msgstr "自动"
+
+#. Translators: {engine} is "Mlucas", "OpenDCDiag" or "Cautes memory".
+#: src/words/kinds.rs
+msgid "The {engine} engine is not installed."
+msgstr "未安装引擎：{engine}。"
+
+#: src/words/kinds.rs
+msgid "Needs a 64-bit x86 processor with AVX2. This one has SSE2 only."
+msgstr "需要支持 AVX2 的 64 位 x86 处理器。此处理器只有 SSE2。"
+
+#. Translators: {flags} are instruction set extensions, as in "FMA, BMI2".
+#: src/words/kinds.rs
+msgid "Needs a 64-bit x86 processor with AVX2. This one lacks {flags}."
+msgstr "需要支持 AVX2 的 64 位 x86 处理器。此处理器缺少 {flags}。"
+
+#: src/words/kinds.rs
+msgid ""
+"Needs a 64-bit x86 processor with AVX2. This one is not an x86 processor."
+msgstr "需要支持 AVX2 的 64 位 x86 处理器。此处理器不是 x86 处理器。"
+
+#: src/words/kinds.rs
+msgid "The processor could not be identified."
+msgstr "无法识别处理器。"
+
+#: src/words/kinds.rs
+msgid "No build of Mlucas runs on this processor."
+msgstr "没有能在此处理器上运行的 Mlucas 版本。"
+
+#. Translators: {set} is an instruction set, as in "AVX-512".
+#: src/words/kinds.rs
+msgid "This processor has no {set}."
+msgstr "此处理器不支持 {set}。"
+
+#: src/words/kinds.rs
+msgid "Needs a processor temperature sensor, and this machine has none."
+msgstr "需要处理器温度传感器，而这台计算机没有。"
+
+#: src/words/kinds.rs
+msgid "The logical CPUs could not be read."
+msgstr "无法读取逻辑 CPU。"
+
+#: src/words/kinds.rs
+msgid "None of the chosen logical CPUs is available to Cautes."
+msgstr "所选的逻辑 CPU 都不可供 Cautes 使用。"
+
+#: src/words/kinds.rs
+msgid "The free memory could not be read."
+msgstr "无法读取空闲内存。"
+
+#: src/words/kinds.rs
+msgid "Too little memory is free to test."
+msgstr "空闲内存太少，无法测试。"
+
+#. Translators: the name of Cautes’s own memory test engine, as in "The Cautes memory engine
+#. is not installed".
+#: src/words/kinds.rs
+msgid "Cautes memory"
+msgstr "Cautes 内存"
+
+#: src/words/notify.rs
+msgid "Cautes Keeps Testing"
+msgstr "Cautes 继续测试"
+
+#. Translators: the notification sent when the window hides during a run; {title} is the
+#. run's, as in "All Cores".
+#: src/words/notify.rs
+msgid ""
+"{title} goes on in the background. The Cautes icon in the top bar shows the "
+"window or stops the test."
+msgstr "“{title}”会在后台继续。使用顶栏中的 Cautes 图标可显示窗口或停止测试。"
+
+#. Translators: the notification of a run's first error; {core} is the core's number.
+#: src/words/notify.rs
+msgid "Error Found on Core {core}"
+msgstr "在核心 {core} 上发现错误"
+
+#. Translators: the title of a notification.
+#: src/words/notify.rs
+msgid "Error Found"
+msgstr "发现错误"
+
+#: src/words/notify.rs
+msgid "The test stops."
+msgstr "测试将停止。"
+
+#: src/words/notify.rs
+msgid "The test continues, to find every failing core."
+msgstr "测试会继续，以找出每个出错的核心。"
+
+#: src/words/notify.rs
+msgid "The test goes on, to count every error."
+msgstr "测试会继续，以统计所有错误。"
+
+#: src/words/notify.rs
+msgid "The test continues."
+msgstr "测试会继续。"
+
+#. Translators: the body of a run's first error: the error's short text, then what the run
+#. does, as in "CPU 19 (core 3): wrong result. The test continues."
+#: src/words/notify.rs
+msgid "{error}. {after}"
+msgstr "{error}。{after}"
+
+#. Translators: the title of a notification.
+#: src/words/notify.rs
+msgid "Test Passed"
+msgstr "测试通过"
+
+#. Translators: the title of a notification.
+#: src/words/notify.rs
+msgid "Test Stopped"
+msgstr "测试已停止"
+
+#: src/words/notify.rs
+msgid "Test Failed: {n} Error"
+msgid_plural "Test Failed: {n} Errors"
+msgstr[0] "测试未通过：{n} 个错误"
+
+#. Translators: the notification of an aborted run, as in "Test Aborted: Temperature
+#. Limit".
+#: src/words/notify.rs
+msgid "Test Aborted: {reason}"
+msgstr "测试已中止：{reason}"
+
+#. Translators: the body of the notification at the end of a run: the run's title, then
+#. the verdict's sentence.
+#: src/words/notify.rs
+msgid "{title}. {sentence}"
+msgstr "{title}。{sentence}"
+
+#. Translators: a button or a menu item (a verb): shows what is hidden, or Cautes’s window.
+#: src/words/notify.rs src/words/run/header.rs src/words/sensors.rs
+msgid "Show"
+msgstr "显示"
+
+#: src/words/notify.rs src/words/tray.rs
+msgid "Stop Test"
+msgstr "停止测试"
+
+#: src/words/preferences.rs
+msgid ""
+"Off. Choose a current and a voltage sensor to show their product as power."
+msgstr ""
+"已关闭。选择一个电流传感器和一个电压传感器，即可将两者的乘积显示为功率。"
+
+#: src/words/preferences.rs
+msgid "On: {inputs}"
+msgstr "已开启：{inputs}"
+
+#: src/words/preferences.rs
+msgid ""
+"Not available. The only current and voltage sensors are the battery’s: their "
+"product is the whole laptop’s power while it discharges, never the "
+"processor’s."
+msgstr ""
+"不可用。仅有的电流和电压传感器属于电池：两者的乘积是放电时整台笔记本电脑的功"
+"率，而绝不是处理器的功率。"
+
+#: src/words/preferences.rs
+msgid "Not available. This machine measures power: {sensor}."
+msgstr "不可用。这台计算机可以测量功率：{sensor}。"
+
+#: src/words/preferences.rs
+msgid "Not available. This machine has no current or voltage sensor."
+msgstr "不可用。这台计算机没有电流或电压传感器。"
+
+#: src/words/preferences.rs src/words/run/cards.rs
+msgid "Change…"
+msgstr "更改…"
+
+#: src/words/preferences.rs
+msgid "Sensor names, hidden sensors and pins reset"
+msgstr "传感器名称、隐藏设置和固定项已重置"
+
+#: src/words/report.rs
+msgid "Save Support Report"
+msgstr "保存支持报告"
+
+#: src/words/report.rs
+msgid ""
+"When Cautes misbehaves, this report gives the developer the facts about this "
+"machine that are hard to collect by hand. It is one file to attach to an "
+"issue."
+msgstr ""
+"当 Cautes 出现异常时，此报告可为开发者提供难以手动收集的计算机信息。它是一个"
+"可附加到问题反馈的文件。"
+
+#: src/words/report.rs
+msgid "Saved as {name}, in the folder you choose. Attach it to an issue."
+msgstr "将以 {name} 为名保存在您选择的文件夹中。请将其附加到问题反馈。"
+
+#: src/words/report.rs
+msgid "Saving {name}…"
+msgstr "正在保存 {name}…"
+
+#: src/words/report.rs
+msgid "Saving the report"
+msgstr "正在保存报告"
+
+#. Translators: the heading of what every support report holds.
+#: src/words/report.rs
+msgid "Always Included"
+msgstr "始终包含"
+
+#. Translators: the heading of what you may add to a support report.
+#: src/words/report.rs
+msgid "Optional"
+msgstr "可选"
+
+#: src/words/report.rs
+msgid "Cautes and This System"
+msgstr "Cautes 和此系统"
+
+#: src/words/report.rs
+msgid "Linux {kernel}"
+msgstr "Linux {kernel}"
+
+#: src/words/report.rs
+msgid "no test engines found"
+msgstr "未找到测试引擎"
+
+#: src/words/report.rs
+msgid "{n} test engine found"
+msgid_plural "{n} test engines found"
+msgstr[0] "找到 {n} 个测试引擎"
+
+#: src/words/report.rs
+msgid "As Cautes sees it, without serial numbers"
+msgstr "Cautes 所识别的硬件信息，不含序列号"
+
+#: src/words/report.rs
+msgid "Sensor and Hardware Recording"
+msgstr "传感器和硬件记录"
+
+#: src/words/report.rs
+msgid ""
+"The hardware files Cautes reads, so the developer can replay this machine"
+msgstr "Cautes 读取的硬件文件，便于开发者重现这台计算机"
+
+#: src/words/report.rs
+msgid ""
+"{n} sensor and the hardware files Cautes reads, so the developer can replay "
+"this machine"
+msgid_plural ""
+"{n} sensors and the hardware files Cautes reads, so the developer can replay "
+"this machine"
+msgstr[0] "{n} 个传感器以及 Cautes 读取的硬件文件，便于开发者重现这台计算机"
+
+#: src/words/report.rs
+msgid "Diagnostic Log"
+msgstr "诊断日志"
+
+#: src/words/report.rs
+msgid "What Cautes did since it started, and what went wrong"
+msgstr "Cautes 启动以来做了什么，以及哪里出了问题"
+
+#: src/words/report.rs
+msgid "Include the Last Five Runs"
+msgstr "包含最近五次运行"
+
+#: src/words/report.rs
+msgid "No runs yet on this machine."
+msgstr "这台计算机上尚无运行记录。"
+
+#: src/words/report.rs
+msgid ""
+"{n} run so far. Their settings, verdicts, errors and sensor values; never "
+"the engines’ raw output."
+msgid_plural ""
+"{n} runs so far. Their settings, verdicts, errors and sensor values; never "
+"the engines’ raw output."
+msgstr[0] ""
+"目前有 {n} 次运行。包含其设置、结论、错误和传感器数值；绝不包含引擎的原始输"
+"出。"
+
+#: src/words/report.rs
+msgid ""
+"Their settings, verdicts, errors and sensor values; never the engines’ raw "
+"output."
+msgstr "包含其设置、结论、错误和传感器数值；绝不包含引擎的原始输出。"
+
+#: src/words/report.rs
+msgid ""
+"Left out: serial numbers, the host name, and the names you gave to sensors "
+"and sequences. Before saving, Cautes checks every file for private values, "
+"and saves nothing if it finds one."
+msgstr ""
+"不包含：序列号、主机名，以及您为传感器和序列取的名称。保存之前，Cautes 会检查"
+"每个文件是否含有隐私信息，一旦发现就不会保存任何内容。"
+
+#: src/words/report.rs
+msgid "Save…"
+msgstr "保存…"
+
+#: src/words/report.rs
+msgid "Support reports"
+msgstr "支持报告"
+
+#: src/words/report.rs
+msgid "Report saved as {name}"
+msgstr "报告已保存为 {name}"
+
+#: src/words/report.rs
+msgid "Open Folder"
+msgstr "打开文件夹"
+
+#: src/words/report.rs
+msgid "The support report could not be saved"
+msgstr "无法保存支持报告"
+
+#: src/words/report.rs src/words/run/verdict.rs
+msgid "Close"
+msgstr "关闭"
+
+#: src/words/report.rs
+msgid "Report Not Saved"
+msgstr "报告未保存"
+
+#: src/words/report.rs
+msgid ""
+"Before saving, Cautes found a private value in one of the report’s files, so "
+"it saved nothing. The last runs are the likeliest place: try again without "
+"them."
+msgstr ""
+"保存之前，Cautes 在报告的某个文件中发现了隐私信息，因此没有保存任何内容。它最"
+"可能来自最近的运行：请去掉它们后重试。"
+
+#: src/words/report.rs
+msgid ""
+"Before saving, Cautes found a private value in one of the report’s files, so "
+"it saved nothing. Please open the issue without the report and mention that "
+"its privacy check refused it."
+msgstr ""
+"保存之前，Cautes 在报告的某个文件中发现了隐私信息，因此没有保存任何内容。请在"
+"不附报告的情况下提交问题反馈，并说明报告未通过隐私检查。"
+
+#: src/words/report.rs
+msgid "Report Too Large"
+msgstr "报告过大"
+
+#: src/words/report.rs
+msgid ""
+"The report would be {size}, more than the 20 MiB limit, so Cautes saved "
+"nothing. Without the last runs it is much smaller."
+msgstr ""
+"报告的大小将为 {size}，超过 20 MiB 的上限，因此 Cautes 没有保存任何内容。不含"
+"最近的运行时，报告会小得多。"
+
+#: src/words/report.rs
+msgid ""
+"The report would be {size}, more than the 20 MiB limit, so Cautes saved "
+"nothing. Most of it is the sensor recording. Please open the issue without "
+"the report and mention its size."
+msgstr ""
+"报告的大小将为 {size}，超过 20 MiB 的上限，因此 Cautes 没有保存任何内容。其中"
+"大部分是传感器记录。请在不附报告的情况下提交问题反馈，并说明报告的大小。"
+
+#: src/words/report.rs
+msgid "Try Without the Runs"
+msgstr "去掉运行记录后重试"
+
+#: src/words/report.rs
+msgid "Could Not Save the Report"
+msgstr "无法保存报告"
+
+#: src/words/report.rs
+msgid "Cautes could not write {name} in the folder you chose: {reason}."
+msgstr "Cautes 无法在您选择的文件夹中写入 {name}：{reason}。"
+
+#: src/words/report.rs
+msgid "Cautes could not make the report. Its diagnostic log has the details."
+msgstr "Cautes 无法生成报告。详情请参阅诊断日志。"
+
+#: src/words/report.rs
+msgid "Choose Another Folder…"
+msgstr "选择其他文件夹…"
+
+#: src/words/report.rs
+msgid "A support report gives the developer what is needed to find out why."
+msgstr "支持报告可为开发者提供查明原因所需的信息。"
+
+#: src/words/report.rs
+msgid "Saved the support report as {path}"
+msgstr "支持报告已保存为 {path}"
+
+#: src/words/report.rs
+msgid "Nothing was saved: {file} would have held a private value"
+msgstr "没有保存任何内容：{file} 会含有隐私信息"
+
+#: src/words/report.rs
+msgid ""
+"Nothing was saved: the machine’s description held an identifier that could "
+"not be removed"
+msgstr "没有保存任何内容：计算机的描述中有无法移除的标识符"
+
+#: src/words/report.rs
+msgid "Nothing was saved: the machine’s description could not be recorded"
+msgstr "没有保存任何内容：无法记录计算机的描述"
+
+#: src/words/report.rs
+msgid "Nothing was saved: the report is larger than 20 MiB"
+msgstr "没有保存任何内容：报告大于 20 MiB"
+
+#: src/words/report.rs
+msgid "{path} could not be written: {problem}"
+msgstr "无法写入 {path}：{problem}"
+
+#: src/words/retest.rs
+msgid "No core of this run needs a retest."
+msgstr "这次运行没有需要重新测试的核心。"
+
+#: src/words/retest.rs
+msgid "This run’s record does not tell which cores the machine had."
+msgstr "这次运行的记录没有说明计算机有哪些核心。"
+
+#: src/words/retest.rs
+msgid ""
+"This run was recorded on another machine, or Cautes cannot tell this machine "
+"apart."
+msgstr "这次运行是在另一台计算机上记录的，或者 Cautes 无法识别这台计算机。"
+
+#: src/words/retest.rs
+msgid "This run was recorded on another processor."
+msgstr "这次运行是在另一个处理器上记录的。"
+
+#. Translators: {n} is a core's number.
+#: src/words/retest.rs
+msgid "Core {n} is no longer what it was when this run was recorded."
+msgstr "核心 {n} 已不是记录这次运行时的那个核心。"
+
+#: src/words/retest.rs
+msgid "The cores of this run cannot be told apart."
+msgstr "无法区分这次运行的各个核心。"
+
+#: src/words/retest.rs
+msgid "The affected cores can be retested once the run’s record is saved."
+msgstr "运行的记录保存后，即可重新测试受影响的核心。"
+
+#: src/words/retest.rs
+msgid ""
+"Cores are matched by number: this run was recorded before Cautes could tell "
+"machines apart."
+msgstr "核心按编号匹配：记录这次运行时，Cautes 还不能区分计算机。"
+
+#: src/words/retest.rs
+msgid "--retest retests Core by Core only"
+msgstr "--retest 只重新运行“逐个核心”"
+
+#: src/words/retest.rs
+msgid "--retest chooses the cores itself and takes no --skip-cores"
+msgstr "--retest 会自行选择核心，不接受 --skip-cores"
+
+#. Translators: {id} is a run's identifier, {reason} why it cannot be retested.
+#: src/words/retest.rs
+msgid "Run {id} cannot be retested here: {reason}"
+msgstr "无法在此重新测试运行 {id}：{reason}"
+
+#. Translators: the heading of the card about the memory test while it runs.
+#: src/words/run/cards.rs
+msgid "Memory Test"
+msgstr "内存测试"
+
+#. Translators: the memory the test has taken so far, of the amount it wants.
+#: src/words/run/cards.rs
+msgid "Taken {x} of {y}"
+msgstr "已占用 {x}，共 {y}"
+
+#: src/words/run/cards.rs
+msgid "Memory taken so far"
+msgstr "目前已占用的内存"
+
+#. Translators: the label of the amount of memory being tested.
+#: src/words/run/cards.rs
+msgid "Under test"
+msgstr "测试中的内存"
+
+#: src/words/run/cards.rs
+msgid "Locked in place"
+msgstr "锁定在内存中"
+
+#: src/words/run/cards.rs src/words/run/errors.rs
+msgid "Pattern test"
+msgstr "模式测试"
+
+#. Translators: how much memory the test moves in a second.
+#: src/words/run/cards.rs
+msgid "Throughput"
+msgstr "吞吐量"
+
+#: src/words/run/cards.rs
+msgid "System memory"
+msgstr "系统内存"
+
+#: src/words/run/cards.rs
+msgid "of {free} free when it started"
+msgstr "开始时空闲 {free}"
+
+#: src/words/run/cards.rs
+msgid ""
+"Normal: the system lets a program lock little memory. The rest is tested all "
+"the same."
+msgstr "这是正常的：系统只允许程序锁定少量内存。其余内存同样会被测试。"
+
+#: src/words/run/cards.rs
+msgid "Not started: taking the memory"
+msgstr "尚未开始：正在占用内存"
+
+#: src/words/run/cards.rs
+msgid "All eight, in turn"
+msgstr "全部八种，依次进行"
+
+#: src/words/run/cards.rs
+msgid "{k} of {n}: {name}"
+msgstr "{k}/{n}：{name}"
+
+#: src/words/run/cards.rs src/words/run/header.rs
+msgid "Round {r} of {rounds}"
+msgstr "第 {r} 轮，共 {rounds} 轮"
+
+#: src/words/run/cards.rs src/words/run/header.rs
+msgid "Round {r}"
+msgstr "第 {r} 轮"
+
+#. Translators: a memory throughput in gibibytes per second.
+#: src/words/run/cards.rs
+msgid "{value} GiB/s"
+msgstr "{value} GiB/s"
+
+#: src/words/run/cards.rs
+msgid "{value} TiB"
+msgstr "{value} TiB"
+
+#. Translators: how much memory the test wrote and read until now.
+#: src/words/run/cards.rs
+msgid "{amount} moved so far"
+msgstr "目前已传输 {amount}"
+
+#. Translators: how much memory the test wrote and read, as in "1.25 TiB moved".
+#: src/words/run/cards.rs
+msgid "{amount} moved"
+msgstr "已传输 {amount}"
+
+#: src/words/run/cards.rs
+msgid "See the list below"
+msgstr "参见下方列表"
+
+#: src/words/run/cards.rs
+msgid "{x} available"
+msgstr "可用 {x}"
+
+#. Translators: how much time programs waited for memory; completes "pressure …".
+#: src/words/run/cards.rs
+msgid "Some: {p} %"
+msgstr "{p}% 的时间有任务等待"
+
+#: src/words/run/cards.rs
+msgctxt "no memory pressure"
+msgid "None"
+msgstr "无"
+
+#: src/words/run/cards.rs
+msgid "No swap · pressure {pressure}"
+msgstr "无交换空间 · 内存压力：{pressure}"
+
+#. Translators: {used} has two decimals, {size} is like "16.0 GiB".
+#: src/words/run/cards.rs
+msgid "Swap {used} of {size} in use · pressure {pressure}"
+msgstr "交换空间已用 {used}，共 {size} · 内存压力：{pressure}"
+
+#: src/words/run/cards.rs
+msgid "Package During the Run"
+msgstr "运行期间的封装"
+
+#. Translators: a processor package: the chip in its socket. Not a software package.
+#: src/words/run/cards.rs
+msgid "Package"
+msgstr "封装"
+
+#. Translators: the value of the sensor now.
+#: src/words/run/cards.rs
+msgid "{sensor}, now"
+msgstr "{sensor}，当前"
+
+#: src/words/run/cards.rs
+msgid "{sensor}, highest during the run · average {value}"
+msgstr "{sensor}，运行期间最高 · 平均 {value}"
+
+#. Translators: the temperature or the power is not measured.
+#: src/words/run/cards.rs
+msgid "Not measured"
+msgstr "未测量"
+
+#: src/words/run/cards.rs src/words/setup.rs
+msgid "This machine has no temperature sensor."
+msgstr "这台计算机没有温度传感器。"
+
+#: src/words/run/cards.rs
+msgid "Limit {value}"
+msgstr "限值 {value}"
+
+#. Translators: the temperature at which the test stops.
+#: src/words/run/cards.rs
+msgid "Stop at {value}"
+msgstr "{value} 时停止"
+
+#: src/words/run/cards.rs
+msgid "Limit {temperature}, reported by the processor."
+msgstr "限值为 {temperature}，由处理器报告。"
+
+#: src/words/run/cards.rs
+msgid "The test stops there."
+msgstr "测试会在此停止。"
+
+#: src/words/run/cards.rs
+msgid "The test stops at {temperature}, set in Preferences."
+msgstr "测试会在达到 {temperature} 时停止（在首选项中设置）。"
+
+#: src/words/run/cards.rs
+msgid "The safety stop is off."
+msgstr "安全停止已关闭。"
+
+#: src/words/run/cards.rs
+msgid ""
+"This processor reports no limit. The test stops at {temperature}, set in "
+"Preferences."
+msgstr ""
+"此处理器没有报告限值。测试会在达到 {temperature} 时停止（在首选项中设置）。"
+
+#: src/words/run/cards.rs
+msgid ""
+"This processor reports no limit, and none is set: only its own protection "
+"applies."
+msgstr "此处理器没有报告限值，也没有设置限值：只有处理器自身的保护起作用。"
+
+#. Translators: the clock frequency of the processor, never a clock that shows the time.
+#: src/words/run/cards.rs src/words/run/errors.rs src/words/run/graph.rs
+msgid "Clock"
+msgstr "频率"
+
+#. Translators: the clock is not known. Agrees with "clock".
+#: src/words/run/cards.rs
+msgid "Not known"
+msgstr "未知"
+
+#: src/words/run/cards.rs src/words/sensors.rs
+msgid "This machine exposes no clock information."
+msgstr "这台计算机不提供频率信息。"
+
+#: src/words/run/cards.rs
+msgid "{p} / {e}"
+msgstr "{p} / {e}"
+
+#: src/words/run/cards.rs
+msgid "GHz, mean over the run · highest moment {x}"
+msgstr "GHz，运行期间平均 · 最高瞬时值 {x}"
+
+#: src/words/run/cards.rs
+msgid "GHz, mean of performance / efficiency cores · highest {x}"
+msgstr "GHz，性能核/能效核平均 · 最高 {x}"
+
+#: src/words/run/cards.rs
+msgid "GHz mean · highest {x}"
+msgstr "GHz 平均 · 最高 {x}"
+
+#: src/words/run/cards.rs
+msgid "Clock against its peak"
+msgstr "频率与峰值对比"
+
+#: src/words/run/cards.rs
+msgid "Below its peak"
+msgstr "低于峰值"
+
+#: src/words/run/cards.rs
+msgid "At its peak"
+msgstr "处于峰值"
+
+#: src/words/run/cards.rs
+msgid "Mean {x} GHz; the highest all-core clock in this run was {y} GHz."
+msgstr "平均 {x} GHz；这次运行中的最高全核频率为 {y} GHz。"
+
+#: src/words/run/cards.rs
+msgid "{x} GHz now; the highest all-core clock in this run was {y} GHz."
+msgstr "当前 {x} GHz；这次运行中的最高全核频率为 {y} GHz。"
+
+#. Translators: electric power, in watts.
+#: src/words/run/cards.rs src/words/run/cooling.rs src/words/run/graph.rs
+msgid "Power"
+msgstr "功率"
+
+#. Translators: electric power that Cautes computes from a current and a voltage. Agrees with
+#. "power".
+#: src/words/run/cards.rs src/words/sensors.rs
+msgid "Derived"
+msgstr "推算"
+
+#: src/words/run/cards.rs src/words/run/graph.rs src/words/sensors.rs
+msgid "{value} W"
+msgstr "{value} W"
+
+#. Translators: a sensor and its device, as in "Water In · Motherboard".
+#. Translators: a temperature sensor and its device, as in "Tctl · Processor".
+#: src/words/run/cards.rs src/words/run/graph.rs src/words/sensors.rs
+#: src/words/setup.rs
+msgid "{sensor} · {device}"
+msgstr "{sensor} · {device}"
+
+#. Translators: the line under an average power, in watts. {line} says where the power
+#. comes from: a sensor, as in "Processors · Power meter", or the inputs of a derived
+#. power, as in "curr1 × in0".
+#: src/words/run/cards.rs
+msgid "{line}, average"
+msgstr "{line}，平均"
+
+#: src/words/run/cards.rs
+msgid "This machine has no power sensor."
+msgstr "这台计算机没有功率传感器。"
+
+#: src/words/run/cards.rs
+msgid "This laptop reports its power limit ({limit}), not what it draws."
+msgstr "这台笔记本电脑报告的是功率限值（{limit}），而不是实际功耗。"
+
+#: src/words/run/cards.rs
+msgid ""
+"This laptop reports its power limits ({first}, then {then}), not what it "
+"draws."
+msgstr ""
+"这台笔记本电脑报告的是功率限值（先 {first}，后 {then}），而不是实际功耗。"
+
+#: src/words/run/cards.rs
+msgid "No sensors on this machine."
+msgstr "这台计算机没有传感器。"
+
+#: src/words/run/cards.rs
+msgid ""
+"{sentence} A current and a voltage sensor of the board can give a derived "
+"value."
+msgstr "{sentence}主板上的一个电流传感器和一个电压传感器可以给出推算值。"
+
+#: src/words/run/cards.rs
+msgid "Set Up Derived Power…"
+msgstr "设置推算功率…"
+
+#: src/words/run/cards.rs src/words/sensors.rs
+msgid "{current} × {voltage}"
+msgstr "{current} × {voltage}"
+
+#: src/words/run/cards.rs
+msgid "{name}: {inputs}"
+msgstr "{name}：{inputs}"
+
+#. Translators: the processor lowers its clock because of its temperature or its power.
+#: src/words/run/cards.rs src/words/sensors.rs
+msgid "Throttling"
+msgstr "降频"
+
+#: src/words/run/cards.rs
+msgctxt "no throttling"
+msgid "None"
+msgstr "无"
+
+#: src/words/run/cards.rs
+msgid "Counted by the processor: 0 events"
+msgstr "处理器计数：0 次事件"
+
+#: src/words/run/cards.rs
+msgid "{n} event, counted by the processor"
+msgid_plural "{n} events, counted by the processor"
+msgstr[0] "处理器计数：{n} 次事件"
+
+#: src/words/run/cards.rs
+msgid "Whole run · highest value"
+msgstr "整个运行 · 最高值"
+
+#: src/words/run/cards.rs
+msgid "Last 5 minutes"
+msgstr "最近 5 分钟"
+
+#: src/words/run/cards.rs
+msgid "Pin sensors in the Sensors view to keep them in view here."
+msgstr "在“传感器”视图中固定传感器，即可在此随时关注。"
+
+#: src/words/run/cards.rs src/words/sensors.rs
+msgid "No value right now"
+msgstr "当前无数值"
+
+#: src/words/run/cards.rs src/words/share.rs
+msgid "Not recorded for this run"
+msgstr "这次运行没有记录"
+
+#: src/words/run/cards.rs
+msgid ""
+"This machine has no sensors: no temperature, clock or power to show. The "
+"test still checks every result."
+msgstr "这台计算机没有传感器：无法显示温度、频率或功率。测试仍会检查每个结果。"
+
+#: src/words/run/cards.rs src/words/sensors.rs
+msgid "{value} RPM"
+msgstr "{value} RPM"
+
+#: src/words/run/cards.rs src/words/run/graph.rs src/words/sensors.rs
+msgid "{value} A"
+msgstr "{value} A"
+
+#: src/words/run/cooling.rs
+msgid "What Holds This Processor Back"
+msgstr "是什么限制了此处理器"
+
+#: src/words/run/cooling.rs
+msgid ""
+"Under full load a processor reaches one of three limits within seconds, so "
+"the result names the limit, not a maximum temperature."
+msgstr ""
+"满载时，处理器会在几秒内达到三种限值之一，因此结果给出的是该限值，而不是最高"
+"温度。"
+
+#: src/words/run/cooling.rs
+msgid "Limited by Temperature"
+msgstr "受温度限制"
+
+#: src/words/run/cooling.rs
+msgid ""
+"At its temperature limit, lowering its clock to stay there. Better cooling "
+"would make it faster."
+msgstr "处于温度限值，并降低频率以保持在该温度。更好的散热会让它更快。"
+
+#: src/words/run/cooling.rs
+msgid "Limited by Power"
+msgstr "受功率限制"
+
+#: src/words/run/cooling.rs
+msgid ""
+"The clock drops to stay within a power limit; the temperature stays below "
+"its limit. Typical for laptops."
+msgstr "频率降低以保持在功率限值之内；温度仍低于其限值。笔记本电脑通常如此。"
+
+#: src/words/run/cooling.rs
+msgid "Limited by Clock"
+msgstr "受频率限制"
+
+#: src/words/run/cooling.rs
+msgid ""
+"At its highest all-core clock, and cool. The cooling holds nothing back."
+msgstr "处于最高全核频率，且温度不高。散热没有造成任何限制。"
+
+#: src/words/run/cooling.rs
+msgid "This machine · inferred"
+msgstr "这台计算机 · 推断"
+
+#. Translators: marks the limit that applies to this machine, in a list of three
+#. explanations.
+#: src/words/run/cooling.rs
+msgid "This machine"
+msgstr "这台计算机"
+
+#: src/words/run/cooling.rs
+msgid ""
+"The processor sits at {temperature} and lowers its clock to stay there. "
+"Better cooling would make it faster."
+msgstr ""
+"处理器停留在 {temperature}，并降低频率以保持在该温度。更好的散热会让它更快。"
+
+#: src/words/run/cooling.rs
+msgid ""
+"The clock dropped at once to stay within the configured {limit} limit. The "
+"temperature settled at {settled}, well below its limit of {maximum}. Typical "
+"for laptops."
+msgstr ""
+"频率立即降低，以保持在配置的 {limit} 限值之内。温度稳定在 {settled}，远低于其"
+"限值 {maximum}。笔记本电脑通常如此。"
+
+#: src/words/run/cooling.rs
+msgid ""
+"Two power limits: {first} for the first half minute, with the processor at "
+"{hot}, then {then} at a steady {steady}. The temperature never reached its "
+"limit of {maximum}."
+msgstr ""
+"两个功率限值：前半分钟为 {first}，处理器温度为 {hot}；之后为 {then}，温度稳定"
+"在 {steady}。温度从未达到其限值 {maximum}。"
+
+#: src/words/run/cooling.rs
+msgid ""
+"The clock stays below its highest to keep within a power limit, with the "
+"temperature settled at {settled}, below its limit."
+msgstr ""
+"频率低于最高值，以保持在功率限值之内；温度稳定在 {settled}，低于其限值。"
+
+#: src/words/run/cooling.rs
+msgid ""
+"Both processors run at their highest all-core clock and stay cool, at "
+"{temperature}. The cooling is not what limits them."
+msgstr ""
+"两个处理器都以最高全核频率运行，且温度不高，为 {temperature}。限制它们的不是"
+"散热。"
+
+#: src/words/run/cooling.rs
+msgid ""
+"The processor runs at its highest all-core clock and stays cool, at "
+"{temperature}. The cooling is not what limits it."
+msgstr ""
+"处理器以最高全核频率运行，且温度不高，为 {temperature}。限制它的不是散热。"
+
+#: src/words/run/cooling.rs
+msgid ""
+"Did not settle within {maximum} min. The limit above is the one the "
+"processor reached in that time; the values below are those at the end."
+msgstr ""
+"温度未能在 {maximum} 分钟内稳定。上方的限值是处理器在这段时间内达到的限值；下"
+"方的数值是结束时的数值。"
+
+#: src/words/run/cooling.rs
+msgid ""
+"Inferred from behaviour: this processor does not report its temperature "
+"limit. The temperature stopped rising at {temperature} while the clock fell "
+"from {from} to {to} GHz."
+msgstr ""
+"根据表现推断：此处理器不报告其温度限值。温度在 {temperature} 不再上升，同时频"
+"率从 {from} GHz 降到 {to} GHz。"
+
+#. Translators: the clock the processor kept at the end of the cooling test.
+#: src/words/run/cooling.rs
+msgid "Sustained clock"
+msgstr "持续频率"
+
+#: src/words/run/cooling.rs
+msgid "Highest all-core clock seen"
+msgstr "观测到的最高全核频率"
+
+#. Translators: the label of how long the temperatures took to become steady.
+#: src/words/run/cooling.rs
+msgid "Settling"
+msgstr "稳定情况"
+
+#. Translators: the clocks of the two kinds of cores, as in "4.80 GHz performance, 3.60 GHz
+#. efficiency".
+#: src/words/run/cooling.rs
+msgid "{p} performance, {e} efficiency"
+msgstr "性能核 {p}，能效核 {e}"
+
+#. Translators: {clock} is like "4.05 GHz", seen {duration} after the start of the run.
+#: src/words/run/cooling.rs
+msgid "{clock}, {duration} into the run"
+msgstr "{clock}，运行开始后 {duration}"
+
+#: src/words/run/cooling.rs src/words/run/graph.rs
+msgid "Not measured: no power sensor, and no derived power set up"
+msgstr "没有功率传感器，未设置推算功率"
+
+#. Translators: the power Cautes computed, and the sensors it computed it from.
+#: src/words/run/cooling.rs
+msgid "{power}, derived: {inputs}"
+msgstr "{power}，推算：{inputs}"
+
+#: src/words/run/cooling.rs
+msgid "{power}, {sensor}"
+msgstr "{power}，{sensor}"
+
+#: src/words/run/cooling.rs
+msgid "Not measured. The limit is {limit}"
+msgstr "未测量。限值为 {limit}"
+
+#: src/words/run/cooling.rs
+msgid "Not measured. Limits {first}, then {then}"
+msgstr "未测量。限值先为 {first}，后为 {then}"
+
+#: src/words/run/cooling.rs
+msgid "The slowest sensor, {sensor}, settled after {duration}."
+msgstr "最慢的传感器 {sensor} 在 {duration}后稳定。"
+
+#: src/words/run/cooling.rs
+msgid "The package temperature settled after {duration}."
+msgstr "封装温度在 {duration}后稳定。"
+
+#. Translators: {settled} is a whole sentence.
+#: src/words/run/cooling.rs
+msgid "{settled} The throttle counters stayed at 0."
+msgstr "{settled}降频计数器始终为 0。"
+
+#. Translators: the temperatures became steady after this time.
+#: src/words/run/cooling.rs
+msgid "Settled after {duration}."
+msgstr "温度在 {duration}后稳定。"
+
+#: src/words/run/cooling.rs
+msgid "Did not settle within {maximum} min"
+msgstr "未能在 {maximum} 分钟内稳定"
+
+#. Translators: the label of the temperature at which the sensor became steady.
+#: src/words/run/cooling.rs
+msgid "{sensor} ({device}) settled at"
+msgstr "{sensor}（{device}）的稳定值"
+
+#. Translators: the label of the temperature at the end of the test.
+#: src/words/run/cooling.rs
+msgid "{sensor} ({device}) at the end"
+msgstr "{sensor}（{device}）结束时的值"
+
+#: src/words/run/cooling.rs
+msgid "{sensor} × {count}"
+msgstr "{sensor} × {count}"
+
+#. Translators: the lowest and the highest value of ten seconds.
+#: src/words/run/cooling.rs src/words/sensors.rs
+msgid "{low} to {high}"
+msgstr "{low} 到 {high}"
+
+#: src/words/run/errors.rs
+msgid "None so far. Every worker checks its results against known answers."
+msgstr "目前没有。每个计算进程都会将其结果与已知答案核对。"
+
+#: src/words/run/errors.rs
+msgid "None. Every result matched its known answer."
+msgstr "无。每个结果都与已知答案一致。"
+
+#: src/words/run/errors.rs
+msgid "None before the run ended."
+msgstr "运行结束前没有错误。"
+
+#: src/words/run/errors.rs
+msgid "core {n}"
+msgstr "核心 {n}"
+
+#. Translators: {core} is like "Core 3", or "core 3" inside a title.
+#: src/words/run/errors.rs src/words/sensors.rs
+msgid "{core}, first thread"
+msgstr "{core}，第一个线程"
+
+#. Translators: {core} is like "Core 3", or "core 3" inside a title.
+#: src/words/run/errors.rs src/words/sensors.rs
+msgid "{core}, second thread"
+msgstr "{core}，第二个线程"
+
+#. Translators: as in "CPU 19 (core 3, second thread): wrong result after 41 min 12 s".
+#: src/words/run/errors.rs
+msgid "CPU {cpu} ({core}): {kind} after {duration}"
+msgstr "CPU {cpu}（{core}）：{duration}后{kind}"
+
+#. Translators: what ended a worker, as in "… after 45 min 06 s (segmentation fault)".
+#: src/words/run/errors.rs
+msgid "{title} ({extra})"
+msgstr "{title}（{extra}）"
+
+#: src/words/run/errors.rs
+msgid "no progress for {s} s"
+msgstr "{s} 秒没有进展"
+
+#. Translators: a worker that exited when it should not have, with this status.
+#: src/words/run/errors.rs
+msgid "exit status {n}"
+msgstr "退出状态 {n}"
+
+#. Translators: how the system describes the signal that ended a worker, here SIGILL.
+#: src/words/run/errors.rs
+msgid "illegal instruction"
+msgstr "非法指令"
+
+#. Translators: how the system describes the signal that ended a worker, here SIGABRT.
+#: src/words/run/errors.rs
+msgid "aborted"
+msgstr "已中止"
+
+#. Translators: how the system describes the signal that ended a worker, here SIGBUS.
+#: src/words/run/errors.rs
+msgid "bus error"
+msgstr "总线错误"
+
+#. Translators: how the system describes the signal that ended a worker, here SIGFPE.
+#: src/words/run/errors.rs
+msgid "arithmetic exception"
+msgstr "算术异常"
+
+#. Translators: how the system describes the signal that ended a worker, here SIGKILL.
+#: src/words/run/errors.rs
+msgid "killed"
+msgstr "已被杀死"
+
+#. Translators: how the system describes the signal that ended a worker, here SIGSEGV.
+#: src/words/run/errors.rs
+msgid "segmentation fault"
+msgstr "段错误"
+
+#. Translators: how the system describes the signal that ended a worker, here SIGTERM.
+#: src/words/run/errors.rs
+msgid "terminated"
+msgstr "已终止"
+
+#: src/words/run/errors.rs
+msgid "signal {n}"
+msgstr "信号 {n}"
+
+#: src/words/run/errors.rs
+msgid "Size {size}, {set}."
+msgstr "规模 {size}，{set}。"
+
+#: src/words/run/errors.rs
+msgid "{set}."
+msgstr "{set}。"
+
+#: src/words/run/errors.rs
+msgid "Size {size}."
+msgstr "规模 {size}。"
+
+#: src/words/run/errors.rs
+msgid "{temperature}, {clock}."
+msgstr "{temperature}，{clock}。"
+
+#: src/words/run/errors.rs
+msgid "{reading}."
+msgstr "{reading}。"
+
+#. Translators: {test} names a check of the engine; the values are hexadecimal numbers.
+#: src/words/run/errors.rs
+msgid "{test}. Expected {expected}, got {actual}."
+msgstr "{test}。预期 {expected}，实际 {actual}。"
+
+#: src/words/run/errors.rs
+msgid "{test}."
+msgstr "{test}。"
+
+#: src/words/run/errors.rs
+msgid "Logical CPU"
+msgstr "逻辑 CPU"
+
+#: src/words/run/errors.rs
+msgid "Physical core"
+msgstr "物理核心"
+
+#: src/words/run/errors.rs
+msgid "Kind of core"
+msgstr "核心类型"
+
+#: src/words/run/errors.rs
+msgid "Time into the test"
+msgstr "测试开始后的时间"
+
+#. Translators: the size of the FFT that Mlucas computes.
+#: src/words/run/errors.rs
+msgid "Computation size"
+msgstr "计算规模"
+
+#: src/words/run/errors.rs
+msgid "Instruction set"
+msgstr "指令集"
+
+#: src/words/run/errors.rs
+msgid "Diagnostic test"
+msgstr "诊断测试"
+
+#. Translators: the label of the value that would have been right.
+#: src/words/run/errors.rs src/words/share.rs
+msgid "Expected"
+msgstr "预期"
+
+#. Translators: the label of the value the processor computed, next to "Expected".
+#: src/words/run/errors.rs
+msgid "Actual"
+msgstr "实际"
+
+#: src/words/run/errors.rs
+msgid "Bits that differ"
+msgstr "不同的位"
+
+#. Translators: the label of the Unix signal that ended a worker, as in "segmentation
+#. fault".
+#: src/words/run/errors.rs
+msgid "Signal"
+msgstr "信号"
+
+#: src/words/run/errors.rs
+msgid "No progress for"
+msgstr "没有进展的时间"
+
+#. Translators: the label of a memory address.
+#: src/words/run/errors.rs src/words/share.rs
+msgid "Address"
+msgstr "地址"
+
+#. Translators: the label of the value that was read from memory (a past participle), next
+#. to "Expected".
+#: src/words/run/errors.rs src/words/share.rs
+msgid "Read"
+msgstr "读到"
+
+#. Translators: the label of what a second read of the same memory address gave.
+#: src/words/run/errors.rs src/words/share.rs
+msgid "Second read"
+msgstr "第二次读取"
+
+#. Translators: the label of the thread of the memory test that found an error.
+#: src/words/run/errors.rs
+msgid "Thread"
+msgstr "线程"
+
+#. Translators: the label of the kind of an error the kernel reported, as in "Machine
+#. check".
+#: src/words/run/errors.rs
+msgid "Kind"
+msgstr "类型"
+
+#. Translators: the label of a number of errors.
+#: src/words/run/errors.rs
+msgid "Count"
+msgstr "数量"
+
+#. Translators: the kind of a core: a performance core, not an efficiency core.
+#: src/words/run/errors.rs
+msgid "Performance"
+msgstr "性能核"
+
+#. Translators: the kind of a core: an efficiency core, not a performance core.
+#: src/words/run/errors.rs
+msgid "Efficiency"
+msgstr "能效核"
+
+#: src/words/run/errors.rs
+msgid "{temperature}, this core"
+msgstr "{temperature}，此核心"
+
+#. Translators: the temperature of the whole processor, not of one core.
+#: src/words/run/errors.rs
+msgid "{temperature}, package"
+msgstr "{temperature}，封装"
+
+#: src/words/run/errors.rs
+msgid "Not measured: no temperature sensor"
+msgstr "未测量：没有温度传感器"
+
+#: src/words/run/errors.rs
+msgid "Not known: no clock information"
+msgstr "未知：没有频率信息"
+
+#: src/words/run/errors.rs
+msgctxt "no bits"
+msgid "None"
+msgstr "无"
+
+#: src/words/run/errors.rs
+msgid "Bit {list}"
+msgid_plural "Bits {list}"
+msgstr[0] "位 {list}"
+
+#: src/words/run/errors.rs
+msgid "{errors}, round {r}"
+msgstr "{errors}，第 {r} 轮"
+
+#: src/words/run/errors.rs
+msgid "Bit {b}"
+msgstr "位 {b}"
+
+#: src/words/run/errors.rs
+msgid "{bits}, bit {b}"
+msgstr "{bits}，位 {b}"
+
+#: src/words/run/errors.rs
+msgid "First after {duration}."
+msgstr "第一个出现在 {duration}后。"
+
+#: src/words/run/errors.rs
+msgid "The test cannot tell which module holds the address."
+msgstr "此测试无法判断该地址位于哪个模块。"
+
+#. Translators: the bits of a wrong word, as in "Bit 3, bit 17".
+#: src/words/run/errors.rs
+msgid "{bits}."
+msgstr "{bits}。"
+
+#: src/words/run/errors.rs
+msgctxt "no bits"
+msgid "none"
+msgstr "无"
+
+#: src/words/run/errors.rs
+msgid "bit {list}"
+msgid_plural "bits {list}"
+msgstr[0] "位 {list}"
+
+#: src/words/run/errors.rs
+msgid "Correct: the error did not repeat"
+msgstr "正确：错误没有再次出现"
+
+#. Translators: the second read of a memory address gave a wrong value too.
+#: src/words/run/errors.rs
+msgid "Wrong again"
+msgstr "再次出错"
+
+#: src/words/run/errors.rs
+msgid "Wrong again, with another value"
+msgstr "再次出错，但值不同"
+
+#: src/words/run/errors.rs
+msgid "{pattern}, round {r}"
+msgstr "{pattern}，第 {r} 轮"
+
+#: src/words/run/errors.rs
+msgid "Memory thread {n}"
+msgstr "内存线程 {n}"
+
+#: src/words/run/errors.rs
+msgid "Memory error, corrected"
+msgstr "内存错误，已纠正"
+
+#: src/words/run/errors.rs
+msgid "Memory error, not corrected"
+msgstr "内存错误，未纠正"
+
+#. Translators: an error that the processor reports to the kernel.
+#: src/words/run/errors.rs
+msgid "Machine check"
+msgstr "机器检查异常"
+
+#. Translators: an error that the processor found in data nobody used yet.
+#: src/words/run/errors.rs
+msgid "Deferred error"
+msgstr "延迟错误"
+
+#: src/words/run/errors.rs
+msgid "{n} memory error, corrected"
+msgid_plural "{n} memory errors, corrected"
+msgstr[0] "{n} 个内存错误，已纠正"
+
+#: src/words/run/errors.rs
+msgid "{n} memory error, not corrected"
+msgid_plural "{n} memory errors, not corrected"
+msgstr[0] "{n} 个内存错误，未纠正"
+
+#: src/words/run/errors.rs
+msgid "{n} machine check"
+msgid_plural "{n} machine checks"
+msgstr[0] "{n} 次机器检查异常"
+
+#: src/words/run/errors.rs
+msgid "{n} deferred error"
+msgid_plural "{n} deferred errors"
+msgstr[0] "{n} 个延迟错误"
+
+#: src/words/run/errors.rs
+msgid "Reported by the kernel: {count}"
+msgstr "由内核报告：{count}"
+
+#: src/words/run/errors.rs
+msgid ""
+"Counted during the run, {duration} in. The kernel does not say which core."
+msgstr "在运行期间计数，运行开始后 {duration}。内核没有说明是哪个核心。"
+
+#: src/words/run/errors.rs
+msgid "CPU {cpu} (core {core}): {kind}"
+msgstr "CPU {cpu}（核心 {core}）：{kind}"
+
+#: src/words/run/errors.rs
+msgid "Memory: {n} error in “{pattern}”"
+msgid_plural "Memory: {n} errors in “{pattern}”"
+msgstr[0] "内存：“{pattern}”中有 {n} 个错误"
+
+#: src/words/run/errors.rs
+msgid "Kernel: {kind}"
+msgstr "内核：{kind}"
+
+#: src/words/run/errors.rs
+msgid "How often each of the 64 bit positions was wrong"
+msgstr "64 个位位置各自出错的次数"
+
+#: src/words/run/errors.rs
+msgid "{n}×"
+msgstr "{n}×"
+
+#: src/words/run/errors.rs
+msgid "bit {b}"
+msgstr "位 {b}"
+
+#. Translators: a position in a 64-bit word of memory.
+#: src/words/run/errors.rs
+msgid "Bit {b}: never wrong"
+msgstr "位 {b}：从未出错"
+
+#: src/words/run/errors.rs
+msgid "Bit {b}: {n} time wrong"
+msgid_plural "Bit {b}: {n} times wrong"
+msgstr[0] "位 {b}：出错 {n} 次"
+
+#: src/words/run/errors.rs
+msgid "bit {b} {n} time"
+msgid_plural "bit {b} {n} times"
+msgstr[0] "位 {b}（{n} 次）"
+
+#: src/words/run/errors.rs
+msgid ""
+"Wrong bit positions: {positions}. Bit 63 on the left, bit 0 on the right."
+msgstr "出错的位位置：{positions}。左侧为位 63，右侧为位 0。"
+
+#: src/words/run/events.rs
+msgid "Show All {n} Event"
+msgid_plural "Show All {n} Events"
+msgstr[0] "显示全部 {n} 个事件"
+
+#: src/words/run/events.rs
+msgid "Show Fewer"
+msgstr "收起"
+
+#. Translators: an event: {title} is the title of the test or of the sequence that started.
+#: src/words/run/events.rs
+msgid "Started {title}"
+msgstr "已开始：{title}"
+
+#: src/words/run/events.rs
+msgid "Core {n} finished its turn: no errors"
+msgstr "核心 {n} 的本次测试已结束：无错误"
+
+#: src/words/run/events.rs
+msgid "Core {n} finished its turn: error found"
+msgstr "核心 {n} 的本次测试已结束：发现错误"
+
+#: src/words/run/events.rs
+msgid "Core {n} finished its turn in round {r}: no errors"
+msgstr "核心 {n} 的第 {r} 轮测试已结束：无错误"
+
+#: src/words/run/events.rs
+msgid "Core {n} finished its turn in round {r}: error found"
+msgstr "核心 {n} 的第 {r} 轮测试已结束：发现错误"
+
+#: src/words/run/events.rs
+msgid "Memory round {r} of {rounds} finished"
+msgstr "内存测试第 {r} 轮已完成，共 {rounds} 轮"
+
+#: src/words/run/events.rs
+msgid "Memory round {r} finished"
+msgstr "内存测试第 {r} 轮已完成"
+
+#: src/words/run/events.rs
+msgid "Memory rounds {a} to {b} finished"
+msgstr "内存测试第 {a} 到 {b} 轮已完成"
+
+#. Translators: as in "Took 30.0 GiB of memory; 0.2 GiB of it could be locked in place".
+#: src/words/run/events.rs
+msgid "Took {size} of memory; {locked} of it could be locked in place"
+msgstr "已占用 {size} 内存；其中 {locked} 可以锁定"
+
+#. Translators: an event: {title} is the title of the test.
+#: src/words/run/events.rs
+msgid "Step {i} finished: {title}"
+msgstr "步骤 {i} 已完成：{title}"
+
+#: src/words/run/events.rs
+msgid "Step {i} skipped: {title} is not available on this machine"
+msgstr "步骤 {i} 已跳过：“{title}”在这台计算机上不可用"
+
+#: src/words/run/events.rs
+msgid "Switched to battery; the safety stop is off, so the test goes on"
+msgstr "已改用电池；安全停止已关闭，因此测试继续"
+
+#. Translators: {verdict} is "passed", "failed", "stopped", "aborted" or "interrupted".
+#: src/words/run/events.rs
+msgid "Ended: {verdict}"
+msgstr "已结束：{verdict}"
+
+#: src/words/run/events.rs
+msgid "Stop requested by you"
+msgstr "您请求了停止"
+
+#: src/words/run/events.rs
+msgid "Stopped: the window was closed"
+msgstr "已停止：窗口被关闭"
+
+#: src/words/run/events.rs
+msgid "Stopped: Cautes was quit"
+msgstr "已停止：Cautes 已退出"
+
+#: src/words/run/events.rs
+msgid "Stopped at the first error"
+msgstr "已在第一个错误处停止"
+
+#. Translators: {reason} is "temperature limit", "switched to battery" or "short of memory".
+#: src/words/run/events.rs
+msgid "Safety stop: {reason}"
+msgstr "安全停止：{reason}"
+
+#. Translators: the heading of the graph.
+#: src/words/run/graph.rs
+msgid "Over Time"
+msgstr "随时间变化"
+
+#: src/words/run/graph.rs
+msgid "Over time"
+msgstr "随时间变化"
+
+#: src/words/run/graph.rs
+msgid "Back to Now"
+msgstr "返回当前"
+
+#. Translators: what a screen reader says of the switch "Whole Run", "Last Hour", "5 Minutes".
+#: src/words/run/graph.rs
+msgid "Time shown"
+msgstr "显示的时间"
+
+#: src/words/run/graph.rs
+msgid "Temperature, clock and power over the run"
+msgstr "运行期间的温度、频率和功率"
+
+#. Translators: the graph shows the whole run.
+#: src/words/run/graph.rs
+msgid "Whole Run"
+msgstr "全程"
+
+#: src/words/run/graph.rs
+msgid "Last Hour"
+msgstr "最近一小时"
+
+#: src/words/run/graph.rs src/words/sensors.rs
+msgid "5 Minutes"
+msgstr "5 分钟"
+
+#: src/words/run/graph.rs
+msgid "Temperature · {sensor}"
+msgstr "温度 · {sensor}"
+
+#: src/words/run/graph.rs
+msgid "This machine has no temperature sensor"
+msgstr "这台计算机没有温度传感器"
+
+#: src/words/run/graph.rs
+msgid "Clock · mean, and highest (dashed)"
+msgstr "频率 · 平均，最高（虚线）"
+
+#: src/words/run/graph.rs
+msgid "Clock · performance and efficiency cores"
+msgstr "频率 · 性能核和能效核"
+
+#. Translators: the highest clock of all logical CPUs.
+#: src/words/run/graph.rs
+msgid "Highest clock"
+msgstr "最高频率"
+
+#: src/words/run/graph.rs
+msgid "Performance cores, mean"
+msgstr "性能核，平均"
+
+#: src/words/run/graph.rs
+msgid "Efficiency cores, mean"
+msgstr "能效核，平均"
+
+#: src/words/run/graph.rs
+msgid "This machine exposes no clock information"
+msgstr "这台计算机不提供频率信息"
+
+#: src/words/run/graph.rs
+msgid "Power · {sensor}"
+msgstr "功率 · {sensor}"
+
+#: src/words/run/graph.rs
+msgid "Power · derived"
+msgstr "功率 · 推算"
+
+#. Translators: electric power that Cautes computes from a current and a voltage.
+#: src/words/run/graph.rs src/words/sensors.rs
+msgid "Derived power"
+msgstr "推算功率"
+
+#: src/words/run/graph.rs
+msgid "Not measured on this machine"
+msgstr "在这台计算机上未测量"
+
+#: src/words/run/graph.rs src/words/sensors.rs
+msgid "This sensor has no value right now"
+msgstr "此传感器当前没有数值"
+
+#: src/words/run/graph.rs src/words/sensors.rs
+msgid "No value in this time"
+msgstr "这段时间内没有数值"
+
+#: src/words/run/graph.rs
+msgid "Limit {temperature}"
+msgstr "限值 {temperature}"
+
+#. Translators: the temperature at which the test stops.
+#: src/words/run/graph.rs
+msgid "Stop at {temperature}"
+msgstr "{temperature} 时停止"
+
+#. Translators: the band of a core's turn in the graph, "C" for core.
+#: src/words/run/graph.rs
+msgid "C{n}"
+msgstr "核{n}"
+
+#. Translators: the band of a memory round in the graph, "R" for round.
+#: src/words/run/graph.rs
+msgid "R{n}"
+msgstr "轮{n}"
+
+#. Translators: {time} is a time in the run, as in "0:41:12".
+#: src/words/run/graph.rs
+msgid "{error}, at {time}"
+msgstr "{error}（时间点 {time}）"
+
+#: src/words/run/graph.rs
+msgid "The processor throttled for {duration}"
+msgstr "处理器降频 {duration}"
+
+#: src/words/run/graph.rs
+msgid "At {time}"
+msgstr "时间点 {time}"
+
+#. Translators: a sensor had no value at this moment of the graph.
+#: src/words/run/graph.rs src/words/sensors.rs
+msgid "No value"
+msgstr "无数值"
+
+#: src/words/run/graph.rs
+msgid "Derived power: {inputs}."
+msgstr "推算功率：{inputs}。"
+
+#: src/words/run/graph.rs
+msgid "The strip above shows the whole run: click it to move the view."
+msgstr "上方的长条显示整个运行：点击它可移动视图。"
+
+#: src/words/run/graph.rs
+msgid "errors and throttling"
+msgstr "错误和降频"
+
+#. Translators: completes "Marks at the top: …" under the graph.
+#: src/words/run/graph.rs
+msgid "errors"
+msgstr "错误"
+
+#. Translators: completes "Marks at the top: …" under the graph.
+#: src/words/run/graph.rs
+msgid "throttling"
+msgstr "降频"
+
+#: src/words/run/graph.rs
+msgid "Marks at the top: {kinds}."
+msgstr "顶部的标记：{kinds}。"
+
+#: src/words/run/graph.rs
+msgid "Point at the graph for the values at a moment."
+msgstr "将指针移到图表上可查看某一时刻的数值。"
+
+#: src/words/run/header.rs
+msgid "{n} memory error"
+msgid_plural "{n} memory errors"
+msgstr[0] "{n} 个内存错误"
+
+#. Translators: {n} errors that the kernel of the system reported.
+#: src/words/run/header.rs
+msgid "{n} reported by the kernel"
+msgid_plural "{n} reported by the kernel"
+msgstr[0] "内核报告 {n} 个"
+
+#. Translators: {errors} is "1 error" or "3 errors".
+#. Translators: {errors} is like "2 errors"; {k} is the number of cores they were on,
+#. and chooses the form.
+#: src/words/run/header.rs src/words/run/verdict.rs
+msgid "{errors} on {k} core"
+msgid_plural "{errors} on {k} cores"
+msgstr[0] "{k} 个核心上有 {errors}"
+
+#. Translators: a run that is starting, in the pill of its state.
+#: src/words/run/header.rs
+msgid "Preparing"
+msgstr "正在准备"
+
+#: src/words/run/header.rs
+msgid "Failed · Still Testing"
+msgstr "未通过 · 仍在测试"
+
+#. Translators: a run that goes on, in the pill of its state. Agrees with "test".
+#: src/words/run/header.rs
+msgid "Running"
+msgstr "正在运行"
+
+#. Translators: {size} and {taken} are sizes, as in "30.0 GiB".
+#: src/words/run/header.rs
+msgid "Taking {size} of memory from the system, in steps: {taken} so far."
+msgstr "正在分步从系统占用 {size} 内存：目前已占用 {taken}。"
+
+#: src/words/run/header.rs
+msgid ""
+"Stopping the workers and returning the memory. This takes a few seconds."
+msgstr "正在停止计算进程并归还内存。这需要几秒钟。"
+
+#: src/words/run/header.rs
+msgid "Loading every logical CPU."
+msgstr "正在向所有逻辑 CPU 施加负载。"
+
+#: src/words/run/header.rs
+msgid ""
+"Waiting for the temperatures to settle. The slowest sensor is still rising. "
+"No errors so far."
+msgstr "正在等待温度稳定。最慢的传感器仍在上升。目前没有错误。"
+
+#: src/words/run/header.rs
+msgid "No errors so far."
+msgstr "目前没有错误。"
+
+#: src/words/run/header.rs
+msgid ""
+"the test goes on through its pattern tests and rounds, to count every error."
+msgstr "测试会继续完成所有模式测试和轮次，以统计全部错误。"
+
+#: src/words/run/header.rs
+msgid "the test goes on, to find every failing core and every memory error."
+msgstr "测试会继续，以找出每个出错的核心和每个内存错误。"
+
+#: src/words/run/header.rs
+msgid "the test goes on to find every failing core."
+msgstr "测试会继续，以找出每个出错的核心。"
+
+#. Translators: {parts} counts the errors, as in "1 error on 1 core, 3 memory errors";
+#. {tail} says what the test does now.
+#: src/words/run/header.rs
+msgid "{parts}. The run is failed; {tail}"
+msgstr "{parts}。这次运行未通过；{tail}"
+
+#: src/words/run/header.rs
+msgctxt "joins parts of a verdict"
+msgid "; "
+msgstr "；"
+
+#. Translators: the time a run has run, as in "47 min 10 s elapsed".
+#: src/words/run/header.rs
+msgid "{elapsed} elapsed"
+msgstr "已进行 {elapsed}"
+
+#. Translators: the time a run still has, as in "55 min left".
+#: src/words/run/header.rs
+msgid "{left} left"
+msgstr "剩余 {left}"
+
+#: src/words/run/header.rs
+msgid "Runs until stopped"
+msgstr "运行到手动停止"
+
+#. Translators: {maximum} is a number of minutes.
+#: src/words/run/header.rs
+msgid "Ends when settled, at most {maximum} min"
+msgstr "温度稳定后结束，最多 {maximum} 分钟"
+
+#. Translators: where a run is and what is left, as in "Round 2 of 4 · 4 min 28 s left".
+#: src/words/run/header.rs
+msgid "{position} · {rest}"
+msgstr "{position} · {rest}"
+
+#. Translators: a Core by Core turn, as in "Core 9 · 10 of 16 cores".
+#: src/words/run/header.rs
+msgid "Core {core} · {k} of {n} core"
+msgid_plural "Core {core} · {k} of {n} cores"
+msgstr[0] "核心 {core} · 第 {k} 个，共 {n} 个核心"
+
+#. Translators: a turn and its round, as in "Core 9 · 10 of 16 cores · round 2
+#. of 3".
+#: src/words/run/header.rs
+msgid "{turn} · round {r} of {rounds}"
+msgstr "{turn} · 第 {r} 轮，共 {rounds} 轮"
+
+#: src/words/run/header.rs
+msgid "Step {i} of {n}: {title}"
+msgstr "步骤 {i}/{n}：{title}"
+
+#. Translators: the banner of a live run, as in "All Cores is running, 47 min 10 s".
+#: src/words/run/header.rs
+msgid "{title} is running, {elapsed}"
+msgstr "“{title}”正在运行，{elapsed}"
+
+#. Translators: {running} says what runs and for how long.
+#: src/words/run/header.rs
+msgid "{running}, no errors so far"
+msgstr "{running}，目前没有错误"
+
+#. Translators: {running} says what runs and for how long.
+#: src/words/run/header.rs
+msgid "{running}: {n} error found"
+msgid_plural "{running}: {n} errors found"
+msgstr[0] "{running}：发现 {n} 个错误"
+
+#: src/words/run/header.rs
+msgid "Stop the Test?"
+msgstr "停止测试？"
+
+#: src/words/run/header.rs
+msgid ""
+"The run ends as stopped, which is not a pass, even without errors. Stopping "
+"takes a few seconds."
+msgstr "运行会以“已停止”结束，即使没有错误也不等于通过。停止需要几秒钟。"
+
+#. Translators: a button: the test goes on.
+#: src/words/run/header.rs
+msgid "Keep Testing"
+msgstr "继续测试"
+
+#. Translators: the messages with this context are choices of what the CPU map shows, in a row
+#. of four with "Self-Tests" and "Load" that has 330 pixels in a narrow window. Abbreviate
+#. them, as in "Temp.", where the four together are longer than about 35 letters; the line
+#. above says "clock in GHz" and "temperature per core" in full.
+#: src/words/run/map.rs
+msgctxt "value on the CPU map"
+msgid "Clock"
+msgstr "频率"
+
+#: src/words/run/map.rs
+msgctxt "value on the CPU map"
+msgid "Temperature"
+msgstr "温度"
+
+#. Translators: a choice of what the CPU map shows: the checks each logical CPU has
+#. completed.
+#: src/words/run/map.rs
+msgid "Self-Tests"
+msgstr "自检"
+
+#. Translators: a choice of what the CPU map shows: how busy each logical CPU is (a noun).
+#: src/words/run/map.rs
+msgid "Load"
+msgstr "负载"
+
+#: src/words/run/map.rs
+msgid "No temperature per core on this processor"
+msgstr "此处理器不提供各核心的温度"
+
+#: src/words/run/map.rs
+msgid "{c} core"
+msgid_plural "{c} cores"
+msgstr[0] "{c} 个核心"
+
+#. Translators: {cores} is "16 cores", as in "32 logical CPUs on 16 cores".
+#: src/words/run/map.rs
+msgid "{t} logical CPU on {cores}"
+msgid_plural "{t} logical CPUs on {cores}"
+msgstr[0] "{cores}上的 {t} 个逻辑 CPU"
+
+#. Translators: as in "128 logical CPUs on 64 cores in 2 packages".
+#: src/words/run/map.rs
+msgid "{cpus} in {p} packages"
+msgstr "{p} 个封装中，{cpus}"
+
+#: src/words/run/map.rs
+msgid "clock in GHz"
+msgstr "频率（GHz）"
+
+#: src/words/run/map.rs
+msgid "temperature per core"
+msgstr "各核心温度"
+
+#. Translators: what the CPU map shows: the checks each logical CPU has completed.
+#: src/words/run/map.rs
+msgid "self-tests completed"
+msgstr "已完成的自检"
+
+#. Translators: what the CPU map shows: how busy each logical CPU is.
+#: src/words/run/map.rs
+msgid "utilisation"
+msgstr "使用率"
+
+#. Translators: the value was measured at the end of the run.
+#: src/words/run/map.rs
+msgid "{value}, at the end"
+msgstr "{value}，结束时"
+
+#. Translators: the CPUs and the value each cell shows, as in "32 logical CPUs on 16 cores
+#. · clock in GHz".
+#: src/words/run/map.rs
+msgid "{cpus} · {value}"
+msgstr "{cpus} · {value}"
+
+#: src/words/run/map.rs
+msgctxt "state of a logical CPU"
+msgid "Not yet tested"
+msgstr "尚未测试"
+
+#: src/words/run/map.rs
+msgctxt "state of a logical CPU"
+msgid "Waiting"
+msgstr "等待中"
+
+#: src/words/run/map.rs
+msgctxt "state of a logical CPU"
+msgid "Running"
+msgstr "正在运行"
+
+#: src/words/run/map.rs
+msgctxt "state of a logical CPU"
+msgid "Passed"
+msgstr "通过"
+
+#: src/words/run/map.rs
+msgctxt "state of a logical CPU"
+msgid "Failed"
+msgstr "未通过"
+
+#: src/words/run/map.rs
+msgctxt "state of a logical CPU"
+msgid "Not part of this test"
+msgstr "不参与此测试"
+
+#: src/words/run/map.rs
+msgctxt "state of a logical CPU"
+msgid "No errors before the stop"
+msgstr "停止前没有错误"
+
+#: src/words/run/map.rs
+msgid "The memory test uses {n} thread; its result is not per CPU."
+msgid_plural "The memory test uses {n} threads; its result is not per CPU."
+msgstr[0] "内存测试使用 {n} 个线程；其结果不按 CPU 划分。"
+
+#: src/words/run/map.rs
+msgid ""
+"★ the best core of its cache group, ● the second best. The numbers are the "
+"preference rank, as the system reports it: higher is preferred."
+msgstr ""
+"★ 是其缓存组中最好的核心，● 是第二好的。数字是系统报告的优先级：越高越优先。"
+
+#: src/words/run/map.rs
+msgid "{core}, {temperature}"
+msgstr "{core}，{temperature}"
+
+#. Translators: {core} is like "Core 3"; {rank} is the system’s ranking of the core, a
+#. number.
+#: src/words/run/map.rs
+msgid "{core}, preference {rank}"
+msgstr "{core}，优先级 {rank}"
+
+#: src/words/run/map.rs
+msgid "{core}, preference {rank}, the best of its cache group"
+msgstr "{core}，优先级 {rank}，在其缓存组中最好"
+
+#: src/words/run/map.rs
+msgid "{core}, preference {rank}, the second best of its cache group"
+msgstr "{core}，优先级 {rank}，在其缓存组中第二好"
+
+#. Translators: {core} is a core box's tooltip, {pattern} a load pattern, as in "Core 3, Load
+#. and Idle · 9 pauses".
+#: src/words/run/map.rs
+msgid "{core}, {pattern} · {n} pause"
+msgid_plural "{core}, {pattern} · {n} pauses"
+msgstr[0] "{core}，{pattern} · {n} 次暂停"
+
+#: src/words/run/map.rs
+msgid ""
+"A pause is an idle window in which every thread of the core was confirmed "
+"paused; each core’s tooltip counts its pauses."
+msgstr ""
+"暂停是指确认核心的所有线程都已暂停的空闲时段；每个核心的提示中会显示其暂停次"
+"数。"
+
+#: src/words/run/map.rs
+msgid "load {load}"
+msgstr "负载 {load}"
+
+#. Translators: the last self-test was {s} seconds ago.
+#: src/words/run/map.rs
+msgid "last {s} s ago"
+msgstr "上次在 {s} 秒前"
+
+#: src/words/run/map.rs
+msgctxt "joins the parts of a tooltip"
+msgid " · "
+msgstr " · "
+
+#: src/words/run/map.rs
+msgid "{n} self-test"
+msgid_plural "{n} self-tests"
+msgstr[0] "{n} 次自检"
+
+#. Translators: a load in percent, as in "100 %".
+#: src/words/run/map.rs
+msgid "{value} %"
+msgstr "{value}%"
+
+#. Translators: a temperature in its short form, as in "63°".
+#: src/words/run/mod.rs src/words/sensors.rs
+msgid "{value}°"
+msgstr "{value}°"
+
+#: src/words/run/result.rs
+msgid "Sensors During the Run"
+msgstr "运行期间的传感器"
+
+#: src/words/run/result.rs
+msgid "All logical CPUs"
+msgstr "所有逻辑 CPU"
+
+#: src/words/run/result.rs
+msgid "Min {minimum} · avg {average}"
+msgstr "最小 {minimum} · 平均 {average}"
+
+#. Translators: the heading of the options a finished run had.
+#: src/words/run/result.rs
+msgid "Parameters"
+msgstr "参数"
+
+#. Translators: the computation sizes, in a list of a test’s parameters.
+#: src/words/run/result.rs
+msgid "all sizes"
+msgstr "所有规模"
+
+#. Translators: the computation sizes, in a list of a test’s parameters.
+#: src/words/run/result.rs
+msgid "small sizes"
+msgstr "小规模"
+
+#. Translators: the computation sizes, in a list of a test’s parameters.
+#: src/words/run/result.rs
+msgid "medium sizes"
+msgstr "中等规模"
+
+#. Translators: the computation sizes, in a list of a test’s parameters.
+#: src/words/run/result.rs
+msgid "large sizes"
+msgstr "大规模"
+
+#: src/words/run/result.rs
+msgid "{set} (automatic)"
+msgstr "{set}（自动）"
+
+#. Translators: the order of the cores, in a list of a test’s parameters.
+#: src/words/run/result.rs
+msgid "in sequence"
+msgstr "按顺序"
+
+#. Translators: the order of the cores, in a list of a test’s parameters: from both ends
+#. of the processor.
+#: src/words/run/result.rs
+msgid "alternating"
+msgstr "交替"
+
+#. Translators: the order of the cores, in a list of a test’s parameters.
+#: src/words/run/result.rs
+msgid "random order"
+msgstr "随机顺序"
+
+#: src/words/run/result.rs
+msgid "preferred cores first"
+msgstr "优先核心在前"
+
+#. Translators: a test runs on both threads of each core, in a list of its parameters.
+#: src/words/run/result.rs
+msgid "both threads"
+msgstr "两个线程"
+
+#: src/words/run/result.rs
+msgid "one thread per core"
+msgstr "每个核心一个线程"
+
+#: src/words/run/result.rs
+msgid "skipping core {list}"
+msgid_plural "skipping cores {list}"
+msgstr[0] "跳过核心 {list}"
+
+#: src/words/run/result.rs
+msgid "{k} of {n} logical CPU"
+msgid_plural "{k} of {n} logical CPUs"
+msgstr[0] "{k} 个逻辑 CPU，共 {n} 个"
+
+#: src/words/run/result.rs src/words/share.rs
+msgid "{n} thread"
+msgid_plural "{n} threads"
+msgstr[0] "{n} 个线程"
+
+#: src/words/run/result.rs
+msgid "{k} of 8 pattern tests"
+msgstr "8 种模式测试中的 {k} 种"
+
+#: src/words/run/result.rs
+msgid "Skipped: not available on this machine."
+msgstr "已跳过：在这台计算机上不可用。"
+
+#. Translators: {parameters} lists the options of a step; {then} is a sentence about the
+#. step.
+#: src/words/run/result.rs
+msgid "{parameters}. {then}"
+msgstr "{parameters}。{then}"
+
+#: src/words/run/result.rs data/com.leinardi.Cautes.gschema.xml.in
+msgid "When an error is found"
+msgstr "发现错误时"
+
+#. Translators: the label of the temperature at which a run stops by itself.
+#: src/words/run/result.rs
+msgid "Temperature stop"
+msgstr "停止温度"
+
+#: src/words/run/result.rs
+msgid "Off: only the processor’s own protection"
+msgstr "关闭：只有处理器自身的保护"
+
+#: src/words/run/result.rs
+msgid "Hardware and Versions"
+msgstr "硬件和版本"
+
+#: src/words/run/result.rs
+msgid "A snapshot taken when the run started."
+msgstr "运行开始时的快照。"
+
+#: src/words/run/result.rs
+msgid "Board and firmware"
+msgstr "主板和固件"
+
+#: src/words/run/result.rs
+msgid "{count} × {size} {kind} ({part})"
+msgstr "{count} × {size} {kind}（{part}）"
+
+#: src/words/run/result.rs
+msgid "{count} × {size} {kind}"
+msgstr "{count} × {size} {kind}"
+
+#: src/words/run/result.rs
+msgid "{count} × {size} ({part})"
+msgstr "{count} × {size}（{part}）"
+
+#: src/words/run/result.rs
+msgid "{count} × {size}"
+msgstr "{count} × {size}"
+
+#: src/words/run/result.rs
+msgid "{size} · no module information"
+msgstr "{size} · 没有模块信息"
+
+#: src/words/run/result.rs
+msgid "{os}, kernel {kernel}"
+msgstr "{os}，内核 {kernel}"
+
+#. Translators: the separator between the parts of a line, as in "L3 32 MiB shared · L2 512 KiB
+#. per core" and "Package 1: cores 3 and 5 · Package 2: core 4".
+#: src/words/run/result.rs
+msgctxt "joins parts of a line"
+msgid " · "
+msgstr " · "
+
+#. Translators: several processors of one model, as in "2 × AMD EPYC 7543".
+#: src/words/run/result.rs
+msgid "{count} × {name}"
+msgstr "{count} × {name}"
+
+#: src/words/run/result.rs
+msgid "Implementer {implementer}, part {part}"
+msgstr "实现者 {implementer}，部件 {part}"
+
+#. Translators: a part of the machine that its record does not describe.
+#: src/words/run/result.rs
+msgid "Unknown"
+msgstr "未知"
+
+#. Translators: one of several devices, as in "Processor 1".
+#: src/words/run/result.rs
+msgid "{device} {number}"
+msgstr "{device} {number}"
+
+#: src/words/run/result.rs
+msgid "Delete This Result?"
+msgstr "删除此结果？"
+
+#: src/words/run/result.rs
+msgid "The run and its full result are removed from the history."
+msgstr "这次运行及其完整结果会从历史记录中移除。"
+
+#: src/words/run/result.rs
+msgid "Result deleted"
+msgstr "结果已删除"
+
+#: src/words/run/result.rs
+msgid "The result could not be deleted."
+msgstr "无法删除结果。"
+
+#: src/words/run/result.rs
+msgid "The result is still being saved. Try again in a moment."
+msgstr "结果仍在保存。请稍后重试。"
+
+#: src/words/run/result.rs
+msgid "The result could not be read."
+msgstr "无法读取结果。"
+
+#: src/words/run/result.rs
+msgid ""
+"Part of this run’s data was not saved. The graph and the figures show what "
+"was kept."
+msgstr "这次运行的部分数据没有保存。图表和数字显示的是保留下来的内容。"
+
+#: src/words/run/result.rs
+msgid ""
+"Part of this run’s log could not be read. The graph and the events end where "
+"the readable part ends."
+msgstr "无法读取这次运行的部分日志。图表和事件在可读部分的结尾处终止。"
+
+#: src/words/run/result.rs
+msgid ""
+"This run was recorded before Cautes kept its settings, so it cannot be run "
+"again with the same options."
+msgstr ""
+"记录这次运行时，Cautes 还不会保存其设置，因此无法用相同的选项再次运行。"
+
+#. Translators: a step of a sequence, as in "2 · Core by Core".
+#: src/words/run/steps.rs
+msgid "{i} · {title}"
+msgstr "{i} · {title}"
+
+#: src/words/run/steps.rs
+msgid "{i} · {title} · Skipped"
+msgstr "{i} · {title} · 已跳过"
+
+#: src/words/run/steps.rs
+msgid "Skipped: not available on this machine"
+msgstr "已跳过：在这台计算机上不可用"
+
+#. Translators: an aborted run, as in "Aborted: Temperature Limit".
+#: src/words/run/verdict.rs
+msgid "Aborted: {reason}"
+msgstr "已中止：{reason}"
+
+#: src/words/run/verdict.rs
+msgid "Engine Not Started"
+msgstr "引擎未启动"
+
+#. Translators: the short reason of an aborted run: the process that watches the engine
+#. failed.
+#: src/words/run/verdict.rs
+msgid "Supervisor Failed"
+msgstr "监管进程失败"
+
+#: src/words/run/verdict.rs
+msgid "Short of Memory"
+msgstr "内存不足"
+
+#: src/words/run/verdict.rs
+msgid "Worker Did Not Exit"
+msgstr "计算进程没有退出"
+
+#. Translators: the short reason of an aborted run: its engine checked no result.
+#: src/words/run/verdict.rs
+msgid "Nothing Verified"
+msgstr "未校验任何结果"
+
+#. Translators: the short reason of an aborted run: the processor reached the limit.
+#: src/words/run/verdict.rs
+msgid "Temperature Limit"
+msgstr "达到温度限值"
+
+#: src/words/run/verdict.rs
+msgid "Switched to Battery"
+msgstr "改用电池"
+
+#. Translators: completes "Safety stop: …" in the list of events.
+#: src/words/run/verdict.rs
+msgid "temperature limit"
+msgstr "达到温度限值"
+
+#. Translators: completes "Safety stop: …" in the list of events.
+#: src/words/run/verdict.rs
+msgid "switched to battery"
+msgstr "改用电池"
+
+#. Translators: completes "Safety stop: …" in the list of events.
+#: src/words/run/verdict.rs
+msgid "short of memory"
+msgstr "内存不足"
+
+#: src/words/run/verdict.rs
+msgid "The engine could not be started."
+msgstr "无法启动引擎。"
+
+#: src/words/run/verdict.rs
+msgid "The engine’s supervisor process failed."
+msgstr "引擎的监管进程失败。"
+
+#: src/words/run/verdict.rs
+msgid "The memory test gave its memory back: the system ran short of memory."
+msgstr "内存测试已归还其内存：系统内存不足。"
+
+#: src/words/run/verdict.rs
+msgid "The memory worker reported its end but did not exit."
+msgstr "内存计算进程报告已结束，但没有退出。"
+
+#: src/words/run/verdict.rs
+msgid ""
+"The test ran to its end, but its engine verified no result, so it proves "
+"nothing."
+msgstr "测试运行到了最后，但其引擎没有校验任何结果，因此不能证明任何事情。"
+
+#. Translators: {temperature} is like "90.1 °C".
+#: src/words/run/verdict.rs
+msgid "The processor reached {temperature}, its own reported limit."
+msgstr "处理器达到 {temperature}，即其自身报告的限值。"
+
+#. Translators: {temperature} is like "90.1 °C".
+#: src/words/run/verdict.rs
+msgid "The processor reached {temperature}, the limit set in Preferences."
+msgstr "处理器达到 {temperature}，即首选项中设置的限值。"
+
+#. Translators: {duration} is like "23 min".
+#: src/words/run/verdict.rs
+msgid "The laptop switched to battery {duration} into the run."
+msgstr "运行开始 {duration}后，笔记本电脑改用了电池。"
+
+#: src/words/run/verdict.rs
+msgid ""
+"The system ran short of memory during the memory test: it started swapping."
+msgstr "内存测试期间系统内存不足：开始使用交换空间。"
+
+#. Translators: {duration} is like "12 min".
+#: src/words/run/verdict.rs
+msgid "Stopped after {duration}, no errors so far."
+msgstr "{duration}后停止，此前没有错误。"
+
+#: src/words/run/verdict.rs
+msgid "No errors in {duration} over {n} step."
+msgid_plural "No errors in {duration} over {n} steps."
+msgstr[0] "{n} 个步骤，用时 {duration}，无错误。"
+
+#: src/words/run/verdict.rs
+msgid "No errors in {duration}."
+msgstr "{duration}内无错误。"
+
+#: src/words/run/verdict.rs
+msgid "{n} step was skipped: not available on this machine."
+msgid_plural "{n} steps were skipped: not available on this machine."
+msgstr[0] "跳过了 {n} 个步骤：在这台计算机上不可用。"
+
+#. Translators: a core and the first kind of error on it, as in "core 3
+#. (wrong result)".
+#: src/words/run/verdict.rs
+msgid "core {n} ({kind})"
+msgstr "核心 {n}（{kind}）"
+
+#. Translators: the errors and the cores they were on, as in "2 errors on 2 cores: core
+#. 3 (wrong result), core 5 (worker crashed)".
+#: src/words/run/verdict.rs
+msgid "{errors}: {cores}"
+msgstr "{errors}：{cores}"
+
+#. Translators: the parts of a failed verdict, ending a sentence.
+#: src/words/run/verdict.rs
+msgid "{parts}."
+msgstr "{parts}。"
+
+#. Translators: the kind of an error, as in "core 3 (wrong result)".
+#: src/words/run/verdict.rs
+msgid "wrong result"
+msgstr "结果错误"
+
+#. Translators: the kind of an error, as in "core 5 (worker crashed)": the process that
+#. computed on the core.
+#: src/words/run/verdict.rs
+msgid "worker crashed"
+msgstr "计算进程崩溃"
+
+#. Translators: the kind of an error, as in "core 5 (worker hung)": the process made no
+#. progress.
+#: src/words/run/verdict.rs
+msgid "worker hung"
+msgstr "计算进程卡死"
+
+#: src/words/run/verdict.rs
+msgid "diagnostic test failed"
+msgstr "诊断测试未通过"
+
+#. Translators: the kind of an error.
+#: src/words/run/verdict.rs
+msgid "memory error"
+msgstr "内存错误"
+
+#: src/words/run/verdict.rs
+msgid "reported by the kernel"
+msgstr "由内核报告"
+
+#: src/words/run/verdict.rs
+msgid "The run stopped at the first error, after {duration}."
+msgstr "运行在 {duration}后于第一个错误处停止。"
+
+#: src/words/run/verdict.rs
+msgid "Then stopped by you after {duration}."
+msgstr "随后在 {duration}后由您停止。"
+
+#: src/words/run/verdict.rs
+msgid "Then stopped after {duration}: the window was closed."
+msgstr "随后在 {duration}后停止：窗口被关闭。"
+
+#: src/words/run/verdict.rs
+msgid "Then stopped after {duration}: Cautes was quit."
+msgstr "随后在 {duration}后停止：Cautes 已退出。"
+
+#. Translators: {sentence} is a whole sentence, as in "The processor reached 90.1 °C, the limit
+#. set in Preferences."
+#: src/words/run/verdict.rs
+msgid "Then aborted: {sentence}"
+msgstr "随后中止：{sentence}"
+
+#: src/words/run/verdict.rs
+msgid "The machine froze or restarted {duration} into the run."
+msgstr "运行开始 {duration}后，计算机死机或重新启动了。"
+
+#. Translators: {place} is where the run was, as in "Core by Core (step 2 of 4), Core
+#. 7 (CPUs 7 and 23) in round 2, 2 min 40 s into its turn".
+#: src/words/run/verdict.rs
+msgid "The machine froze or restarted {duration} into the run, during {place}."
+msgstr "运行开始 {duration}后，计算机死机或重新启动了，当时正在运行：{place}。"
+
+#: src/words/run/verdict.rs
+msgid ""
+"Then interrupted: the machine froze or restarted {duration} into the run."
+msgstr "随后中断：运行开始 {duration}后，计算机死机或重新启动了。"
+
+#. Translators: {place} is where the run was, as in "Core by Core (step 2 of 4), Core
+#. 7 (CPUs 7 and 23) in round 2, 2 min 40 s into its turn".
+#: src/words/run/verdict.rs
+msgid ""
+"Then interrupted: the machine froze or restarted {duration} into the run, "
+"during {place}."
+msgstr ""
+"随后中断：运行开始 {duration}后，计算机死机或重新启动了，当时正在运行："
+"{place}。"
+
+#: src/words/run/verdict.rs
+msgid ""
+"No test can prove that a machine is stable. This one found no error in the "
+"time it ran."
+msgstr "没有任何测试能证明计算机是稳定的。此测试在其运行的时间内没有发现错误。"
+
+#: src/words/run/verdict.rs
+msgid "The memory test cannot tell which module holds a failing address."
+msgstr "内存测试无法判断出错的地址位于哪个模块。"
+
+#: src/words/run/verdict.rs
+msgid "A run that has found an error is failed, whatever happens after it."
+msgstr "只要发现过错误，这次运行就是未通过，无论之后发生什么。"
+
+#: src/words/run/verdict.rs
+msgid "Not a pass: the test did not complete."
+msgstr "不等于通过：测试没有完成。"
+
+#: src/words/run/verdict.rs
+msgid "Not a hardware fault: the test stopped to protect the machine."
+msgstr "不是硬件故障：测试为保护计算机而停止。"
+
+#: src/words/run/verdict.rs
+msgid "Not a hardware fault: the test could not go on."
+msgstr "不是硬件故障：测试无法继续。"
+
+#: src/words/run/verdict.rs
+msgid "Not a pass: the engine verified no result."
+msgstr "不等于通过：引擎没有校验任何结果。"
+
+#: src/words/run/verdict.rs
+msgid "For someone tuning a processor, a freeze is a result too."
+msgstr "对正在调校处理器的人来说，死机也是一种结果。"
+
+#. Translators: a finished run, as in "All Cores · 1 hour · Today 22:01 · ran 1 h".
+#: src/words/run/verdict.rs
+msgid "{title} · {detail} · {start} · ran {duration}"
+msgstr "{title} · {detail} · {start} · 运行了 {duration}"
+
+#: src/words/run/verdict.rs
+msgid "The record was not saved within {bound}"
+msgstr "记录未能在 {bound}内保存"
+
+#: src/words/run/verdict.rs
+msgid "The record could not be saved: {reason}"
+msgstr "无法保存记录：{reason}"
+
+#: src/words/run/verdict.rs
+msgid "the run was not over"
+msgstr "运行尚未结束"
+
+#: src/words/run/verdict.rs
+msgid "The previous test is still ending"
+msgstr "上一个测试仍在结束"
+
+#: src/words/run/verdict.rs
+msgid "Could Not Start the Test"
+msgstr "无法开始测试"
+
+#. Translators: a step that could not start, as in "Step 2 of 4, Core by Core, could
+#. not be started: …".
+#: src/words/run/verdict.rs
+msgid "Step {i} of {n}, {title}, could not be started: {reason}"
+msgstr "无法开始第 {i} 个步骤（共 {n} 个）“{title}”：{reason}"
+
+#: src/words/run/verdict.rs
+msgid "The test ended unexpectedly. The log has the details."
+msgstr "测试意外结束。详情请参阅日志。"
+
+#: src/words/run/verdict.rs
+msgid "The runtime directory (XDG_RUNTIME_DIR) is not set."
+msgstr "未设置运行时目录（XDG_RUNTIME_DIR）。"
+
+#: src/words/sensors.rs
+msgid "No Sensors on This Machine"
+msgstr "这台计算机没有传感器"
+
+#: src/words/sensors.rs
+msgid ""
+"The system exposes no temperature, fan, voltage or power sensor here, which "
+"is usual in a virtual machine. Tests still run, and still check every "
+"result. If this machine should have sensors, a support report helps find out "
+"why it shows none."
+msgstr ""
+"系统在此没有提供任何温度、风扇、电压或功率传感器，这在虚拟机中很常见。测试仍"
+"可运行，并且仍会检查每个结果。如果这台计算机应该有传感器，支持报告有助于查明"
+"为什么没有显示。"
+
+#: src/words/sensors.rs
+msgid "Minimum, average and maximum since you reset them, {duration} ago."
+msgstr "自您在 {duration}前重置以来的最小值、平均值和最大值。"
+
+#: src/words/sensors.rs
+msgid "Minimum, average and maximum since Cautes started, {duration} ago."
+msgstr "自 Cautes 在 {duration}前启动以来的最小值、平均值和最大值。"
+
+#: src/words/sensors.rs
+msgid "{n} sensor is hidden. Show it with the button in the header bar."
+msgid_plural ""
+"{n} sensors are hidden. Show them with the button in the header bar."
+msgstr[0] "{n} 个传感器已隐藏。可用标题栏中的按钮显示。"
+
+#: src/words/sensors.rs
+msgid "{chip} · {n} value"
+msgid_plural "{chip} · {n} values"
+msgstr[0] "{chip} · {n} 个数值"
+
+#: src/words/sensors.rs
+msgid "{driver} · {n} device"
+msgid_plural "{driver} · {n} devices"
+msgstr[0] "{driver} · {n} 个设备"
+
+#. Translators: a device among several of one title, as in "Processor 1".
+#: src/words/sensors.rs
+msgid "{device} {n}"
+msgstr "{device} {n}"
+
+#: src/words/sensors.rs
+msgid "Set up by you · 1 value"
+msgstr "由您设置 · 1 个数值"
+
+#: src/words/sensors.rs
+msgid "Renamed from “{name}”"
+msgstr "原名称：“{name}”"
+
+#: src/words/sensors.rs
+msgid "no label from the driver"
+msgstr "驱动没有提供标签"
+
+#: src/words/sensors.rs
+msgid "limit {value} discarded"
+msgstr "限值 {value} 已舍弃"
+
+#: src/words/sensors.rs
+msgid "{name} ({input})"
+msgstr "{name}（{input}）"
+
+#. Translators: a sensor without a label, by its file name and its device, as in "fan1 of
+#. graphics card".
+#: src/words/sensors.rs
+msgid "{input} of {device}"
+msgstr "{input}（{device}）"
+
+#: src/words/sensors.rs
+msgid "The sensor is present but reports nothing right now"
+msgstr "传感器存在，但当前没有报告任何内容"
+
+#: src/words/sensors.rs
+msgid "Reported by the sensor"
+msgstr "由传感器报告"
+
+#: src/words/sensors.rs
+msgctxt "no limit"
+msgid "None"
+msgstr "无"
+
+#: src/words/sensors.rs
+msgid "The sensor reports no limit"
+msgstr "传感器没有报告限值"
+
+#. Translators: the limit a sensor reports is not plausible, so Cautes does not use it. Agrees
+#. with "limit".
+#: src/words/sensors.rs
+msgid "Discarded"
+msgstr "已舍弃"
+
+#: src/words/sensors.rs
+msgid "The sensor reports {value}: discarded as implausible"
+msgstr "传感器报告 {value}：因不合理而舍弃"
+
+#: src/words/sensors.rs
+msgid ""
+"Two devices of this driver give this sensor the same name, so Cautes cannot "
+"rename, hide or pin it"
+msgstr ""
+"此驱动的两个设备为该传感器提供了相同的名称，因此 Cautes 无法重命名、隐藏或固"
+"定它"
+
+#: src/words/sensors.rs
+msgid "Min {minimum} · max {maximum}"
+msgstr "{minimum} 至 {maximum}"
+
+#. Translators: {range} is like "Min 43.8 °C · max 44.2 °C".
+#: src/words/sensors.rs
+msgid "{range} · limit {limit}"
+msgstr "{range} · 限值 {limit}"
+
+#: src/words/sensors.rs
+msgid "Limit {limit}"
+msgstr "限值 {limit}"
+
+#: src/words/sensors.rs
+msgid "{n} fan input reads 0 RPM"
+msgid_plural "{n} fan inputs read 0 RPM"
+msgstr[0] "{n} 个风扇输入显示 0 RPM"
+
+#: src/words/sensors.rs
+msgid "Nothing is connected to them, or the fan is stopped."
+msgstr "没有连接任何设备，或者风扇已停转。"
+
+#. Translators: a button or a menu item (a verb).
+#: src/words/sensors.rs
+msgid "Hide"
+msgstr "隐藏"
+
+#. Translators: the button that removes a sensor from the pinned graphs.
+#: src/words/sensors.rs
+msgid "Unpin"
+msgstr "取消固定"
+
+#: src/words/sensors.rs
+msgid "Pin: graph it here and in the live view of a test"
+msgstr "固定：在此处和测试的实时视图中显示图表"
+
+#: src/words/sensors.rs
+msgid "Sensor hidden and unpinned"
+msgstr "传感器已隐藏并取消固定"
+
+#: src/words/sensors.rs
+msgid "Sensor hidden"
+msgstr "传感器已隐藏"
+
+#: src/words/sensors.rs
+msgid ""
+"The driver calls it “{name}” ({input} of {device}). The new name is used "
+"everywhere in Cautes. Leave it empty to restore the driver’s name."
+msgstr ""
+"驱动将其称为“{name}”（{input}，{device}）。新名称会在 Cautes 各处使用。留空可"
+"恢复驱动提供的名称。"
+
+#: src/words/sensors.rs
+msgid ""
+"Derived from {current} × {voltage}. The new name is used everywhere in "
+"Cautes. Leave it empty to restore “Derived power”."
+msgstr ""
+"由 {current} × {voltage} 推算得出。新名称会在 Cautes 各处使用。留空可恢复为"
+"“推算功率”。"
+
+#: src/words/sensors.rs
+msgid "30 Minutes"
+msgstr "30 分钟"
+
+#: src/words/sensors.rs
+msgid "1 Hour"
+msgstr "1 小时"
+
+#. Translators: the right end of a graph’s time axis: the present moment.
+#: src/words/sensors.rs
+msgid "now"
+msgstr "现在"
+
+#. Translators: hours before now on the time axis, as in "−1 h".
+#: src/words/sensors.rs
+msgid "−{hours} h"
+msgstr "−{hours} 小时"
+
+#. Translators: minutes before now on the time axis, as in "−5 min".
+#: src/words/sensors.rs
+msgid "−{minutes} min"
+msgstr "−{minutes} 分"
+
+#. Translators: the time of a point of the pinned graph that stands for ten seconds.
+#: src/words/sensors.rs
+msgid "About {duration} ago"
+msgstr "约 {duration}前"
+
+#: src/words/sensors.rs
+msgid "{duration} ago"
+msgstr "{duration}前"
+
+#. Translators: no value was recorded at this moment of the graph.
+#: src/words/sensors.rs
+msgid "Not recorded"
+msgstr "未记录"
+
+#: src/words/sensors.rs
+msgid "Cautes was not open"
+msgstr "Cautes 没有打开"
+
+#: src/words/sensors.rs
+msgid "Lowest to highest in these {seconds} s"
+msgstr "这 {seconds} 秒内的最低值到最高值"
+
+#: src/words/sensors.rs
+msgid "Not recorded: Cautes was not open"
+msgstr "未记录：Cautes 没有打开"
+
+#: src/words/sensors.rs
+msgid "The last 5 minutes."
+msgstr "最近 5 分钟。"
+
+#: src/words/sensors.rs
+msgid "The last 30 minutes."
+msgstr "最近 30 分钟。"
+
+#: src/words/sensors.rs
+msgid "The last hour."
+msgstr "最近一小时。"
+
+#: src/words/sensors.rs
+msgid ""
+"Cautes has been open for {open}, so the rest is not recorded: Cautes keeps "
+"history only while it is open."
+msgstr ""
+"Cautes 已打开 {open}，因此其余时间没有记录：Cautes 只在打开时保留数值。"
+
+#: src/words/sensors.rs
+msgid ""
+"Cautes has been open for {open}, so the first {missing} is not recorded: "
+"Cautes keeps history only while it is open."
+msgstr ""
+"Cautes 已打开 {open}，因此最初的 {missing}没有记录：Cautes 只在打开时保留数"
+"值。"
+
+#: src/words/sensors.rs
+msgid ""
+"Each point is the average of {seconds} s; the readout gives the lowest and "
+"highest."
+msgstr "每个点是 {seconds} 秒的平均值；读数会给出最低值和最高值。"
+
+#: src/words/sensors.rs
+msgid "Pinned sensors also appear in the live view of a test."
+msgstr "固定的传感器也会显示在测试的实时视图中。"
+
+#: src/words/sensors.rs
+msgid "Pinned sensors over the last 5 minutes"
+msgstr "固定的传感器在最近 5 分钟内的数值"
+
+#: src/words/sensors.rs
+msgid "Pinned sensors over the last 30 minutes"
+msgstr "固定的传感器在最近 30 分钟内的数值"
+
+#: src/words/sensors.rs
+msgid "Pinned sensors over the last hour"
+msgstr "固定的传感器在最近一小时内的数值"
+
+#: src/words/sensors.rs
+msgid ""
+"Pinned sensors over the last 5 minutes, recorded for the last {duration}"
+msgstr "固定的传感器在最近 5 分钟内的数值，已记录最近的 {duration}"
+
+#: src/words/sensors.rs
+msgid ""
+"Pinned sensors over the last 30 minutes, recorded for the last {duration}"
+msgstr "固定的传感器在最近 30 分钟内的数值，已记录最近的 {duration}"
+
+#: src/words/sensors.rs
+msgid "Pinned sensors over the last hour, recorded for the last {duration}"
+msgstr "固定的传感器在最近一小时内的数值，已记录最近的 {duration}"
+
+#: src/words/sensors.rs
+msgid "Clock of every logical CPU in GHz, temperature per core."
+msgstr "每个逻辑 CPU 的频率（GHz），以及各核心的温度。"
+
+#: src/words/sensors.rs
+msgid "Clock of every logical CPU in GHz."
+msgstr "每个逻辑 CPU 的频率（GHz）。"
+
+#: src/words/sensors.rs
+msgid "{cpu} · {core}"
+msgstr "{cpu} · {core}"
+
+#: src/words/sensors.rs
+msgid "{tooltip} · {clock} GHz"
+msgstr "{tooltip} · {clock} GHz"
+
+#: src/words/sensors.rs
+msgid "Frequency driver"
+msgstr "频率驱动"
+
+#. Translators: the power profile of the system, such as "Balanced".
+#: src/words/sensors.rs
+msgid "Power mode"
+msgstr "电源模式"
+
+#. Translators: a laptop’s battery.
+#: src/words/sensors.rs src/words/setup.rs
+msgid "Battery"
+msgstr "电池"
+
+#. Translators: the number of errors the processor has reported to the kernel.
+#: src/words/sensors.rs
+msgid "Machine checks"
+msgstr "机器检查异常"
+
+#. Translators: the number of memory errors the system has reported.
+#: src/words/sensors.rs
+msgid "Memory errors"
+msgstr "内存错误"
+
+#. Translators: the name of the power profile that saves energy.
+#: src/words/sensors.rs
+msgid "Power Saver"
+msgstr "节电"
+
+#: src/words/sensors.rs
+msgid "Charging, {n} %"
+msgstr "正在充电，{n}%"
+
+#: src/words/sensors.rs
+msgid "Discharging, {n} %"
+msgstr "正在放电，{n}%"
+
+#: src/words/sensors.rs
+msgid "Not charging, {n} %"
+msgstr "未充电，{n}%"
+
+#. Translators: the state of a battery: fully charged.
+#: src/words/sensors.rs
+msgid "Full"
+msgstr "已充满"
+
+#: src/words/sensors.rs
+msgid "{n} %"
+msgstr "{n}%"
+
+#. Translators: {state} is the state of the battery, as in "Charging, 84 %".
+#: src/words/sensors.rs
+msgid "{state} · on mains power"
+msgstr "{state} · 使用外接电源"
+
+#: src/words/sensors.rs
+msgid "{n} event since boot, package and every core"
+msgid_plural "{n} events since boot, package and every core"
+msgstr[0] "自启动以来 {n} 次事件，包括封装和每个核心"
+
+#. Translators: how many times since the machine started.
+#: src/words/sensors.rs
+msgid "{n} since boot"
+msgstr "自启动以来 {n} 次"
+
+#: src/words/sensors.rs
+msgid "Not counted on this machine"
+msgstr "在这台计算机上不计数"
+
+#: src/words/sensors.rs
+msgid "Not reported by this machine"
+msgstr "这台计算机不报告"
+
+#: src/words/sensors.rs
+msgid "Power: Not Measured"
+msgstr "功率：未测量"
+
+#: src/words/sensors.rs
+msgid ""
+"This machine has no power sensor. If you know which current and voltage "
+"sensors belong to the processor’s regulator, Cautes can show their product."
+msgstr ""
+"这台计算机没有功率传感器。如果您知道哪些电流和电压传感器属于处理器的稳压器，"
+"Cautes 可以显示两者的乘积。"
+
+#. Translators: a toast: the minimum, average and maximum of every sensor start again.
+#: src/words/sensors.rs
+msgid "Statistics reset"
+msgstr "统计数据已重置"
+
+#: src/words/sensors.rs
+msgid "Derived power set up"
+msgstr "推算功率已设置"
+
+#: src/words/sensors.rs
+msgid "{input} · {value}"
+msgstr "{input} · {value}"
+
+#. Translators: the derived power and the product it comes from; two spaces on each side
+#. of the equals sign.
+#: src/words/sensors.rs
+msgid "{power}  =  {current} × {voltage}"
+msgstr "{power}  =  {current} × {voltage}"
+
+#: src/words/sensors.rs
+msgid "Derived power turned off"
+msgstr "推算功率已关闭"
+
+#. Translators: the name of a built-in sequence.
+#: src/words/sequences.rs
+msgid "Quick Check"
+msgstr "快速检查"
+
+#. Translators: the name of a built-in sequence that runs for a night.
+#: src/words/sequences.rs
+msgid "Overnight"
+msgstr "通宵测试"
+
+#. Translators: the name of a built-in sequence for a processor that runs at a lower voltage
+#. than its maker set.
+#: src/words/sequences.rs
+msgid "Undervolt Check"
+msgstr "降压检查"
+
+#: src/words/sequences.rs
+msgid "not available on this machine"
+msgstr "在这台计算机上不可用"
+
+#. Translators: how long a test runs, inside a line, as in "All Cores, until stopped".
+#: src/words/sequences.rs
+msgid "until stopped"
+msgstr "直到停止"
+
+#. Translators: the subtitle of a built-in sequence, as in "Built in · All Cores, Memory ·
+#. about 12 min".
+#: src/words/sequences.rs
+msgid "Built in · {steps} · {length}"
+msgstr "内置 · {steps} · {length}"
+
+#. Translators: the subtitle of a sequence, as in "All Cores, Memory · about 12 min".
+#: src/words/sequences.rs
+msgid "{steps} · {length}"
+msgstr "{steps} · {length}"
+
+#. Translators: the subtitle of a built-in sequence while the machine is read, as in
+#. "Built in · All Cores, Memory".
+#: src/words/sequences.rs
+msgid "Built in · {steps}"
+msgstr "内置 · {steps}"
+
+#. Translators: the steps of a sequence and how often it runs through them.
+#: src/words/sequences.rs
+msgid "{steps}, repeated {n} time"
+msgid_plural "{steps}, repeated {n} times"
+msgstr[0] "{steps}，重复 {n} 次"
+
+#. Translators: a sequence's name made unique, as in "Overnight (2)".
+#: src/words/sequences.rs
+msgid "{name} ({n})"
+msgstr "{name}（{n}）"
+
+#. Translators: a Core by Core step, as in "1 round, 3 min per core".
+#: src/words/sequences.rs
+msgid "{length}, {time} per core"
+msgstr "{length}，每个核心 {time}"
+
+#. Translators: a Core by Core step under a load pattern, as in "1 round, 2 min
+#. per core, load and idle".
+#: src/words/sequences.rs
+msgid "{summary}, load and idle"
+msgstr "{summary}，负载与空闲"
+
+#. Translators: as in "1 round, 2 min per core, rapid load and idle".
+#: src/words/sequences.rs
+msgid "{summary}, rapid load and idle"
+msgstr "{summary}，快速负载与空闲"
+
+#. Translators: the summary of a cooling step; {maximum} is a number of minutes.
+#: src/words/sequences.rs
+msgid "Until the temperatures settle, at most {maximum} min"
+msgstr "直到温度稳定，最多 {maximum} 分钟"
+
+#. Translators: a choice of how long a test runs: until you stop it.
+#: src/words/sequences.rs src/words/setup.rs
+msgid "Until stopped"
+msgstr "直到停止"
+
+#: src/words/sequences.rs
+msgid "{n} round"
+msgid_plural "{n} rounds"
+msgstr[0] "{n} 轮"
+
+#. Translators: a memory step, as in "4 rounds, 30.0 GiB".
+#: src/words/sequences.rs
+msgid "{length}, {amount}"
+msgstr "{length}，{amount}"
+
+#: src/words/sequences.rs
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n} 分钟"
+
+#: src/words/sequences.rs
+msgid "{n} hour"
+msgid_plural "{n} hours"
+msgstr[0] "{n} 小时"
+
+#. Translators: a step's summary and its estimate, as in "10 minutes · about 10 min".
+#: src/words/sequences.rs
+msgid "{summary} · {estimate}"
+msgstr "{summary} · {estimate}"
+
+#: src/words/sequences.rs
+msgid "Not available on this machine: skipped"
+msgstr "在这台计算机上不可用：已跳过"
+
+#: src/words/sequences.rs
+msgid "No step of this sequence can run on this machine."
+msgstr "这台计算机无法运行此序列的任何步骤。"
+
+#: src/words/sequences.rs
+msgid "Runs until stopped: the last step has no end."
+msgstr "运行到手动停止：最后一个步骤没有终点。"
+
+#: src/words/sequences.rs
+msgid "About {estimate} in all, {n} time through."
+msgid_plural "About {estimate} in all, {n} times through."
+msgstr[0] "总共约 {estimate}，共 {n} 遍。"
+
+#: src/words/sequences.rs
+msgid "About {estimate} in all."
+msgstr "总共约 {estimate}。"
+
+#. Translators: {n} is the number of steps; it may be used in every form, also in the
+#. singular where the language's first form covers more numbers than 1.
+#: src/words/sequences.rs
+msgid "One step is skipped on this machine."
+msgid_plural "{n} steps are skipped on this machine."
+msgstr[0] "这台计算机会跳过 {n} 个步骤。"
+
+#: src/words/setup.rs
+msgid "For 15 minutes"
+msgstr "15 分钟"
+
+#: src/words/setup.rs
+msgid "For 1 hour"
+msgstr "1 小时"
+
+#: src/words/setup.rs
+msgid "For 8 hours"
+msgstr "8 小时"
+
+#: src/words/setup.rs
+msgid "For a custom time"
+msgstr "自定义时间"
+
+#: src/words/setup.rs
+msgid "For a number of rounds"
+msgstr "按轮数"
+
+#: src/words/setup.rs
+msgid "Stop it when you want; the result says how long it ran."
+msgstr "您可以随时停止；结果会说明运行了多久。"
+
+#. Translators: {duration} is an estimate, as in "Takes about 48 min.".
+#: src/words/setup.rs
+msgid "Takes about {duration}."
+msgstr "大约需要 {duration}。"
+
+#: src/words/setup.rs
+msgid "Only the last step can run until stopped."
+msgstr "只有最后一个步骤可以运行到手动停止。"
+
+#: src/words/setup.rs
+msgid "All sizes, in turn"
+msgstr "全部，依次"
+
+#: src/words/setup.rs
+msgid "Small: in the cache, most heat"
+msgstr "小：留在缓存中，发热最多"
+
+#. Translators: a choice of the computation size.
+#: src/words/setup.rs
+msgid "Medium"
+msgstr "中"
+
+#: src/words/setup.rs
+msgid "Large: also exercises memory"
+msgstr "大：同时使用内存"
+
+#. Translators: the automatic choice of the instruction set, and the set it picks.
+#: src/words/setup.rs
+msgid "Automatic ({set})"
+msgstr "自动（{set}）"
+
+#: src/words/setup.rs
+msgid "Limited to what this processor has"
+msgstr "仅限此处理器所支持的"
+
+#. Translators: {sets} are instruction sets, as in "AVX2 and AVX-512: not on this processor".
+#: src/words/setup.rs
+msgid "{sets}: not on this processor"
+msgstr "{sets}：此处理器不支持"
+
+#. Translators: a choice of the order of the cores: by their number.
+#: src/words/setup.rs
+msgid "In sequence"
+msgstr "按顺序"
+
+#: src/words/setup.rs
+msgid "Alternating, distant cores"
+msgstr "交替，相距较远的核心"
+
+#. Translators: a choice of the order of the cores.
+#: src/words/setup.rs
+msgid "Random"
+msgstr "随机"
+
+#: src/words/setup.rs
+msgid "Preferred cores first"
+msgstr "优先核心在前"
+
+#. Translators: a choice of the load pattern: a load without pauses.
+#: src/words/setup.rs
+msgid "Steady"
+msgstr "持续"
+
+#: src/words/setup.rs
+msgid "Load and Idle"
+msgstr "负载与空闲"
+
+#: src/words/setup.rs
+msgid "Rapid Load and Idle"
+msgstr "快速负载与空闲"
+
+#: src/words/setup.rs
+msgid "The load runs without a break"
+msgstr "负载不间断地运行"
+
+#: src/words/setup.rs
+msgid ""
+"Pauses the load for 1 s after every 10 s, so the core keeps leaving and "
+"reaching its boost"
+msgstr "每运行 10 秒就暂停负载 1 秒，使核心不断退出并重新进入睿频"
+
+#: src/words/setup.rs
+msgid ""
+"Alternates 0.5 s of load and 0.5 s idle, so the clock and the voltage change "
+"twice a second"
+msgstr "0.5 秒负载与 0.5 秒空闲交替，使频率和电压每秒变化两次"
+
+#: src/words/setup.rs
+msgid "The system does not rank these cores."
+msgstr "系统没有对这些核心排序。"
+
+#. Translators: how a processor with two kinds of cores ranks them, as in "performance
+#. cores first (70 to 66), efficiency cores 41".
+#: src/words/setup.rs
+msgid "performance cores first ({performance}), efficiency cores {efficiency}"
+msgstr "性能核优先（{performance}），能效核 {efficiency}"
+
+#. Translators: how the system ranks the cores, as in "from 236 (cores 0 and 3) down to
+#. 166".
+#: src/words/setup.rs
+msgid "from {high} ({cores}) down to {low}"
+msgstr "从 {high}（{cores}）到 {low}"
+
+#. Translators: the subtitle of "Order"; {ranking} says how the system ranks the cores.
+#: src/words/setup.rs
+msgid "The system ranks the cores: {ranking}"
+msgstr "系统对核心的排序：{ranking}"
+
+#: src/words/setup.rs
+msgctxt "no cores"
+msgid "None"
+msgstr "无"
+
+#. Translators: the skipped cores of one package, as in "Package 1: cores 3 and 5".
+#: src/words/setup.rs
+msgid "Package {package}: {cores}"
+msgstr "封装 {package}：{cores}"
+
+#. Translators: {free} and {total} are sizes, as in "34.2 GiB free of 64.0 GiB".
+#: src/words/setup.rs
+msgid "Default: most of what is free. {free} free of {total}."
+msgstr "默认：大部分空闲内存。空闲 {free}，共 {total}。"
+
+#. Translators: the name of a pattern test of the memory test: each word holds its own
+#. address.
+#: src/words/setup.rs
+msgid "Own address"
+msgstr "自身地址"
+
+#. Translators: the name of a pattern test of the memory test: a value and its inverse.
+#: src/words/setup.rs
+msgid "Mirror copy"
+msgstr "镜像副本"
+
+#. Translators: the name of a pattern test of the memory test.
+#: src/words/setup.rs
+msgid "Random data"
+msgstr "随机数据"
+
+#. Translators: the name of a pattern test of the memory test: the accesses jump to and fro.
+#: src/words/setup.rs
+msgid "Jumps"
+msgstr "跳跃"
+
+#. Translators: the name of a pattern test of the memory test: blocks of consecutive values.
+#: src/words/setup.rs
+msgid "Block sequential"
+msgstr "块顺序"
+
+#. Translators: the name of a pattern test of the memory test: inverted values that move
+#. through the memory.
+#: src/words/setup.rs
+msgid "Moving inversions"
+msgstr "移动反转"
+
+#. Translators: the name of a pattern test of the memory test: one bit that moves through
+#. each word.
+#: src/words/setup.rs
+msgid "Walking bits"
+msgstr "走步位"
+
+#. Translators: the name of a pattern test of the memory test: the memory holds a value for
+#. a while before it is read.
+#: src/words/setup.rs
+msgid "Hold"
+msgstr "保持"
+
+#. Translators: the subtitle of the pattern test "Hold", as in "Runs 8th. Writes a
+#. pattern, waits several seconds and reads it back".
+#: src/words/setup.rs
+msgid "{runs}. Writes a pattern, waits several seconds and reads it back"
+msgstr "{runs}。写入模式数据，等待数秒后再读回"
+
+#: src/words/setup.rs
+msgid "Run “{name}”"
+msgstr "运行“{name}”"
+
+#: src/words/setup.rs
+msgid "All eight, in the standard order"
+msgstr "全部八种，按标准顺序"
+
+#: src/words/setup.rs
+msgid "{n} of 8, in your order"
+msgid_plural "{n} of 8, in your order"
+msgstr[0] "8 种中的 {n} 种，按您的顺序"
+
+#: src/words/setup.rs
+msgid "Stop at the Processor’s Limit"
+msgstr "达到处理器的限值时停止"
+
+#: src/words/setup.rs
+msgid "Stop Above a Temperature"
+msgstr "超过某个温度时停止"
+
+#. Translators: {temperature} is the processor's limit, as in "100.0 °C".
+#: src/words/setup.rs
+msgid "This processor reports a limit of {temperature}."
+msgstr "此处理器报告的限值为 {temperature}。"
+
+#: src/words/setup.rs
+msgid ""
+"This processor reports no limit. Without a value, only its own protection "
+"applies."
+msgstr "此处理器没有报告限值。如果不设置数值，则只有处理器自身的保护起作用。"
+
+#: src/words/setup.rs
+msgid "Stop At, °C"
+msgstr "停止温度（°C）"
+
+#: src/words/setup.rs
+msgid "Stop At, °F"
+msgstr "停止温度（°F）"
+
+#: src/words/setup.rs
+msgid "Motherboard"
+msgstr "主板"
+
+#: src/words/setup.rs
+msgid "Memory modules"
+msgstr "内存模块"
+
+#: src/words/setup.rs
+msgid "NVMe drive"
+msgstr "NVMe 驱动器"
+
+#: src/words/setup.rs
+msgid "Graphics card"
+msgstr "显卡"
+
+#: src/words/setup.rs
+msgid "ACPI thermal zone"
+msgstr "ACPI 温度区域"
+
+#: src/words/setup.rs
+msgid "Power meter"
+msgstr "功率计"
+
+#. Translators: the sensors of the laptop itself, such as its fans.
+#: src/words/setup.rs
+msgid "Laptop"
+msgstr "笔记本电脑"
+
+#: src/words/setup.rs
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+#: src/words/setup.rs
+msgid "Network chip"
+msgstr "网络芯片"
+
+#. Translators: the messages with this context follow "of", as in "temp7 of motherboard" and
+#. "fan1 of graphics card", so they take the case your language needs there.
+#: src/words/setup.rs
+msgctxt "device in a sentence"
+msgid "processor"
+msgstr "处理器"
+
+#: src/words/setup.rs
+msgctxt "device in a sentence"
+msgid "motherboard"
+msgstr "主板"
+
+#: src/words/setup.rs
+msgctxt "device in a sentence"
+msgid "memory modules"
+msgstr "内存模块"
+
+#: src/words/setup.rs
+msgctxt "device in a sentence"
+msgid "NVMe drive"
+msgstr "NVMe 驱动器"
+
+#: src/words/setup.rs
+msgctxt "device in a sentence"
+msgid "graphics card"
+msgstr "显卡"
+
+#: src/words/setup.rs
+msgctxt "device in a sentence"
+msgid "ACPI thermal zone"
+msgstr "ACPI 温度区域"
+
+#: src/words/setup.rs
+msgctxt "device in a sentence"
+msgid "power meter"
+msgstr "功率计"
+
+#: src/words/setup.rs
+msgctxt "device in a sentence"
+msgid "laptop"
+msgstr "笔记本电脑"
+
+#: src/words/setup.rs
+msgctxt "device in a sentence"
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+#: src/words/setup.rs
+msgctxt "device in a sentence"
+msgid "battery"
+msgstr "电池"
+
+#: src/words/setup.rs
+msgctxt "device in a sentence"
+msgid "network chip"
+msgstr "网络芯片"
+
+#. Translators: a sensor whose name another sensor of the shared text has, with
+#. its device: "Tctl (Processor 1)".
+#: src/words/share.rs
+msgid "{name} ({device})"
+msgstr "{name}（{device}）"
+
+#: src/words/share.rs
+msgid "{line}."
+msgstr "{line}。"
+
+#. Translators: the first line of a shared result; {verdict} is in upper case.
+#: src/words/share.rs
+msgid "Cautes {version} · {title}: {verdict}"
+msgstr "Cautes {version} · {title}：{verdict}"
+
+#. Translators: the start of a run, its length and the name of the computer.
+#: src/words/share.rs
+msgid "{started}, ran {duration} on {host}"
+msgstr "{started}，在 {host} 上运行了 {duration}"
+
+#. Translators: the start of a run and its length, as in "Mon 30 Nov 2026, 19:49, ran 1
+#. h 36 min".
+#: src/words/share.rs
+msgid "{started}, ran {duration}"
+msgstr "{started}，运行了 {duration}"
+
+#: src/words/share.rs
+msgid "{title}: {parameters}"
+msgstr "{title}：{parameters}"
+
+#. Translators: a step of a sequence in the shared text: "1. All Cores: 10 minutes".
+#: src/words/share.rs
+msgid "{n}. {step}"
+msgstr "{n}. {step}"
+
+#. Translators: a step of the shared text that was skipped.
+#: src/words/share.rs
+msgid "{step} (skipped: not available on this machine)"
+msgstr "{step}（已跳过：在这台计算机上不可用）"
+
+#. Translators: the label of the bits that are wrong in a value read from memory.
+#: src/words/share.rs
+msgid "Bits differ"
+msgstr "不同的位"
+
+#. Translators: the second read of a wrong memory address gave the right value.
+#: src/words/share.rs
+msgid "correct"
+msgstr "正确"
+
+#. Translators: the second read of a memory address gave a wrong value too.
+#: src/words/share.rs
+msgid "wrong again"
+msgstr "再次出错"
+
+#: src/words/share.rs
+msgid "wrong again, with another value"
+msgstr "再次出错，但值不同"
+
+#: src/words/share.rs
+msgctxt "what limits the processor"
+msgid "temperature"
+msgstr "温度"
+
+#: src/words/share.rs
+msgctxt "what limits the processor"
+msgid "power"
+msgstr "功率"
+
+#: src/words/share.rs
+msgctxt "what limits the processor"
+msgid "clock"
+msgstr "频率"
+
+#. Translators: {limit} is "temperature", "power" or "clock".
+#: src/words/share.rs
+msgid "Limited by {limit} (inferred)."
+msgstr "受{limit}限制（推断）。"
+
+#. Translators: {limit} is "temperature", "power" or "clock".
+#: src/words/share.rs
+msgid "Limited by {limit}."
+msgstr "受{limit}限制。"
+
+#: src/words/share.rs
+msgid "Sustained {sustained}, highest {highest}."
+msgstr "持续频率 {sustained}，最高 {highest}。"
+
+#: src/words/share.rs
+msgid "Sustained {sustained}."
+msgstr "持续频率 {sustained}。"
+
+#: src/words/share.rs
+msgid "Highest {highest}."
+msgstr "最高频率 {highest}。"
+
+#: src/words/share.rs
+msgid "Did not settle within {n} min."
+msgstr "未能在 {n} 分钟内稳定。"
+
+#: src/words/share.rs
+msgid "{n} package"
+msgid_plural "{n} packages"
+msgstr[0] "{n} 个封装"
+
+#. Translators: a processor, as in "AMD Ryzen 9 5950X (1 package, 16 cores, 32 threads)".
+#: src/words/share.rs
+msgid "{name} ({packages}, {cores}, {threads})"
+msgstr "{name}（{packages}，{cores}，{threads}）"
+
+#: src/words/share.rs
+msgid "{slot} serial {serial}"
+msgstr "{slot} 序列号 {serial}"
+
+#: src/words/share.rs
+msgid "Slot {n}"
+msgstr "插槽 {n}"
+
+#: src/words/share.rs
+msgctxt "joins parts of the firmware"
+msgid ", "
+msgstr "，"
+
+#. Translators: {firmware} lists its vendor, version and date.
+#: src/words/share.rs
+msgid "firmware {firmware}"
+msgstr "固件 {firmware}"
+
+#. Translators: the motherboard, and its firmware as in "firmware American Megatrends
+#. Inc., 4603".
+#: src/words/share.rs
+msgid "{board}, {firmware}"
+msgstr "{board}，{firmware}"
+
+#: src/words/share.rs
+msgid "Sensors during the run (min / avg / max)"
+msgstr "运行期间的传感器（最小/平均/最大）"
+
+#: src/words/share.rs
+msgid "{minimum} / {average} / {maximum}"
+msgstr "{minimum} / {average} / {maximum}"
+
+#: src/words/share.rs
+msgid "Share “{title}”"
+msgstr "分享“{title}”"
+
+#: src/words/share.rs
+msgid ""
+"Text that reads well when pasted into a forum or a support request. No "
+"serial numbers and no host name unless you add them."
+msgstr "适合粘贴到论坛或支持请求中的文本。除非您添加，否则不含序列号和主机名。"
+
+#: src/words/share.rs
+msgid "Result copied as text"
+msgstr "结果已复制为文本"
+
+#: src/words/share.rs
+msgid "Saved as {file}"
+msgstr "已保存为 {file}"
+
+#: src/words/share.rs
+msgid "JSON files"
+msgstr "JSON 文件"
+
+#: src/words/share.rs
+msgid "The result could not be saved."
+msgstr "无法保存结果。"
+
+#: src/words/share.rs
+msgid "The result can be shared once its record is saved."
+msgstr "记录保存后即可分享结果。"
+
+#: src/words/test_view.rs
+msgctxt "verdict in a sentence"
+msgid "passed"
+msgstr "通过"
+
+#: src/words/test_view.rs
+msgctxt "verdict in a sentence"
+msgid "failed"
+msgstr "未通过"
+
+#: src/words/test_view.rs
+msgctxt "verdict in a sentence"
+msgid "stopped"
+msgstr "已停止"
+
+#: src/words/test_view.rs
+msgctxt "verdict in a sentence"
+msgid "aborted"
+msgstr "已中止"
+
+#: src/words/test_view.rs
+msgctxt "verdict in a sentence"
+msgid "interrupted"
+msgstr "已中断"
+
+#: src/words/test_view.rs
+msgid "Is Anything Broken in This Machine?"
+msgstr "这台计算机有什么问题吗？"
+
+#: src/words/test_view.rs
+msgid "Check This Machine"
+msgstr "检查这台计算机"
+
+#: src/words/test_view.rs
+msgid ""
+"The quick check runs every core for 10 minutes, then one round of the memory "
+"test."
+msgstr "快速检查会让所有核心运行 10 分钟，然后执行一轮内存测试。"
+
+#. Translators: the quick check's sentence, then how long it takes, as in "… About 12
+#. min, then a plain answer."
+#: src/words/test_view.rs
+msgid "{text} About {estimate}, then a plain answer."
+msgstr "{text}大约 {estimate}后给出明确的答案。"
+
+#. Translators: the first-start sentence before the quick check's text.
+#: src/words/test_view.rs
+msgid ""
+"Cautes loads the processor and the memory and checks every result: a wrong "
+"answer, a crash or a hang is an error. {text}"
+msgstr ""
+"Cautes 向处理器和内存施加负载，并检查每个结果：错误的答案、崩溃或卡死都算错"
+"误。{text}"
+
+#. Translators: {verdict} is "passed", "failed"…; {date} is "Wed 18 Nov 22:51" or "today
+#. 14:05".
+#: src/words/test_view.rs
+msgid "Last quick check: {verdict}, {date}"
+msgstr "上次快速检查：{verdict}，{date}"
+
+#. Translators: a test's summary, then its last run, as in "… Last run: failed, Mon 30
+#. Nov 19:51."
+#: src/words/test_view.rs
+msgid "{summary} Last run: {verdict}, {date}."
+msgstr "{summary}上次运行：{verdict}，{date}。"
+
+#. Translators: the subtitle of a test that cannot run; {reason} is a sentence.
+#: src/words/test_view.rs
+msgid "Not available on this machine. {reason}"
+msgstr "在这台计算机上不可用。{reason}"
+
+#. Translators: {tests} is a list of test titles, as in "Memory and Cooling"; {reason} is a sentence.
+#: src/words/test_view.rs
+msgid "The quick check skips {tests}. {reason}"
+msgstr "快速检查会跳过{tests}。{reason}"
+
+#: src/words/test_view.rs
+msgid "Checking this machine and its test engines…"
+msgstr "正在检查这台计算机及其测试引擎…"
+
+#. Translators: {directory} is a folder, as in "/app/libexec".
+#: src/words/test_view.rs
+msgid ""
+"Cautes runs its tests with separate engine programs, and none of them was "
+"found in {directory}. The Cautes Flatpak from Flathub includes them all. "
+"Sensors and Hardware work without them."
+msgstr ""
+"Cautes 使用单独的引擎程序运行测试，但在 {directory} 中一个也没有找到。"
+"Flathub 上的 Cautes Flatpak 包含全部引擎。没有它们，“传感器”和“硬件”仍可使"
+"用。"
+
+#. Translators: the subtitle of a missing test engine; {tests} are test titles joined by
+#. ", ".
+#: src/words/test_view.rs
+msgid "Not installed · runs {tests}"
+msgstr "未安装 · 用于运行{tests}"
+
+#. Translators: the name of a duplicated sequence, as in "Overnight (Copy)".
+#: src/words/test_view.rs
+msgid "{name} (Copy)"
+msgstr "{name}（副本）"
+
+#: src/words/test_view.rs
+msgid "The sequence could not be saved."
+msgstr "无法保存序列。"
+
+#: src/words/test_view.rs
+msgid "Sequence deleted"
+msgstr "序列已删除"
+
+#: src/words/test_view.rs
+msgid "The sequence could not be deleted."
+msgstr "无法删除序列。"
+
+#. Translators: a toast; {name} is the copy's name.
+#: src/words/test_view.rs
+msgid "Duplicated as “{name}”"
+msgstr "已创建副本“{name}”"
+
+#. Translators: the heading of the alert that deletes a sequence.
+#: src/words/test_view.rs
+msgid "Delete “{name}”?"
+msgstr "删除“{name}”？"
+
+#: src/words/test_view.rs
+msgid ""
+"The sequence is removed. Results of runs that used it stay in the history."
+msgstr "序列会被移除。使用过它的运行，其结果仍保留在历史记录中。"
+
+#: src/words/tray.rs
+msgid "Hide Cautes"
+msgstr "隐藏 Cautes"
+
+#: src/words/tray.rs
+msgid "Show Cautes"
+msgstr "显示 Cautes"
+
+#. Translators: the time a run has run and its whole length, as in "20 min of 1 h".
+#: src/words/tray.rs
+msgid "{elapsed} of {total}"
+msgstr "{elapsed}/{total}"
+
+#. Translators: the tray's status line of a live run, as in "All Cores: 20 min of 1 h,
+#. no errors".
+#: src/words/tray.rs
+msgid "{title}: {time}, no errors"
+msgstr "{title}：{time}，无错误"
+
+#: src/words/tray.rs
+msgid "{title}: {time}, {n} error"
+msgid_plural "{title}: {time}, {n} errors"
+msgstr[0] "{title}：{time}，{n} 个错误"
+
+#. Translators: the tray's status line of the finished run the Test view still shows; {verdict}
+#. is "passed", "failed", "stopped", "aborted" or "interrupted".
+#: src/words/tray.rs
+msgid "Last run: {verdict}, {title}"
+msgstr "上次运行：{verdict}，{title}"
+
+#: src/words/tray.rs
+msgid "No test running"
+msgstr "没有正在运行的测试"
+
+#. Translators: the tray's temperature line: the processor's package sensor and its value,
+#. as in "Hottest: Tctl 52.3 °C".
+#: src/words/tray.rs
+msgid "Hottest: {sensor} {value}"
+msgstr "最热：{sensor} {value}"
+
+#. Translators: a test the tray starts and how long it runs, as in "All Cores, 1 hour".
+#: src/words/tray.rs
+msgid "{test}, {length}"
+msgstr "{test}，{length}"
+
+#: src/words/warnings.rs
+msgid "Power Saver mode is on"
+msgstr "节电模式已开启"
+
+#: src/words/warnings.rs
+msgid ""
+"Clocks are held down, so the load is lighter than usual. Switch to Balanced "
+"or Performance in the system menu."
+msgstr "频率受到抑制，因此负载比平时轻。请在系统菜单中切换到“平衡”或“性能”。"
+
+#: src/words/warnings.rs
+msgid "The laptop runs on battery"
+msgstr "笔记本电脑正在使用电池"
+
+#: src/words/warnings.rs
+msgid ""
+"Laptops limit power on battery, so the result is not a fair one. Plug it in "
+"to test at full power."
+msgstr ""
+"笔记本电脑使用电池时会限制功率，因此结果并不公正。请接通电源，以便在全功率下"
+"测试。"
+
+#: src/words/warnings.rs
+msgid "Something else is using the processor"
+msgstr "有其他程序正在使用处理器"
+
+#. Translators: {share} is a whole number of percent, as in "38 %".
+#: src/words/warnings.rs
+#, no-c-format
+msgid ""
+"{share} % of the processor is busy with other programs. The test and they "
+"will slow each other down."
+msgstr "处理器有 {share}% 被其他程序占用。测试与这些程序会互相拖慢。"
+
+#: src/words/warnings.rs
+msgid "Little memory is free"
+msgstr "空闲内存很少"
+
+#. Translators: {free} and {total} are sizes, as in "3.1 GiB" and "64.0 GiB".
+#: src/words/warnings.rs
+msgid ""
+"Only {free} of {total} is free, so the memory test can cover only a small "
+"part of the memory."
+msgstr ""
+"总共 {total} 内存中只有 {free} 空闲，因此内存测试只能覆盖一小部分内存。"
+
+#: src/words/warnings.rs
+msgid "A test is already running"
+msgstr "已有测试正在运行"
+
+#: src/words/warnings.rs
+msgid "Only one test or sequence runs at a time. Stop it first."
+msgstr "一次只能运行一个测试或序列。请先停止它。"
+
+#: src/words/warnings.rs
+msgid "Stop the running test first."
+msgstr "请先停止正在运行的测试。"
+
+#: src/words/warnings.rs
+msgid "Start the Quick Check?"
+msgstr "开始快速检查？"
+
+#. Translators: the heading of the alert before a start; {name} is a sequence's name.
+#: src/words/warnings.rs
+msgid "Start “{name}”?"
+msgstr "开始“{name}”？"
+
+#: src/words/warnings.rs
+msgid "Something may spoil the result:"
+msgstr "有些情况可能影响结果的准确性："
+
+#: data/com.leinardi.Cautes.desktop.in.in
+msgid "Test the processor and the memory under load"
+msgstr "在负载下测试处理器和内存"
+
+#. Translators: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
+#: data/com.leinardi.Cautes.desktop.in.in
+msgid "stress;test;CPU;processor;memory;RAM;stability;overclock;sensors;"
+msgstr "stress;test;压力;测试;CPU;处理器;内存;RAM;稳定性;超频;传感器;"
+
+#: data/com.leinardi.Cautes.gschema.xml.in
+msgid "Window width"
+msgstr "窗口宽度"
+
+#: data/com.leinardi.Cautes.gschema.xml.in
+msgid "Window height"
+msgstr "窗口高度"
+
+#: data/com.leinardi.Cautes.gschema.xml.in
+msgid "Window maximized state"
+msgstr "窗口是否最大化"
+
+#: data/com.leinardi.Cautes.gschema.xml.in
+msgid "Temperature unit"
+msgstr "温度单位"
+
+#: data/com.leinardi.Cautes.gschema.xml.in
+msgid "The unit every temperature is shown in."
+msgstr "显示所有温度时使用的单位。"
+
+#: data/com.leinardi.Cautes.gschema.xml.in
+msgid "Stop at a temperature"
+msgstr "在某个温度停止"
+
+#: data/com.leinardi.Cautes.gschema.xml.in
+msgid ""
+"Whether a run stops when the processor gets too hot. \"machine\" until the "
+"user sets it: on where the processor reports a limit, off where it does not."
+msgstr ""
+"处理器过热时是否停止运行。在用户设置之前为“machine”：处理器报告限值时开启，不"
+"报告时关闭。"
+
+#: data/com.leinardi.Cautes.gschema.xml.in
+msgid "Temperature limit"
+msgstr "温度限值"
+
+#: data/com.leinardi.Cautes.gschema.xml.in
+msgid ""
+"The temperature a run stops at, in degrees Celsius to a tenth, from 50 to "
+"110; nothing until the user sets one, and the processor's reported limit or "
+"95 °C applies."
+msgstr ""
+"运行停止时的温度，以摄氏度表示，精确到十分之一度，范围为 50 到 110；用户设置"
+"之前为空，此时采用处理器报告的限值或 95 °C。"
+
+#: data/com.leinardi.Cautes.gschema.xml.in
+msgid "Whether a run on a laptop stops when it switches to battery."
+msgstr "笔记本电脑改用电池时，是否停止运行。"
+
+#: data/com.leinardi.Cautes.gschema.xml.in
+msgid ""
+"Whether a run continues to find every failing core, or stops at the first "
+"error."
+msgstr "运行是继续以找出每个出错的核心，还是在第一个错误处停止。"
+
+#: data/com.leinardi.Cautes.gschema.xml.in
+msgid "Keep runs"
+msgstr "保留运行记录"
+
+#: data/com.leinardi.Cautes.gschema.xml.in
+msgid ""
+"How long a run is kept in the history; older runs are deleted at start, "
+"except the newest of each test or sequence."
+msgstr ""
+"运行在历史记录中保留多久；较旧的运行会在启动时删除，但每个测试或序列的最新一"
+"次除外。"
+
+#: data/com.leinardi.Cautes.gschema.xml.in
+msgid "Include serial numbers"
+msgstr "包含序列号"
+
+#: data/com.leinardi.Cautes.gschema.xml.in
+msgid ""
+"Whether a copied or saved result includes the serial numbers of the memory "
+"modules."
+msgstr "复制或保存的结果是否包含内存模块的序列号。"
+
+#: data/com.leinardi.Cautes.gschema.xml.in
+msgid "Whether a copied or saved result includes the machine's host name."
+msgstr "复制或保存的结果是否包含计算机的主机名。"
+
+#: data/com.leinardi.Cautes.gschema.xml.in
+msgid "Dismissed interrupted run"
+msgstr "已忽略的中断运行"
+
+#: data/com.leinardi.Cautes.gschema.xml.in
+msgid ""
+"The directory name of the interrupted run whose card the user dismissed; a "
+"later interrupted run shows its card again."
+msgstr ""
+"被用户忽略了卡片的中断运行的目录名；之后再有中断的运行时，会重新显示其卡片。"
+
+#: data/com.leinardi.Cautes.gschema.xml.in
+msgid "Run in the background"
+msgstr "在后台运行"
+
+#: data/com.leinardi.Cautes.gschema.xml.in
+msgid ""
+"Whether closing the window hides Cautes in the tray where the desktop allows "
+"it. When off, closing the window quits Cautes, and asks first during a test."
+msgstr ""
+"在桌面环境允许时，关闭窗口是否将 Cautes 隐藏到托盘。关闭此选项后，关闭窗口会"
+"退出 Cautes，测试期间会先询问。"
+
+#: data/com.leinardi.Cautes.gschema.xml.in
+msgid "Notify the end of a run"
+msgstr "运行结束时通知"
+
+#: data/com.leinardi.Cautes.gschema.xml.in
+msgid ""
+"Whether a notification tells the verdict of a run that ends, except a run a "
+"safety stop aborted."
+msgstr "是否用通知告知已结束运行的结论，被安全停止中止的运行除外。"
+
+#: data/com.leinardi.Cautes.gschema.xml.in
+msgid "Notify the first error"
+msgstr "发现第一个错误时通知"
+
+#: data/com.leinardi.Cautes.gschema.xml.in
+msgid "Whether a notification tells the first error a run finds."
+msgstr "是否用通知告知运行发现的第一个错误。"
+
+#: data/com.leinardi.Cautes.gschema.xml.in
+msgid "Notify a safety stop"
+msgstr "安全停止时通知"
+
+#: data/com.leinardi.Cautes.gschema.xml.in
+msgid ""
+"Whether a notification tells that a safety stop aborted a run that had found "
+"no error."
+msgstr "是否用通知告知安全停止中止了一次未发现错误的运行。"
+
+#: data/com.leinardi.Cautes.gschema.xml.in
+msgid "Run shown at the next start"
+msgstr "下次启动时显示的运行"
+
+#: data/com.leinardi.Cautes.gschema.xml.in
+msgid ""
+"The directory name of the run that closing the window or quitting stopped, "
+"whose result the next start shows; empty for none."
+msgstr ""
+"因关闭窗口或退出而停止的运行的目录名，下次启动时会显示其结果；没有则为空。"
+
+#: data/com.leinardi.Cautes.gschema.xml.in
+msgid "Range of the pinned sensors graph"
+msgstr "固定传感器图表的范围"
+
+#: data/com.leinardi.Cautes.gschema.xml.in
+msgid ""
+"How far back the Sensors view's graph of the pinned sensors goes. Cautes "
+"keeps history only while it is open."
+msgstr ""
+"“传感器”视图中，固定传感器图表所显示的时间长度。Cautes 只在打开时保留数值。"
+
+#: data/com.leinardi.Cautes.metainfo.xml.in.in
+msgid "Stress-test processor and memory"
+msgstr "对处理器和内存进行压力测试"
+
+#: data/com.leinardi.Cautes.metainfo.xml.in.in
+msgid ""
+"Cautes stress-tests the processor and the memory of a machine, watches its "
+"temperatures, clocks and power while the tests run, and ends each run with a "
+"verdict read from what the test engines report."
+msgstr ""
+"Cautes 对计算机的处理器和内存进行压力测试，在测试运行时监视温度、频率和功率，"
+"并根据测试引擎报告的内容为每次运行给出结论。"
+
+#: data/com.leinardi.Cautes.metainfo.xml.in.in
+msgid "Six tests:"
+msgstr "六种测试："
+
+#: data/com.leinardi.Cautes.metainfo.xml.in.in
+msgid "All Cores: every logical CPU at once, for the most load and heat"
+msgstr "所有核心：同时使用所有逻辑 CPU，负载和发热最大"
+
+#: data/com.leinardi.Cautes.metainfo.xml.in.in
+msgid ""
+"Core by Core: one core at a time, at its highest clock and voltage, where "
+"many undervolted processors fail"
+msgstr ""
+"逐个核心：每次一个核心，处于其最高频率和电压，许多降压的处理器正是在此时出错"
+
+#: data/com.leinardi.Cautes.metainfo.xml.in.in
+msgid ""
+"Processor Diagnostic: many small tests of instruction groups, with the most "
+"detailed error reports (x86-64 only)"
+msgstr "处理器诊断：许多针对指令组的小测试，错误报告最详细（仅限 x86-64）"
+
+#: data/com.leinardi.Cautes.metainfo.xml.in.in
+msgid ""
+"Memory: patterns written over most of the free memory and read back, in "
+"rounds"
+msgstr "内存：向大部分空闲内存写入模式数据再读回，逐轮进行"
+
+#: data/com.leinardi.Cautes.metainfo.xml.in.in
+msgid ""
+"Cooling: full load until the temperatures settle, to tell which limit holds "
+"the processor back"
+msgstr "散热：满载运行直到温度稳定，以指出是哪个限值限制了处理器"
+
+#: data/com.leinardi.Cautes.metainfo.xml.in.in
+msgid ""
+"Processor and Memory: large computations next to the memory test, for a "
+"machine that fails only when everything is hot"
+msgstr ""
+"处理器和内存：大规模计算与内存测试同时进行，适合只在整机发热时才出错的计算机"
+
+#: data/com.leinardi.Cautes.metainfo.xml.in.in
+msgid ""
+"Sequences run tests one after another, such as the built-in Quick Check, "
+"Overnight and Undervolt Check."
+msgstr "序列可依次运行多个测试，例如内置的“快速检查”、“通宵测试”和“降压检查”。"
+
+#: data/com.leinardi.Cautes.metainfo.xml.in.in
+msgid ""
+"A run passes when its test checked every result and found no error; an error "
+"is named by where it happened, a core or the memory. No test can prove that "
+"a machine is stable: a pass says that this test found no error in the time "
+"it ran."
+msgstr ""
+"当测试检查了每个结果且没有发现错误时，运行即为通过；错误会注明其发生的位置，"
+"即某个核心或内存。没有任何测试能证明计算机是稳定的：通过只表示此测试在其运行"
+"的时间内没有发现错误。"
+
+#: data/com.leinardi.Cautes.metainfo.xml.in.in
+msgid ""
+"The processor tests are run by Mlucas and OpenDCDiag, the memory test is "
+"Cautes's own."
+msgstr "处理器测试由 Mlucas 和 OpenDCDiag 执行，内存测试是 Cautes 自己的。"
+
+#: data/com.leinardi.Cautes.metainfo.xml.in.in
+msgid "Choose a test, a sequence or the quick check"
+msgstr "选择一个测试、一个序列或快速检查"
+
+#: data/com.leinardi.Cautes.metainfo.xml.in.in
+msgid "Watch a run find errors, each named by the core it came from"
+msgstr "观察一次运行如何发现错误，每个错误都注明其所在的核心"
+
+#: data/com.leinardi.Cautes.metainfo.xml.in.in
+msgid "Read the temperature and the clock of a passed run over time"
+msgstr "查看一次通过的运行中温度和频率随时间的变化"
+
+#: data/com.leinardi.Cautes.metainfo.xml.in.in
+msgid "Follow every logical CPU of a large workstation"
+msgstr "关注大型工作站的每个逻辑 CPU"
+
+#: data/com.leinardi.Cautes.metainfo.xml.in.in
+msgid "Set the options of a test before it starts"
+msgstr "在测试开始前设置其选项"
