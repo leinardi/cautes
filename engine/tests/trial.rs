@@ -28,7 +28,7 @@ use std::time::Duration;
 
 use engine::inventory::{Engine, Inventory};
 use engine::supervisor::Bounds;
-use engine::supervisor::evidence::{EndedBy, Evidence, Request, Termination};
+use engine::supervisor::evidence::{EndedBy, Evidence, Request, Schedule, Termination};
 use engine::test::LoadPattern;
 use engine::trial::{Outcome, Ran, Trial};
 use machine::features::MlucasBuild;
@@ -103,6 +103,16 @@ fn trial_with(script: &str, pattern: LoadPattern, flags: &str) -> Ran {
         .must()
 }
 
+/// The watchdog bound and the load pattern its start was seen with. Not always the first piece of
+/// evidence: the engine's report and its guard's `ready` come through two pipes, and on a loaded
+/// machine the engine's first lines can be read before its guard says it runs.
+fn start(ran: &Ran) -> Option<(Duration, Option<Schedule>)> {
+    ran.evidence.iter().find_map(|evidence| match evidence {
+        Evidence::Started { bound, pattern, .. } => Some((*bound, *pattern)),
+        _ => None,
+    })
+}
+
 fn requests(ran: &Ran) -> Vec<Request> {
     ran.evidence
         .iter()
@@ -145,23 +155,26 @@ fn the_four_scripts_give_the_four_outcomes_with_their_own_evidence() {
     ));
     assert!(reported(&pass).contains(r#""status":"passed""#));
     assert_eq!(pass.bound, Duration::from_secs(2));
-    assert!(matches!(
-        pass.evidence.first(),
-        Some(Evidence::Started { bound, .. }) if *bound == Duration::from_secs(2)
-    ));
-    // A failed line and exit 1.
+    assert_eq!(start(&pass), Some((Duration::from_secs(2), None)));
+    // A failed line, which is enough: the stop at the first error can end it before its exit 1.
     let fail = trial("fail");
     assert_eq!(fail.outcome, Outcome::Fail);
     assert!(reported(&fail).contains(r#""status":"failed""#));
-    // Exit 1, by itself or as the stop at the first error reached it.
+    // Exit 1, by itself or as that stop reached it, or the stop's SIGTERM.
     assert!(
         matches!(
             termination(&fail),
-            Some(Termination::Exited {
-                code: 1,
-                by: EndedBy::Engine | EndedBy::Term,
-                switch_failed: false,
-            })
+            Some(
+                Termination::Exited {
+                    code: 1,
+                    by: EndedBy::Engine | EndedBy::Term,
+                    switch_failed: false,
+                } | Termination::Signalled {
+                    signal: 15,
+                    by: EndedBy::Term,
+                    switch_failed: false,
+                }
+            )
         ),
         "{:?}",
         termination(&fail)
@@ -215,13 +228,11 @@ fn under_a_load_pattern_a_trial_passes_with_its_pauses_and_a_missed_resume_is_th
 {
     let pass = trial_with("run", LoadPattern::RapidLoadAndIdle, "");
     assert_eq!(pass.outcome, Outcome::Pass, "{:#?}", pass.events);
-    assert!(matches!(
-        pass.evidence.first(),
-        Some(Evidence::Started {
-            pattern: Some(schedule),
-            ..
-        }) if schedule.idle == Duration::from_millis(500)
-    ));
+    let schedule = start(&pass).and_then(|(_, pattern)| pattern);
+    assert_eq!(
+        schedule.map(|schedule| schedule.idle),
+        Some(Duration::from_millis(500))
+    );
     let switches = |ran: &Ran, idle: bool| {
         ran.evidence
             .iter()
