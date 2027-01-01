@@ -101,9 +101,9 @@ way the code is laid out is in [Architecture][arch].
 
 ## 🌍 Languages
 
-Cautes is in English, Brazilian Portuguese, Czech, Dutch, French, German, Italian, Polish, Spanish
-and Swedish, and follows the language of your desktop. The translations are made by machine and
-checked against the pages they are shown on, so a native speaker will still find something to
+Cautes is in English, Brazilian Portuguese, Czech, Dutch, French, German, Italian, Polish, Russian,
+Spanish and Swedish, and follows the language of your desktop. The translations are made by machine
+and checked against the pages they are shown on, so a native speaker will still find something to
 improve: please report it on the [issue tracker](https://github.com/leinardi/cautes/issues), or see
 [CONTRIBUTING.md](CONTRIBUTING.md#translations).
 
