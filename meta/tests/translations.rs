@@ -658,8 +658,8 @@ const TEMPLATE: &str = "po/cautes.pot";
 
 /// The languages Cautes ships, sorted. A language is added here with its catalog and its line in
 /// `po/LINGUAS`; the list is written out so that none can be lost by removing those two.
-const SHIPPED: [&str; 10] = [
-    "cs", "de", "es", "fr", "it", "nl", "pl", "pt_BR", "ru", "sv",
+const SHIPPED: [&str; 11] = [
+    "cs", "de", "es", "fr", "it", "nl", "pl", "pt_BR", "ru", "sv", "uk",
 ];
 
 /// The numbers whose plural forms [`EXPECTED_FORMS`] lists.
