@@ -17,6 +17,10 @@
 //! lock while no run and no writer holds them, pruned by age without losing the newest run of
 //! each kind; a past run's journal validated before any reducer sees it; the definition and the
 //! private values kept beside the record.
+//!
+//! No test here starts a process: between its fork and its exec a child holds a copy of every open
+//! file of the test binary, so also of the locks of the tests that run beside it, and a record one of
+//! them just let go would still be held. The test that needs processes is in `deleters.rs`.
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -24,7 +28,6 @@ use std::io;
 use std::io::Write as _;
 use std::os::unix::fs::PermissionsExt as _;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 use std::sync::{Arc, Condvar, Mutex, mpsc};
 use std::thread;
 use std::time::Duration;
@@ -419,66 +422,6 @@ fn a_writer_held_up_before_its_first_write_holds_off_deletion_until_its_last_lin
         record::delete(runs.path(), &name(&directory)).must(),
         Deleted::Removed
     );
-}
-
-/// Run by [`two_deleters_in_two_processes_take_turns`] in a process of its own: deletes the
-/// record named by `CAUTES_DELETE_NAME` in `CAUTES_DELETE_RUNS` and prints what it did.
-#[test]
-#[ignore = "a helper process of another test"]
-fn delete_in_a_process_of_its_own() {
-    let (Ok(runs), Ok(name)) = (
-        std::env::var("CAUTES_DELETE_RUNS"),
-        std::env::var("CAUTES_DELETE_NAME"),
-    ) else {
-        return;
-    };
-    match record::delete(Path::new(&runs), &name) {
-        Ok(deleted) => writeln!(io::stdout(), "DELETED {deleted:?}").must(),
-        Err(error) => panic!("{error}"),
-    }
-}
-
-#[test]
-fn two_deleters_in_two_processes_take_turns() {
-    let runs = tempfile::tempdir().must();
-    let directory = ended(runs.path(), &info("All Cores", None, 1_000));
-    let deleters: Vec<_> = (0..2)
-        .map(|_| {
-            Command::new(std::env::current_exe().must())
-                .args([
-                    "--exact",
-                    "delete_in_a_process_of_its_own",
-                    "--ignored",
-                    "--nocapture",
-                ])
-                .env("CAUTES_DELETE_RUNS", runs.path())
-                .env("CAUTES_DELETE_NAME", name(&directory))
-                .stdout(std::process::Stdio::piped())
-                .spawn()
-                .must()
-        })
-        .collect();
-    let mut said: Vec<String> = deleters
-        .into_iter()
-        .map(|deleter| {
-            let output = deleter.wait_with_output().must();
-            assert!(output.status.success(), "a deleter failed");
-            String::from_utf8_lossy(&output.stdout).into_owned()
-        })
-        .collect();
-    said.sort();
-    let said: Vec<&str> = said
-        .iter()
-        .map(|output| {
-            output
-                .lines()
-                .find(|line| line.starts_with("DELETED"))
-                .unwrap_or_default()
-        })
-        .collect();
-    assert_eq!(said, ["DELETED Gone", "DELETED Removed"]);
-    assert!(!directory.exists());
-    assert!(record::list(runs.path()).is_empty());
 }
 
 #[test]
