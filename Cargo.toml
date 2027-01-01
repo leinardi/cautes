@@ -108,7 +108,7 @@ tracing = "0.1"
 # The desktop portal's Background and Inhibit (src/portal.rs) and the host's inhibitors outside the
 # sandbox (src/inhibit.rs): the zbus 5 that ksni resolves to, on async-io, so there is one zbus and no
 # tokio. Not ashpd: its requests return only once answered, so a prompt could never be closed.
-zbus = { version = "5.19.1", default-features = false, features = ["async-io"] }
+zbus = { version = "5.19.3", default-features = false, features = ["async-io"] }
 # The tray icon, a StatusNotifierItem (src/tray.rs), as GX52 serves it: on async-io, so no tokio.
 ksni = { version = "0.3.9", default-features = false, features = ["async-io"] }
 # Ends the launch a tray click starts when it shows no window, over gtk_shell1 (src/tray/launch.rs):
@@ -130,7 +130,7 @@ flate2 = { version = "1", default-features = false, features = ["rust_backend"] 
 tempfile = "3.27.0"
 # A fake portal on a peer-to-peer connection over a socket pair, so no session bus is needed
 # (src/portal/tests.rs).
-zbus = { version = "5.19.1", default-features = false, features = ["async-io", "p2p"] }
+zbus = { version = "5.19.3", default-features = false, features = ["async-io", "p2p"] }
 # Machine trees for the tests of the facts the Test view reads (src/conditions.rs), and the
 # recorder's settling for the fixture records of the history (src/history_index.rs).
 engine = { path = "engine", features = ["test-util"] }
