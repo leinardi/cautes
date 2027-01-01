@@ -387,7 +387,7 @@ pub(crate) fn stop_subtitle(form: StopForm, unit: TemperatureUnit) -> String {
             )
         }
         StopForm::Sensor => gettext(
-            "This processor reports no limit. Without a value, only its own protection applies.",
+            "This processor reports no limit. When this is off, only its own protection applies.",
         ),
         StopForm::NoSensor => gettext("This machine has no temperature sensor."),
     }

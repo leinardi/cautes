@@ -1559,14 +1559,15 @@ write the application's preferences, not options of this run. The group is left 
     processor reports a limit of {temperature}.", for example "This processor reports a limit of
     100.0 °C." On by default.
   - It reports none, but the machine has a processor temperature sensor (A and D): title "Stop Above
-    a Temperature", subtitle "This processor reports no limit. Without a value, only its own
-    protection applies." Off by default.
+    a Temperature", subtitle "This processor reports no limit. When this is off, only its
+    own protection applies." Off by default.
   - The machine has no temperature sensor (E): title "Stop Above a Temperature", subtitle "This
     machine has no temperature sensor.", and the row is disabled.
 - An AdwSpinRow "Stop At, °C", or "Stop At, °F" when the unit preference is Fahrenheit, shown only
   in the second case while the switch is on. Its range is 50 to 110 °C, converted to the unit and
   rounded to whole degrees (122 to 230 °F); the value is shown in whole degrees of the unit and
-  stored in Celsius to one decimal. It shows 95 °C (203 °F) until the user sets a value.
+  stored in Celsius to one decimal. It shows 95 °C (203 °F) until the user sets a value, and a run
+  then stops at that.
 - An AdwSwitchRow "Stop When Switched to Battery", shown only on a laptop (B and C); on by default.
 - An AdwComboRow "When an Error Is Found" with the choices "Continue, to find every failing core"
   (default) and "Stop at the first error".
@@ -2204,12 +2205,13 @@ name}, highest during the run · average {value}". Without a temperature sensor 
 (placeholder) and "This machine has no temperature sensor.", with no bar and no sentence.
 
 The temperature bar (a level bar with a marker) is drawn only when there is a real limit to run to:
-the limit the processor reports, or else the stop the user set in Preferences. It runs from 20 °C to
-that limit, with a mark in the error colour at its end. The fill takes the warning colour while live
-within 5 °C of the limit. Under it are the scale labels "20°" (in Fahrenheit "68°") and "Limit {N}°"
-for a reported limit or "Stop at {N}°" for the user's stop, for example "Limit 100°", "Stop at 95°".
-With neither there is no bar. The bar and its scale are hidden from assistive technology; the value
-and the sentence carry the information. (RunView 122-125)
+the limit the processor reports, or else the stop of Preferences (the user's value, or the 95 °C
+shown until one is set). It runs from 20 °C to that limit, with a mark in the error colour at its
+end. The fill takes the warning colour while live within 5 °C of the limit. Under it are the scale
+labels "20°" (in Fahrenheit "68°") and "Limit {N}°" for a reported limit or "Stop at {N}°" for the
+user's stop, for example "Limit 100°", "Stop at 95°". With neither there is no bar. The bar and its
+scale are hidden from assistive technology; the value and the sentence carry the information.
+(RunView 122-125)
 
 The sentence under the bar:
 
@@ -4222,12 +4224,12 @@ fault."
     "This processor reports a limit of 100.0 °C." (in Fahrenheit "212.0 °F"). On by default. No
     further row.
   - The processor reports no limit but has a temperature sensor (A and D): title "Stop Above a
-    Temperature", subtitle "This processor reports no limit. Without a value, only its own
-    protection applies." Off by default. Below it an AdwSpinRow "Stop At, °C", range 50 to 110, no
-    step given (1), showing 95 until a value is set. With Fahrenheit chosen, the title is "Stop At,
-    °F" and the range and the value are converted and rounded to whole degrees (122 to 230, 203);
-    a value entered is stored in Celsius. The spin row is shown whether the switch is on or off;
-    changing it stores the value and turns the switch on.
+    Temperature", subtitle "This processor reports no limit. When this is off, only its
+    own protection applies." Off by default. Below it an AdwSpinRow "Stop At, °C", range 50 to 110,
+    no step given (1), showing 95 until a value is set, and a run then stops at that. With
+    Fahrenheit chosen, the title is "Stop At, °F" and the range and the value are converted and
+    rounded to whole degrees (122 to 230, 203); a value entered is stored in Celsius. The spin row
+    is shown whether the switch is on or off; changing it stores the value and turns the switch on.
   - No temperature sensor (E): title "Stop Above a Temperature", subtitle "This machine has no
     temperature sensor." The switch is off and insensitive; no spin row.
   - Effect: while a test runs, also while a memory test is still taking its memory, and the stop is

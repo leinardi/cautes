@@ -35,8 +35,12 @@ use crate::{
     },
 };
 
-/// The limit the spin row shows until one is set, in degrees Celsius.
-pub(crate) const DEFAULT_LIMIT: f64 = 95.0;
+/// The limit the spin row shows until one is set, in degrees Celsius: the one a run then stops at.
+#[expect(
+    clippy::cast_precision_loss,
+    reason = "a limit in millidegrees is far below the precision of an f64"
+)]
+pub(crate) const DEFAULT_LIMIT: f64 = safety::DEFAULT_LIMIT as f64 / 1000.0;
 
 /// The form of the temperature stop on the machine of `sensors` (ui.md, "Group \"Safety
 /// Stops\""): one rule for Preferences and the setup page.

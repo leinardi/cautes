@@ -46,9 +46,8 @@ freeze or restart.
 
 Cautes stops a run at the processor's own temperature limit, when a laptop switches to battery, and
 when memory runs short. Some processors, many from AMD among them, report no limit. There Cautes
-does not stop for heat until you set a temperature yourself: in Preferences, change **Stop At** to a
-value from 50 to 110 °C. That also turns on **Stop Above a Temperature**. The switch alone is not
-enough.
+does not stop for heat until you turn on **Stop Above a Temperature** in Preferences. It then stops
+at 95 °C, or at the value from 50 to 110 °C that you set in **Stop At**.
 
 To start it, use **Start Quick Check** on that card, or press Ctrl+Return anywhere in the window.
 The [tests](tests.md) page describes every test and the other sequences.

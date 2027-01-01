@@ -61,7 +61,7 @@ From a laptop to 128 logical CPUs: every one on the map.
 
 - **It knows when to stop.** At the processor's own temperature limit, when a laptop switches to
   battery, or when memory runs short. Some processors, many from AMD among them, report no limit:
-  set yours in Preferences first.
+  turn on the stop in Preferences first.
 - **It keeps to itself.** No administrator rights and no network access.
 - **A freeze is a result too.** Start Cautes again and it shows where the test was.
 

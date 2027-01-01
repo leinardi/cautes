@@ -13,7 +13,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-//! Safety stops and the warnings before a start: the limit in force by its three paths, each stop
+//! Safety stops and the warnings before a start: the limit in force by each of its paths, each stop
 //! at the right sample of a constructed series, none on the recordings of spike 3, the reported
 //! limit on the captures, the battery, and the warnings with their thresholds.
 
@@ -23,8 +23,9 @@ use std::time::Duration;
 
 use engine::plan;
 use engine::safety::{
-    Action, Conditions, Limit, LimitSource, Safety, TemperaturePreference, Warning, Watch,
-    limit_in_force, little_memory, on_battery, package_temperature, reported_limit, warnings,
+    Action, Conditions, DEFAULT_LIMIT, Limit, LimitSource, Safety, TemperaturePreference, Warning,
+    Watch, limit_in_force, little_memory, on_battery, package_temperature, reported_limit,
+    warnings,
 };
 use engine::supervisor::SafetyStop;
 use machine::load::CpuTimes;
@@ -116,20 +117,31 @@ fn preference(enabled: bool, user_limit: Option<i64>) -> TemperaturePreference {
 }
 
 #[test]
-fn the_limit_in_force_takes_three_paths() {
+fn the_limit_in_force_takes_its_paths() {
     // Off: no stop at any temperature.
     assert_eq!(
-        limit_in_force(preference(false, Some(80_000)), Some(100_000)),
+        limit_in_force(
+            preference(false, Some(80_000)),
+            &[processor()],
+            Some(100_000)
+        ),
         None
     );
-    let off = safety(limit_in_force(preference(false, None), Some(100_000)), true);
+    let off = safety(
+        limit_in_force(preference(false, None), &[processor()], Some(100_000)),
+        true,
+    );
     assert_eq!(
         first_action(&off, &temperatures(&[90.0, 120.0, 150.0])),
         None
     );
 
     // A user value of 80 °C on a processor reporting 100 °C stops at 80 °C.
-    let user = limit_in_force(preference(true, Some(80_000)), Some(100_000));
+    let user = limit_in_force(
+        preference(true, Some(80_000)),
+        &[processor()],
+        Some(100_000),
+    );
     assert_eq!(
         user,
         Some(Limit {
@@ -150,14 +162,68 @@ fn the_limit_in_force_takes_three_paths() {
     );
 
     // No user value: the reported limit.
-    let reported = limit_in_force(preference(true, None), Some(100_000));
+    let reported = limit_in_force(preference(true, None), &[processor()], Some(100_000));
     let series = temperatures(&[80.0, 99.9, 100.0]);
     assert_eq!(
         first_action(&safety(reported, true), &series).map(|(index, _)| index),
         Some(2)
     );
-    // Neither: nothing to stop at.
-    assert_eq!(limit_in_force(preference(true, None), None), None);
+    // Neither: the 95 °C that "Stop At" shows.
+    let default = limit_in_force(preference(true, None), &[processor()], None);
+    assert_eq!(
+        default,
+        Some(Limit {
+            millidegrees: 95_000,
+            source: LimitSource::User
+        })
+    );
+    let series = temperatures(&[80.0, 94.9, 95.0]);
+    assert_eq!(
+        first_action(&safety(default, true), &series),
+        Some((
+            2,
+            Action::Stop(SafetyStop::Temperature {
+                reached: 95_000,
+                limit: default.unwrap()
+            })
+        ))
+    );
+}
+
+#[test]
+fn the_limit_in_force_by_sensor_value_and_report() {
+    let user = |millidegrees| {
+        Some(Limit {
+            millidegrees,
+            source: LimitSource::User,
+        })
+    };
+    let reported = Some(Limit {
+        millidegrees: 100_000,
+        source: LimitSource::Reported,
+    });
+    let sensors = [processor()];
+    for (processor, value, report, expected) in [
+        (&sensors[..], Some(90_000), None, user(90_000)),
+        (&sensors, Some(90_000), Some(100_000), user(90_000)),
+        (&sensors, None, Some(100_000), reported),
+        (&sensors, None, None, user(DEFAULT_LIMIT)),
+        // Without a sensor the default has nothing to compare with; a value asked for is kept.
+        (&[], Some(90_000), None, user(90_000)),
+        (&[], None, None, None),
+    ] {
+        let case = format!("{processor:?} {value:?} {report:?}");
+        assert_eq!(
+            limit_in_force(preference(true, value), processor, report),
+            expected,
+            "on: {case}"
+        );
+        assert_eq!(
+            limit_in_force(preference(false, value), processor, report),
+            None,
+            "off: {case}"
+        );
+    }
 }
 
 #[test]
@@ -201,7 +267,7 @@ fn the_package_temperature_is_the_package_channel() {
 
 #[test]
 fn a_sample_without_a_temperature_stops_nothing() {
-    let limit = limit_in_force(preference(true, Some(50_000)), None);
+    let limit = limit_in_force(preference(true, Some(50_000)), &[processor()], None);
     let samples = [sample(None, None), sample(Some(49_999), None)];
     assert_eq!(first_action(&safety(limit, true), &samples), None);
 }
@@ -234,7 +300,7 @@ fn recording(name: &str) -> Vec<Sample> {
 fn a_stop_fires_at_the_first_sample_of_a_recording_at_the_limit() {
     for (name, limit) in [("desktop-5950x.tsv", 90_000), ("laptop-6600u.tsv", 93_000)] {
         let samples = recording(name);
-        let user = limit_in_force(preference(true, Some(limit)), None);
+        let user = limit_in_force(preference(true, Some(limit)), &[processor()], None);
         let mut watch = Watch::new();
         let fired = samples.iter().enumerate().find_map(|(index, sample)| {
             watch
@@ -270,10 +336,10 @@ fn no_stop_fires_on_the_recordings_of_spike_3() {
         "nas-5655g.tsv",
         "nas-e2124g.tsv",
     ];
-    // The reported limit of the Intel machines, and the default of "Stop At" elsewhere.
+    // The reported limit of the Intel machines, and the default elsewhere.
     let limits = [
-        limit_in_force(preference(true, None), Some(100_000)),
-        limit_in_force(preference(true, Some(95_000)), None),
+        limit_in_force(preference(true, None), &[processor()], Some(100_000)),
+        limit_in_force(preference(true, None), &[processor()], None),
     ];
     for name in names {
         let samples = recording(name);

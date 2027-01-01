@@ -32,7 +32,7 @@ use engine::{
     record::{self, SaveError, Status},
     safety,
     safety::TemperaturePreference,
-    session::{self, Ended, Environment, LastStepCooling, Planned, StartError},
+    session::{self, Ended, Environment, LastStepCooling, Planned, Request, StartError},
     supervisor::{Bounds, EventKind, FirstError},
     test::{ComputationSize, LoadPattern},
     trial::{Outcome as TrialOutcome, Trial, TrialError},
@@ -78,7 +78,8 @@ options: --seconds <n> | --minutes <n> | --duration <45m, 2h, 1h30m> | --rounds 
          --stop-at-first-error | --continue-at-first-error,
          --temperature-limit <celsius, as 92 or 93.3>, --no-temperature-stop,
          --stop-on-battery | --no-stop-on-battery (the safety settings: by default the stop
-           on, no limit of the user's, no stop on battery, an error does not end the run),
+           on at the limit the processor reports, and none where it reports none, no stop on
+           battery, an error does not end the run),
          --libexec <dir>, --runs <dir>,
          --sensors <file> (the pins and the derived power; else the Devel profile's
            sensors.toml, as the window reads it)
@@ -173,8 +174,8 @@ fn condition(value: Option<&String>) -> Result<Switch, Problem> {
 
 /// The safety settings of the harness's runs before their options: fixed, not the window's
 /// Preferences, so that its checks do not depend on the profile. The temperature stop is on
-/// without a limit of the user's, a switch to battery does not stop the run, and an error does
-/// not end it.
+/// without a limit of the user's (see [`planned_run`]), a switch to battery does not stop the run,
+/// and an error does not end it.
 const SAFETY: SafetySettings = SafetySettings {
     temperature: TemperaturePreference {
         enabled: true,
@@ -273,6 +274,22 @@ fn dry_run(args: &HarnessRun) -> Result<u8, String> {
     Ok(0)
 }
 
+/// Plans `request` as a run of the harness: without `--temperature-limit`, and where the processor
+/// reports no limit, it has none, not the engine's default of 95 °C. The harness checks the engines
+/// (scripts/harness-check.sh, scripts/radix-sweep.sh), and a hot machine must not abort that.
+fn planned_run(
+    request: &Request,
+    snapshot: &Snapshot,
+    inventory: &Inventory,
+    mask: &CpuMask,
+) -> Planned {
+    let mut planned = Planned::new(request, snapshot, inventory, mask);
+    if request.temperature.user_limit.is_none() && planned.reported_limit.is_none() {
+        planned.info.safety.limit = None;
+    }
+    planned
+}
+
 /// Runs a test or a sequence, printing each event as a JSON line and the end as a last line,
 /// through the printer of `cautes run`: standard output that stalls or closes delays neither the stop
 /// nor the save.
@@ -288,7 +305,7 @@ fn run_test(harness_args: &HarnessRun) -> Result<u8, String> {
     let runtime = lock::runtime_dir().ok_or("XDG_RUNTIME_DIR is not set or not a directory")?;
     let snapshot = Snapshot::read(&Root::live("/"));
     let mask = CpuMask::current().map_err(|error| format!("the CPU affinity: {error}"))?;
-    let planned = Planned::new(&request, &snapshot, &Inventory::probe(&libexec), &mask);
+    let planned = planned_run(&request, &snapshot, &Inventory::probe(&libexec), &mask);
     let printer = Printer::stdout().map_err(|error| format!("the printer: {error}"))?;
     if let Some(reason) = planned.refused() {
         let line = serde_json::json!({ "refused": reason.to_string() });
@@ -516,7 +533,7 @@ mod tests {
         plan::Span,
         sequence::{BuiltIn, Sequence, file as sequence_file},
         state::{Outcome, Verdict},
-        supervisor::FirstError,
+        supervisor::{FirstError, SafetyStop},
         test::{
             ComputationSize, CoreOrder, CoreRef, CoreThreads, Kind, Length, MemorySize, Options,
             Rounds, SettleSensor, Test,
@@ -805,6 +822,13 @@ mod tests {
                 stop_on_battery: false,
                 first_error: FirstError::GoOn,
             },
+            // On, without a value.
+            start::Preferences {
+                stop: crate::settings::TemperatureStop::On,
+                limit_celsius: None,
+                stop_on_battery: false,
+                first_error: FirstError::GoOn,
+            },
             // 200 °F, stored to a tenth.
             start::Preferences {
                 stop: crate::settings::TemperatureStop::On,
@@ -859,7 +883,83 @@ mod tests {
                 }
             }
         }
-        assert_eq!(compared, 5 * 6 * 4 * 13);
+        assert_eq!(compared, 5 * 6 * 5 * 13);
+    }
+
+    /// The limit at which a run of `planned` stops when the processor's sensors on `snapshot` all
+    /// read `millidegrees`; none when it goes on.
+    fn stops_at(planned: &Planned, snapshot: &Snapshot, millidegrees: i64) -> Option<i64> {
+        use machine::{Reading, Reason, sensors::ChannelKind};
+        let mut sensors = snapshot.sensors.clone();
+        let Reading::Value(devices) = &mut sensors.devices else {
+            panic!("the sensors are read");
+        };
+        for device in devices {
+            let Reading::Value(channels) = &mut device.channels else {
+                continue;
+            };
+            for channel in channels {
+                let id = channel.id.as_ref();
+                if channel.kind == ChannelKind::Temperature
+                    && id.is_some_and(|id| planned.info.safety.temperatures.contains(id))
+                {
+                    channel.value = Reading::Value(millidegrees);
+                }
+            }
+        }
+        let sample = machine::sampler::Sample {
+            tick: 0,
+            at: Duration::ZERO,
+            clocks: Reading::NoValue(Reason::NotSampled),
+            load: Reading::NoValue(Reason::NotSampled),
+            sensors: Reading::Value(sensors),
+            counters: Reading::NoValue(Reason::NotSampled),
+            pressure: Reading::NoValue(Reason::NotSampled),
+            power: Reading::NoValue(Reason::NotSampled),
+        };
+        match safety::Watch::new().check(&planned.info.safety, &sample) {
+            Some(safety::Action::Stop(SafetyStop::Temperature { limit, .. })) => {
+                Some(limit.millidegrees)
+            }
+            None => None,
+            other => panic!("{other:?}"),
+        }
+    }
+
+    #[test]
+    fn the_harness_goes_on_at_95_degrees_where_no_limit_is_reported() {
+        let run = |machine: Machine, args: &[&str]| {
+            let facts = demo_source(machine, &[]).facts();
+            let request = RunArgs::parse(&strings(args), Caller::Harness)
+                .expect("parsed")
+                .request(SAFETY)
+                .expect("a request");
+            let (snapshot, inventory, mask) =
+                (&facts.snapshot, &facts.inventory, start::mask(&facts));
+            let harness = planned_run(&request, snapshot, inventory, &mask);
+            let window = Planned::new(&request, snapshot, inventory, &mask);
+            (facts, harness, window)
+        };
+        let (facts, harness, window) = run(Machine::Desktop, &["all-cores"]);
+        assert_eq!(harness.info.safety.limit, None);
+        for millidegrees in [95_000, 105_000] {
+            assert_eq!(stops_at(&harness, &facts.snapshot, millidegrees), None);
+            assert_eq!(
+                stops_at(&window, &facts.snapshot, millidegrees),
+                Some(95_000),
+                "the same request in the window"
+            );
+        }
+        // A limit given, or reported, still stops the harness.
+        let (facts, harness, _) = run(
+            Machine::Desktop,
+            &["all-cores", "--temperature-limit", "90"],
+        );
+        assert_eq!(stops_at(&harness, &facts.snapshot, 89_900), None);
+        assert_eq!(stops_at(&harness, &facts.snapshot, 90_000), Some(90_000));
+        let (facts, harness, _) = run(Machine::HybridLaptop, &["all-cores"]);
+        assert_eq!(stops_at(&harness, &facts.snapshot, 99_900), None);
+        assert_eq!(stops_at(&harness, &facts.snapshot, 100_000), Some(100_000));
     }
 
     /// The start's JSON line without what differs between two builds or two starts: the start

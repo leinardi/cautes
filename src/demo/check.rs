@@ -474,6 +474,102 @@ fn preferences_apply_at_once(app: &Application, window: &Window) {
     until(Duration::from_secs(10), "Preferences closes", || {
         !window.dialog_open()
     });
+    for switch in [StopSwitch::SetupPage, StopSwitch::Preferences] {
+        the_switch_alone_stops_at_the_limit_shown(app, window, &settings, switch);
+    }
+}
+
+/// Where the temperature stop is switched on.
+#[derive(Clone, Copy, Debug)]
+enum StopSwitch {
+    SetupPage,
+    Preferences,
+}
+
+/// The temperature stop switched on without a value: "Stop At" shows 95 °C, nothing is stored as
+/// the limit, and the run that Start prepares stops at 95 °C. The stop is reset after it.
+fn the_switch_alone_stops_at_the_limit_shown(
+    app: &Application,
+    window: &Window,
+    settings: &gio::Settings,
+    switch: StopSwitch,
+) {
+    app.activate_action("demo-machine", Some(&"a".to_variant()));
+    app.activate_action("demo-state", Some(&3_u32.to_variant()));
+    until(
+        Duration::from_secs(30),
+        "the setup page of Core by Core",
+        || {
+            window.setup_page().is_some_and(|page| {
+                page.kind() == Some(engine::test::Kind::CoreByCore) && page.can_start()
+            })
+        },
+    );
+    let page = window.setup_page().expect("the setup page");
+    let (page_stop, page_stop_at) = page.stop_rows();
+    assert!(!page_stop.is_active(), "{switch:?}");
+    match switch {
+        StopSwitch::SetupPage => page_stop.set_active(true),
+        StopSwitch::Preferences => {
+            app.activate_action("preferences", None);
+            let dialog = app.preferences().expect("Preferences");
+            until(
+                Duration::from_secs(10),
+                "the machine in Preferences",
+                || dialog.shows_machine(),
+            );
+            let (_, stop, limit, _) = dialog.rows();
+            stop.set_active(true);
+            assert!((limit.value() - 95.0).abs() < f64::EPSILON);
+            dialog.close();
+            until(Duration::from_secs(10), "Preferences closes", || {
+                !window.dialog_open()
+            });
+        }
+    }
+    until(
+        Duration::from_secs(10),
+        "the stop on the setup page",
+        || page_stop.is_active() && page_stop_at.is_visible(),
+    );
+    assert!((page_stop_at.value() - 95.0).abs() < f64::EPSILON);
+    assert_eq!(settings::temperature_limit(settings), None, "{switch:?}");
+    let view = window.test_view();
+    view.take_prepared();
+    WidgetExt::activate_action(&page, "setup.start", None).expect("Start");
+    let prepared = std::cell::RefCell::new(None);
+    until(Duration::from_secs(20), "the start prepared", || {
+        prepared.replace(view.take_prepared());
+        prepared.borrow().is_some()
+    });
+    let request = prepared.take().expect("the start").request;
+    assert_eq!(
+        request.temperature,
+        engine::safety::TemperaturePreference {
+            enabled: true,
+            user_limit: None,
+        },
+        "{switch:?}"
+    );
+    let snapshot = Machine::Desktop.snapshot();
+    let planned = engine::session::Planned::new(
+        &request,
+        &snapshot,
+        &engine::inventory::Inventory::with(
+            std::path::Path::new(config::LIBEXECDIR),
+            engine::inventory::Engine::ALL,
+        ),
+        &engine::inventory::CpuMask::new(snapshot.topology.cpus.iter().map(|cpu| cpu.id).collect()),
+    );
+    assert_eq!(
+        planned.info.safety.limit.map(|limit| limit.millidegrees),
+        Some(95_000),
+        "{switch:?}"
+    );
+    until(Duration::from_secs(20), "the scripted run", || {
+        app.stress_run().lifecycle() == Lifecycle::Live
+    });
+    settings.reset(crate::settings::TEMPERATURE_STOP);
 }
 
 /// What the clipboard of `window` holds as text, once read.

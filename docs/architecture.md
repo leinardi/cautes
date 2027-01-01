@@ -664,12 +664,16 @@ Battery", the processor's temperature sensors) is settled before the start and g
 (rule 4).
 
 - **The limit in force** (`limit_in_force`): none with the preference off; else the user's value
-  when set; else the processor's reported limit. The reported limit is the lowest plausible `crit`
-  of the processor's temperature sensors, else the lowest plausible `max` (desk research, "Safety
-  stops"): 100 °C on the Intel captures, where the Xeon E-2124G also reports a `max` of 80 °C, and
-  none on AMD's `k10temp`. The temperature compared is the package temperature, as ui.md says: the
-  hottest channel labelled `Package id` (`coretemp`), else `Tdie`, else `Tctl` (`k10temp`), else the
-  hottest channel of those sensors; an error records the same value.
+  when set; else the processor's reported limit; else `DEFAULT_LIMIT`, the 95 °C that "Stop At"
+  shows until a value is set, where the processor has a temperature sensor to compare with it.
+  `Planned::new` settles it on the snapshot the run is planned on, so a request without a value
+  keeps saying so and a limit reported there wins over the default. The reported limit is the
+  lowest plausible `crit` of the processor's temperature sensors, else the lowest plausible `max`
+  (desk research, "Safety stops"): 100 °C on the Intel captures, where the Xeon E-2124G also reports
+  a `max` of 80 °C, and none on AMD's `k10temp`. The temperature compared is the package
+  temperature, as ui.md says: the hottest channel labelled `Package id` (`coretemp`), else `Tdie`,
+  else `Tctl` (`k10temp`), else the hottest channel of those sensors; an error records the same
+  value.
 - **When**: the supervisor checks every sample with a `Watch`, while the run prepares as while it
   runs, and no longer once it is stopping. A stop is `Stopping(Safety(…))` right after the sample's
   event; the temperature stop carries the temperature reached and the limit, for the sentence.
@@ -1325,7 +1329,7 @@ The setup page's group "Safety and Errors" and Preferences (M6a) read and write 
 | --- | --- | --- | --- |
 | `temperature-unit` | `s`: `celsius`, `fahrenheit` | `celsius` | The unit of every temperature shown |
 | `temperature-stop` | `s`: `machine`, `on`, `off` | `machine` | The temperature stop. `machine` means never set: on where the processor reports a limit, off where it does not (ui.md, "Group Safety and Errors"), decided against the machine when a run starts, so the per-machine default holds until the user changes it |
-| `temperature-limit` | `md` | nothing | The user's limit in degrees Celsius to a tenth, 50 to 110; nothing until set, and then the processor's reported limit (or 95 °C on the page) applies |
+| `temperature-limit` | `md` | nothing | The user's limit in degrees Celsius to a tenth, 50 to 110; nothing until set, and then the processor's reported limit applies, or 95 °C where it reports none |
 | `stop-on-battery` | `b` | true | Stop a run on a laptop that switches to battery |
 | `when-error-found` | `s`: `continue`, `stop` | `continue` | Go on to find every failing core, or stop at the first error |
 | `dismissed-interrupted-run` | `s` | `""` | The directory name of the interrupted run whose card was dismissed, so that a later interrupted run shows its card again (rule 46) |
@@ -1960,9 +1964,12 @@ included.
   `{"cooling": {...}}` gives its cooling result. `--rounds` on Processor and Memory is the memory
   worker's rounds, which end the test. `--built-in`, `--seconds`, `--libexec`, `--runs` and
   `--sensors` are the harness's alone (`Caller::Harness`). Its safety settings do not come from
-  Preferences, so that its checks do not depend on the profile: the temperature stop on without a
-  limit of the user's, no stop on battery, an error does not end the run, each overridden by the
-  same options as for `cautes run`. The other options, parsed by `src/cli/run_args.rs` as those of
+  Preferences, so that its checks do not depend on the profile: the temperature stop on at
+  the limit the processor reports, no stop on battery, an error does not end the run, each
+  overridden by the same options as for `cautes run`. Where the processor reports no limit and
+  `--temperature-limit` gives none, `planned_run` leaves the run without one, not with the
+  engine's default of 95 °C: the harness's scripts check the engines, and a hot machine must not
+  abort them. The other options, parsed by `src/cli/run_args.rs` as those of
   `cautes run`, set the length (`--minutes`, `--duration`, `--rounds`, `--until-stopped`),
   the CPUs, the memory
   size, "stop at the first error", the temperature stop and the stop on battery, and the options
