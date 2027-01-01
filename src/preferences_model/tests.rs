@@ -65,7 +65,7 @@ fn without_a_reported_limit_the_spin_row_shows_95_in_the_unit() {
     assert_eq!(view.title, "Stop Above a Temperature");
     assert_eq!(
         view.subtitle,
-        "This processor reports no limit. Without a value, only its own protection applies."
+        "This processor reports no limit. When this is off, only its own protection applies."
     );
     assert!(!view.active);
     assert_eq!(

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cautes\n"
 "Report-Msgid-Bugs-To: https://github.com/leinardi/cautes/issues\n"
-"POT-Creation-Date: 2026-12-31 22:55+0100\n"
+"POT-Creation-Date: 2027-01-01 14:01+0100\n"
 "PO-Revision-Date: 2026-12-31 12:00+0100\n"
 "Last-Translator: Machine translation\n"
 "Language-Team: Spanish\n"
@@ -6515,11 +6515,11 @@ msgstr "Este procesador indica un límite de {temperature}."
 
 #: src/words/setup.rs
 msgid ""
-"This processor reports no limit. Without a value, only its own protection "
+"This processor reports no limit. When this is off, only its own protection "
 "applies."
 msgstr ""
-"Este procesador no indica ningún límite. Sin un valor, solo actúa su propia "
-"protección."
+"Este procesador no indica ningún límite. Si esta opción está desactivada, "
+"solo actúa su propia protección."
 
 #: src/words/setup.rs
 msgid "Stop At, °C"

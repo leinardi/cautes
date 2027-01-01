@@ -143,7 +143,7 @@ These rows on a setup page are the same settings as in Preferences, not options 
 | Setting | Default |
 | --- | --- |
 | Stop at the Processor's Limit (when the processor reports a limit) | On |
-| Stop Above a Temperature (when it reports none) | Off; **Stop At** takes 50 to 110 °C. It shows 95 °C at first, but no limit applies until you change the value |
+| Stop Above a Temperature (when it reports none) | Off. When on, a run stops at 95 °C, or at the value from 50 to 110 °C that you set in **Stop At** |
 | Stop When Switched to Battery (laptops) | On |
 | When an Error Is Found | Continue, to find every failing core |
 
@@ -231,8 +231,9 @@ when one of these happens:
   whole run ends at the first error, whatever its sequence says. The default is to continue, to find
   every failing core.
 - **Temperature limit**: the processor's package temperature reaches the limit in force. That is the
-  value you set, else the limit the processor reports. Some processors report no limit; then only
-  their own protection applies until you set a value.
+  value you set, else the limit the processor reports. Some processors report no limit: there it is
+  95 °C until you set a value, and only the processor's own protection applies while the stop is
+  off, as it is by default.
 - **Switched to battery**: a laptop switches from mains to battery during the run. With the setting
   off, the run goes on and logs the switch.
 - **Short of memory**: during a memory test the system starts swapping or comes under memory

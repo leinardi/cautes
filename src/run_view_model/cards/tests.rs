@@ -579,6 +579,14 @@ fn a_stop_set_in_preferences_draws_the_bar_to_it() {
         card.sentence.as_deref(),
         Some("This processor reports no limit. The test stops at 90.0 °C, set in Preferences.")
     );
+    // The switch alone: the 95 °C that Preferences shows.
+    let (frame, map) = frames_with(Machine::Desktop, Kind::AllCores, TemperatureStop::On, None);
+    let card = package_card(&frame, &map, &input(&state, &snapshot));
+    assert_eq!(card.bar.unwrap().high, "Stop at 95°");
+    assert_eq!(
+        card.sentence.as_deref(),
+        Some("This processor reports no limit. The test stops at 95.0 °C, set in Preferences.")
+    );
 }
 
 #[test]

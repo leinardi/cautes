@@ -271,3 +271,66 @@ pub(crate) fn prepare(
         warnings: warnings(input, facts, conditions),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use engine::{
+        inventory::{Engine, Inventory},
+        safety::{Limit, LimitSource},
+        session::Planned,
+    };
+
+    use super::*;
+    use crate::demo::Machine;
+
+    /// The limit a run has in force when the switch is on with `limit_celsius`, the preferences
+    /// resolved on the sensors of `seen` and the run planned on `found`, as the window does when
+    /// the machine changes between its two reads.
+    fn limit(seen: Machine, found: Machine, limit_celsius: Option<f64>) -> Option<Limit> {
+        let safety = Preferences {
+            stop: TemperatureStop::On,
+            limit_celsius,
+            stop_on_battery: true,
+            first_error: FirstError::GoOn,
+        }
+        .resolve_on(&seen.snapshot().sensors);
+        let request = StartInput::test(Test::default_for(Kind::AllCores), safety).request(0);
+        let snapshot = found.snapshot();
+        let inventory = Inventory::with(std::path::Path::new("/libexec"), Engine::ALL);
+        let mask = CpuMask::new(snapshot.topology.cpus.iter().map(|cpu| cpu.id).collect());
+        Planned::new(&request, &snapshot, &inventory, &mask)
+            .info
+            .safety
+            .limit
+    }
+
+    #[test]
+    fn the_limit_is_settled_on_the_machine_the_run_is_planned_on() {
+        let default = Some(Limit {
+            millidegrees: safety::DEFAULT_LIMIT,
+            source: LimitSource::User,
+        });
+        let reported = Some(Limit {
+            millidegrees: 100_000,
+            source: LimitSource::Reported,
+        });
+        let chosen = Some(Limit {
+            millidegrees: 90_000,
+            source: LimitSource::User,
+        });
+        for (seen, found, expected) in [
+            (Machine::Desktop, Machine::Desktop, default),
+            (Machine::Desktop, Machine::HybridLaptop, reported),
+            (Machine::HybridLaptop, Machine::Desktop, default),
+            (Machine::HybridLaptop, Machine::Virtual, None),
+            (Machine::Virtual, Machine::Desktop, default),
+        ] {
+            assert_eq!(limit(seen, found, None), expected, "{seen:?} {found:?}");
+            assert_eq!(
+                limit(seen, found, Some(90.0)),
+                chosen,
+                "90 °C chosen, {seen:?} {found:?}"
+            );
+        }
+    }
+}

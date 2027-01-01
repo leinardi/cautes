@@ -40,9 +40,19 @@ const MIN: u64 = 60;
 
 /// The outline of `test` on `machine`, with the default preferences and `first_error`.
 fn outline(machine: Machine, test: Test, first_error: FirstError) -> Outline {
+    outline_with(machine, test, first_error, TemperatureStop::Machine)
+}
+
+/// The same with the temperature stop at `stop`, without a value.
+fn outline_with(
+    machine: Machine,
+    test: Test,
+    first_error: FirstError,
+    stop: TemperatureStop,
+) -> Outline {
     let snapshot = machine.snapshot();
     let safety = Preferences {
-        stop: TemperatureStop::Machine,
+        stop,
         limit_celsius: None,
         stop_on_battery: true,
         first_error,
@@ -150,6 +160,19 @@ fn a_step_row_names_its_parameters_and_its_engine() {
             ),
         ]
     );
+}
+
+#[test]
+fn the_switch_alone_is_told_as_a_stop_at_95() {
+    let outline = outline_with(
+        Machine::Desktop,
+        Test::default_for(Kind::AllCores),
+        FirstError::GoOn,
+        TemperatureStop::On,
+    );
+    let frame = outline.result.expect("a request made it");
+    let rows = parameters_rows(&frame, CELSIUS);
+    assert_eq!(pairs(&rows).last(), Some(&("Temperature stop", "95.0 °C")));
 }
 
 #[test]

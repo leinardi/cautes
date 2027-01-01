@@ -1690,7 +1690,7 @@ fn a_temperature_stop_ends_a_run_while_it_prepares() {
         };
         let mut settings = bench.settings(plan, FirstError::GoOn);
         settings.safety = Safety {
-            limit: limit_in_force(preference, Some(100_000)),
+            limit: limit_in_force(preference, &[processor_id()], Some(100_000)),
             stop_on_battery: true,
             temperatures: vec![processor_id()],
         };

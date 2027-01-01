@@ -31,6 +31,10 @@ use crate::{plan, supervisor::SafetyStop};
 /// Other programs make the processor busy above this share of all logical CPUs.
 pub const BUSY_SHARE: f64 = 0.25;
 
+/// The stop temperature where the stop is on, the user set none and the processor's sensors report
+/// none, in millidegrees Celsius: the value "Stop At" shows until one is set.
+pub const DEFAULT_LIMIT: i64 = 95_000;
+
 /// The temperature stop of Preferences (ui.md, "Safety and Errors").
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct TemperaturePreference {
@@ -46,7 +50,7 @@ pub struct TemperaturePreference {
 pub enum LimitSource {
     /// "its own reported limit".
     Reported,
-    /// "the limit set in Preferences".
+    /// "the limit set in Preferences": the user's value, or the [`DEFAULT_LIMIT`] shown there.
     User,
 }
 
@@ -60,9 +64,14 @@ pub struct Limit {
 }
 
 /// The limit in force: none when the preference is off, else the user's value when set, else
-/// the processor's reported limit (ui.md, "Safety stops").
+/// the processor's reported limit, else [`DEFAULT_LIMIT`] where `processor`, the processor's
+/// temperature sensors, has any to compare with it (ui.md, "Safety stops").
 #[must_use]
-pub fn limit_in_force(preference: TemperaturePreference, reported: Option<i64>) -> Option<Limit> {
+pub fn limit_in_force(
+    preference: TemperaturePreference,
+    processor: &[SensorId],
+    reported: Option<i64>,
+) -> Option<Limit> {
     if !preference.enabled {
         return None;
     }
@@ -76,6 +85,12 @@ pub fn limit_in_force(preference: TemperaturePreference, reported: Option<i64>) 
             reported.map(|millidegrees| Limit {
                 millidegrees,
                 source: LimitSource::Reported,
+            })
+        })
+        .or_else(|| {
+            (!processor.is_empty()).then_some(Limit {
+                millidegrees: DEFAULT_LIMIT,
+                source: LimitSource::User,
             })
         })
 }

@@ -175,7 +175,7 @@ impl Planned {
                 cores,
             },
             safety: Safety {
-                limit: safety::limit_in_force(request.temperature, reported),
+                limit: safety::limit_in_force(request.temperature, &temperatures, reported),
                 stop_on_battery: request.stop_on_battery,
                 temperatures,
             },

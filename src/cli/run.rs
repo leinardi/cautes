@@ -462,6 +462,29 @@ mod tests {
     }
 
     #[test]
+    fn the_switch_alone_stops_at_the_default_limit() {
+        let (_dir, stored) = crate::settings::tests::test_settings();
+        settings::set_temperature_stop(&stored, settings::TemperatureStop::On).expect("writable");
+        let snapshot = crate::demo::Machine::Desktop.snapshot();
+        let mask = CpuMask::new(snapshot.topology.cpus.iter().map(|cpu| cpu.id).collect());
+        let inventory = Inventory::with(std::path::Path::new("/libexec"), Engine::ALL);
+        let limit = |args: &[&str]| {
+            let args: Vec<String> = args.iter().map(|arg| (*arg).to_owned()).collect();
+            let request = RunArgs::parse(&args, Caller::User)
+                .and_then(|parsed| parsed.request(safety(Some(&stored), &snapshot.sensors)))
+                .expect("a request");
+            let planned = Planned::new(&request, &snapshot, &inventory, &mask);
+            planned.info.safety.limit.map(|limit| limit.millidegrees)
+        };
+        assert_eq!(limit(&["all-cores"]), Some(95_000));
+        assert_eq!(
+            limit(&["all-cores", "--temperature-limit", "90"]),
+            Some(90_000)
+        );
+        assert_eq!(limit(&["all-cores", "--no-temperature-stop"]), None);
+    }
+
+    #[test]
     fn the_end_tells_the_verdict_and_the_record() {
         let ended = Ended {
             directory: std::path::PathBuf::from("/runs/1796116500000"),

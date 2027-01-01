@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cautes\n"
 "Report-Msgid-Bugs-To: https://github.com/leinardi/cautes/issues\n"
-"POT-Creation-Date: 2026-12-31 22:55+0100\n"
+"POT-Creation-Date: 2027-01-01 14:01+0100\n"
 "PO-Revision-Date: 2026-12-31 12:00+0100\n"
 "Last-Translator: Machine translation\n"
 "Language-Team: Simplified Chinese\n"
@@ -6208,9 +6208,9 @@ msgstr "此处理器报告的限值为 {temperature}。"
 
 #: src/words/setup.rs
 msgid ""
-"This processor reports no limit. Without a value, only its own protection "
+"This processor reports no limit. When this is off, only its own protection "
 "applies."
-msgstr "此处理器没有报告限值。如果不设置数值，则只有处理器自身的保护起作用。"
+msgstr "此处理器没有报告限值。此项关闭时，只有处理器自身的保护起作用。"
 
 #: src/words/setup.rs
 msgid "Stop At, °C"
