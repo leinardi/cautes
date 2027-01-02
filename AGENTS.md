@@ -89,6 +89,7 @@ make flatpak-lint-repo     # flatpak-builder-lint on _flatpak/repo
 make cargo-sources # regenerate build-aux/cargo-sources.json from Cargo.lock (network required)
 make screenshots   # the metainfo's screenshots into data/screenshots, from the demo (weston)
 make promo-video   # record the demo and render the promo video into _promo (PROMO_OPTIONS=stills|render|"record TAKE")
+make promo-publish # upload the rendered video to GitHub (public), link it in README.md and docs/index.md
 make i18n-update   # extract the strings into po/cautes.pot and merge them into every catalog
 make i18n-check    # the template matches the sources, the catalogs are well formed (in meson-test)
 make locale-screenshots LOCALE=it [LC_ALL_OVERRIDE=it_IT]  # every page and command into _locale-screenshots

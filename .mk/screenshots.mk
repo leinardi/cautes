@@ -53,4 +53,10 @@ PROMO_OPTIONS ?=
 promo-video: meson-compile ## Record and render the promo video into _promo (needs Xvfb, ffmpeg and Python modules it names)
 	scripts/promo/promo.py --build $(MESON_BUILD_DIR) --out $(PROMO_DIR) $(PROMO_OPTIONS)
 
+# Apart from promo-video, as it makes the video public; it changes the README and the website's home
+# page, and commits nothing.
+.PHONY: promo-publish
+promo-publish: ## Upload the rendered promo video to GitHub and link it in the README and the website (needs gh)
+	scripts/promo/promo.py --out $(PROMO_DIR) publish
+
 endif  # MK_LOCAL_SCREENSHOTS_INCLUDED
