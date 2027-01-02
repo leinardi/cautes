@@ -143,7 +143,13 @@ def publish(video):
         raise SystemExit(f"promo: {video} is missing: run make promo-video PROMO_OPTIONS=render")
     if video.stat().st_size > ATTACHMENT_LIMIT:
         raise SystemExit(f"promo: {video} is over {ATTACHMENT_LIMIT} bytes: raise its -crf in render.py")
-    # Before the upload, which cannot be taken back.
+    # All that can fail comes before the upload, which cannot be taken back.
+    poster = video.parent / "work" / POSTER.name
+    # Decodes all of it: the first frame of a file that is cut off is still good.
+    ffmpeg = ["ffmpeg", "-v", "error", "-xerror", "-err_detect", "explode", "-y", "-i", str(video)]
+    first_frame = ["-frames:v", "1", "-q:v", "3", str(poster)]
+    if any(subprocess.run([*ffmpeg, *output]).returncode for output in (["-f", "null", "-"], first_frame)):
+        raise SystemExit(f"promo: {video} is not a complete video: run make promo-video PROMO_OPTIONS=render")
     pages = {page: page.read_text() for page in PAGES}
     for page, text in pages.items():
         if len(ATTACHMENT.findall(text)) != 1:
@@ -159,9 +165,7 @@ def publish(video):
         raise SystemExit(f"promo: GitHub did not answer with the address of an attachment: {address!r}")
     for page, text in pages.items():
         page.write_text(ATTACHMENT.sub(address, text))
-    subprocess.run(
-        ["ffmpeg", "-v", "error", "-y", "-i", str(video), "-frames:v", "1", "-q:v", "3", str(POSTER)], check=True
-    )
+    shutil.copyfile(poster, POSTER)
     print(f"promo: {address}, now in {' and '.join(str(page.relative_to(REPO)) for page in PAGES)}: commit them")
     print("promo: put the address into the pull request's description too: until it is posted, visitors get a 404")
 
@@ -186,10 +190,8 @@ def main():
         parser.error(f"{options.command} takes no names")
 
     out, build = options.out.resolve(), options.build.resolve()
-    if options.command == "publish":
-        publish(out / "cautes-promo-web.mp4")
-        return
-    check_tools()
+    if options.command != "publish":
+        check_tools()
     if options.command in ("all", "record") and not (build / "src/cautes").exists():
         raise SystemExit(f"promo: {build} is not built: run make meson-compile")
     work = out / "work"
@@ -200,6 +202,9 @@ def main():
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError:
         raise SystemExit(f"promo: another run is writing to {out}") from None
+    if options.command == "publish":
+        publish(out / "cautes-promo-web.mp4")
+        return
     prepare(work)
     os.environ["FONTCONFIG_FILE"] = str(work / "fonts.conf")
 
