@@ -242,9 +242,10 @@ def draw_card(context, work, name, t, alpha):
         return ease((t - start) / 0.6) * alpha
 
     if name == "intro":
-        draw_icon(context, work, 540, 330 * (0.88 + 0.12 * ease(t / 0.8)), appear(0))
-        draw_text(context, story.NAME, 150, 730 + 20 * (1 - ease((t - 0.1) / 0.7)), appear(0.1), 800)
-        draw_text(context, story.TAGLINE, 54, 930 + 20 * (1 - ease((t - 0.25) / 0.7)), appear(0.25) * 0.88)
+        # Complete from the first frame on: many sites show that frame as the preview of the video.
+        draw_icon(context, work, 540, 330, alpha)
+        draw_text(context, story.NAME, 150, 730, alpha, 800)
+        draw_text(context, story.TAGLINE, 54, 930, alpha * 0.88)
         return
     draw_icon(context, work, 420, 300, appear(0.1))
     draw_text(context, story.NAME, 140, 590, appear(0.25), 800)
@@ -285,8 +286,8 @@ def draw_frame(work, index, t, footage, footage_before):
     else:
         draw_label(context, before.label if before else "", 1 - shown)
         draw_label(context, scene.label, shown)
-    # From black at the start, to black at the end.
-    black = 1 - ease(t / 0.4) if index == 0 else ease((t - scene.seconds + 0.7) / 0.7) if scene is SCENES[-1] else 0
+    # To black at the end, but not from black at the start: see the opening card.
+    black = ease((t - scene.seconds + 0.7) / 0.7) if scene is SCENES[-1] else 0
     if black > 0:
         context.set_source_rgba(0, 0, 0, black)
         context.paint()
