@@ -146,6 +146,38 @@ The images are committed and the metainfo links them on the trunk's raw URL, not
 release gate mirrors them before the tag exists. The `screenshots` meta-test keeps every named
 image a committed PNG and no other PNG in the directory.
 
+### Promo video
+
+`make promo-video` records the application and renders a video of about a minute and a half into
+`_promo/` (not in git): `cautes-promo.mp4` (2560 × 1440, 60 frames a second), the same without
+music and at 1080p, and `contact-sheet.png`, a frame every two seconds, to check it. It is made when
+there is something new to show, not at every release. The code is in `scripts/promo/`:
+
+| File | What it holds |
+| --- | --- |
+| `storyboard.py` | The scenes in order: captions, length, camera, and the words of the two cards |
+| `takes.py` | What the pointer does in each scene |
+| `rig.py`, `director.c` | The recording of the demo mode on a private Xvfb and D-Bus session |
+| `render.py`, `music.py` | The frames and the synthesised music |
+| `promo.py` | The command: `record`, `stills`, `render`, or all of it |
+
+`PROMO_OPTIONS` runs a part: `make promo-video PROMO_OPTIONS="record main"` records one take again,
+`PROMO_OPTIONS=stills` renders two frames of every scene, `PROMO_OPTIONS=render` the video from the
+takes there are. A new caption or camera needs a render only; a longer scene needs its take recorded
+again, which the render checks.
+
+The footage is the real window of the Meson build in the demo mode ([architecture.md, "The demo
+mode"](../architecture.md#the-demo-mode)), sped up with its speed control, and the video says so: a
+label on the scenes that are sped up and a line on the last card. Nothing of the host's session is
+read. A take stops when it does not find a label it looks for, in English, or when a toast showed. It
+does not notice a layout that changed: some moves and every scroll go to a fixed place, so look at the
+contact sheet. The music is computed, so it has no licence to keep.
+
+It needs, next to what the Meson build does, `Xvfb`, `ffmpeg`, `rsvg-convert`, `dbus-daemon`, the
+GNOME runtime of the Devel manifest for its fonts, and Python with numpy, scipy, pycairo, PyGObject
+and python-xlib; the command names the packages that are missing. The skill `promo-video`
+(`.agents/skills/`) has the procedure to change it.
+
 ### Pages in one language
 
 `make locale-screenshots LOCALE=<tag>` captures the application in a language of `po/LINGUAS`, to

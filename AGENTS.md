@@ -88,6 +88,7 @@ make flatpak-lint-manifest # flatpak-builder-lint on both manifests (also a pre-
 make flatpak-lint-repo     # flatpak-builder-lint on _flatpak/repo
 make cargo-sources # regenerate build-aux/cargo-sources.json from Cargo.lock (network required)
 make screenshots   # the metainfo's screenshots into data/screenshots, from the demo (weston)
+make promo-video   # record the demo and render the promo video into _promo (PROMO_OPTIONS=stills|render|"record TAKE")
 make i18n-update   # extract the strings into po/cautes.pot and merge them into every catalog
 make i18n-check    # the template matches the sources, the catalogs are well formed (in meson-test)
 make locale-screenshots LOCALE=it [LC_ALL_OVERRIDE=it_IT]  # every page and command into _locale-screenshots
@@ -109,7 +110,7 @@ at the versions the crate features require (GNOME 50: GTK 4.22, libadwaita 1.9),
 (`desktop-file-validate`, `appstreamcli`); CONTRIBUTING.md has the install command. The Flatpak
 targets need `flatpak` with the `org.flatpak.Builder` Flatpak from Flathub; `cargo-sources` needs
 `uv` and `curl`; `smoke-test`, `demo-check` and `demo-capture` need `weston` and
-`dbus-run-session`.
+`dbus-run-session`; `promo-video` names what it misses.
 
 The Makefile pulls shared snippets from `leinardi/make-common@v1` into `.mk/` on first run. To
 refresh: `make mk-common-update`. Repo-local targets go in their own `.mk/<fragment>.mk`, listed in
@@ -172,6 +173,7 @@ Skills live in `.agents/skills/` (symlinked as `.claude/skills`). Load them befo
 after review:
 
 - `adversarial-review` — for any review request ("review my diff", "is this ready to merge").
+- `promo-video` — to make the promo video again, or change its scenes, captions, length or format.
 
 For Rust and GTK code, also load the user-level `gtk-rs-development` and `rust-best-practices`
 skills (and `gtk-rs-review` / `rust-review` when reviewing).
@@ -220,6 +222,7 @@ Run before considering an edit done. `make check` applies to every row.
 | `build-aux/release.conf`, a `make mk-common-update` | `cargo test --manifest-path meta/Cargo.toml --locked --test release_conf --test version`, `make help`, `make release-bump VERSION=X.Y.Z` on a scratch clone |
 | `build-aux/flathub/**` | `make check`; it reaches Flathub with the next release's pull request |
 | `data/screenshots/**`, the store shots of `src/demo/capture/manifest.rs`, the metainfo | `make screenshots` (the shots byte-identical on a second run), `cargo test --manifest-path meta/Cargo.toml --locked --test metainfo --test screenshots` |
+| `scripts/promo/**` | `make promo-video`, and look at `_promo/contact-sheet.png` |
 | `.markdownlint-cli2.yaml`, `.yamllint.yaml`, `.prettierrc.json`, `.prettierignore`, `checkmake.ini`, `.editorconfig` | `make check` |
 | `.claude/settings.json` | `make check` (check-json); run its hook once by editing a `.rs` file in Claude Code |
 | `scripts/hooks/rustfmt-on-edit.sh` | shellcheck (in `make check`); run it once by editing a `.rs` file in Claude Code |
