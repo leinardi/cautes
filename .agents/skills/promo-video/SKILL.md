@@ -47,8 +47,10 @@ video, which is much quicker than a render.
 - **A shorter cut or another format** is another selection of scenes or other frame constants in the
   render, from the same takes. Add it as an option of `promo.py`, so that both versions can be made
   again, and keep every scene in `SCENES`: a take stops at a scene that is not there.
-- **Another language** needs translated captions in the storyboard and the labels of that language in
-  the takes, which find widgets by their text, and its locale as `LANG` in `rig.py`.
+- **Another language** needs translated captions in the storyboard, the labels of that language in
+  the takes, which find widgets by their text, and its locale as `LANG` in `rig.py`. The application
+  reads its translations from the Meson prefix only (`/usr/local` unless the build was set up with
+  another), so run `make meson-install` first.
 
 ## Traps
 
