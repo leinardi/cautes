@@ -20,10 +20,9 @@ while the tests run, and get a verdict.</strong></p>
   <a href="CONTRIBUTING.md">Contributing</a>
 </p>
 
-<p align="center">
-  <img alt="The Test view: choose a test, a sequence or the quick check"
-    src="https://raw.githubusercontent.com/leinardi/cautes/main/data/screenshots/test.png" width="800">
-</p>
+<!-- The promo video: GitHub shows a player for a bare address. make promo-publish replaces it. -->
+<!-- markdownlint-disable-next-line no-bare-urls -->
+https://github.com/user-attachments/assets/0afafd6b-419e-4ea4-bc33-d6ffe8d3ec8a
 
 Cautes (/ˈkau̯.teːs/, "KOW-tayss") is a GNOME app that stress-tests the processor and the memory
 of a machine. It watches the temperatures, clocks and power while the tests run, and ends each run

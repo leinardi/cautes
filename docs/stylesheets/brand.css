@@ -2,6 +2,17 @@
  * on the light scheme, and GNOME red 1 on slate, where red 4 is too dark to read.
  * Checked with: docstool contrast #c01c28 --slate #f66151 */
 
+/* The promo video on the home page, framed like the screenshots of home.css. */
+.rdt-showcase video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.6rem;
+  box-shadow:
+    0 0.6rem 1.6rem rgb(0 0 0 / 10%),
+    0 0.1rem 0.3rem rgb(0 0 0 / 8%);
+}
+
 :root > * {
   --md-primary-fg-color: #c01c28;
   --md-primary-fg-color--light: #c01c28;
