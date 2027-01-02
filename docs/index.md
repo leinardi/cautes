@@ -14,7 +14,10 @@ home:
 
 <div class="rdt-showcase" markdown>
 
-![The Test view: the quick check, the six tests and their last results](https://raw.githubusercontent.com/leinardi/cautes/main/data/screenshots/test.png)
+<!-- make promo-publish replaces the address and the poster. -->
+<video controls playsinline preload="none" width="1920" height="1080" poster="assets/promo-poster.jpg"
+  aria-label="Cautes in a minute and a half: a test, its verdict, and the other views"
+  src="https://github.com/user-attachments/assets/0afafd6b-419e-4ea4-bc33-d6ffe8d3ec8a"></video>
 
 </div>
 

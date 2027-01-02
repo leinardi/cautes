@@ -347,7 +347,7 @@ def render_stills(work, times):
 
 
 def render_video(work: Path, out: Path, music: Path):
-    """Renders the whole video into out, with the music, without it, and at 1080p."""
+    """Renders the whole video into out, with the music, without it, at 1080p, and for the web."""
     with Pool(workers()) as pool:
         pool.starmap(render_scene, [(work, index) for index in range(len(SCENES))], chunksize=1)
     listed = work / "scenes.txt"
@@ -366,6 +366,11 @@ def render_video(work: Path, out: Path, music: Path):
         [
             *ffmpeg, "-i", str(full), "-vf", "scale=1920:-2:flags=lanczos", *x264, "-crf", "21",
             "-c:a", "copy", *end, str(out / "cautes-promo-1080p.mp4"),
+        ],
+        # For the README and the website: small enough for an attachment on GitHub (promo.py publish).
+        [
+            *ffmpeg, "-i", str(full), "-vf", "fps=30,scale=1920:-2:flags=lanczos", *x264, "-crf", "25",
+            "-c:a", "aac", "-b:a", "128k", *end, str(out / "cautes-promo-web.mp4"),
         ],
         [
             *ffmpeg, "-i", str(full), "-vf", f"fps=1/2,scale=640:-1,tile=5x{math.ceil(story.TOTAL / 10)}:padding=6",

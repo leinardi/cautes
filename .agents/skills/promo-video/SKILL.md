@@ -83,4 +83,17 @@ video, which is much quicker than a render.
 4. Say what was not checked: stills do not show the motion, and the music can be measured but not
    heard. Ask the user to watch it once with the sound on.
 
-Uploading or publishing the video is the user's: give them the paths.
+## Publish it
+
+The README and the website's home page show the video as an attachment on GitHub, the only kind a
+README gets a player for. Uploading makes it public, so do it only when the user asks:
+
+1. `make promo-publish` uploads `_promo/cautes-promo-web.mp4` with the login of `gh`, writes the new
+   address into `README.md` and `docs/index.md`, and the first frame into
+   `docs/assets/promo-poster.jpg`. It commits nothing.
+2. Put the address on a line of its own in the description of the pull request. Until it is posted
+   somewhere, GitHub answers visitors with a 404.
+3. Before the merge, check that it is public: `curl -sSL -o /dev/null -w '%{http_code}' ADDRESS`,
+   which sends no login, has to print 200.
+
+Any other site is the user's: give them the paths.

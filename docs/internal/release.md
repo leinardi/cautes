@@ -150,8 +150,9 @@ image a committed PNG and no other PNG in the directory.
 
 `make promo-video` records the application and renders a video of about a minute and a half into
 `_promo/` (not in git): `cautes-promo.mp4` (2560 × 1440, 60 frames a second), the same without
-music and at 1080p, and `contact-sheet.png`, a frame every two seconds, to check it. It is made when
-there is something new to show, not at every release. The code is in `scripts/promo/`:
+music and at 1080p, `cautes-promo-web.mp4` for the README and the website, and `contact-sheet.png`,
+a frame every two seconds, to check it. It is made when there is something new to show, not at every
+release. The code is in `scripts/promo/`:
 
 | File | What it holds |
 | --- | --- |
@@ -159,7 +160,7 @@ there is something new to show, not at every release. The code is in `scripts/pr
 | `takes.py` | What the pointer does in each scene |
 | `rig.py`, `director.c` | The recording of the demo mode on a private Xvfb and D-Bus session |
 | `render.py`, `music.py` | The frames and the synthesised music |
-| `promo.py` | The command: `record`, `stills`, `render`, or all of it |
+| `promo.py` | The command: `record`, `stills`, `render`, or all of it, and `publish` |
 
 `PROMO_OPTIONS` runs a part: `make promo-video PROMO_OPTIONS="record main"` records one take again,
 `PROMO_OPTIONS=stills` renders two frames of every scene, `PROMO_OPTIONS=render` the video from the
@@ -172,6 +173,12 @@ label on the scenes that are sped up and a line on the last card. Nothing of the
 read. A take stops when it does not find a label it looks for, in English, or when a toast showed. It
 does not notice a layout that changed: some moves and every scroll go to a fixed place, so look at the
 contact sheet. The music is computed, so it has no licence to keep.
+
+`make promo-publish` uploads the web version to GitHub as an attachment, with the login of `gh`, and
+puts its address into the README and the website's home page: GitHub shows a player in a README for
+an attachment only, and the repository does not grow with every new video. The upload is the request
+`gh` itself sends for `--attach`; it is not in GitHub's API documentation, so it may change. Visitors
+get a 404 until the address is posted, so it also goes into the description of the pull request.
 
 It needs, next to what the Meson build does, `Xvfb`, `ffmpeg`, `rsvg-convert`, `dbus-daemon`, the
 GNOME runtime of the Devel manifest for its fonts, and Python with numpy, scipy, pycairo, PyGObject
