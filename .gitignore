@@ -46,6 +46,9 @@ build/
 /_locale-screenshots/
 /_radix-sweep/
 
+# --- The promo video and its recordings (make promo-video) ---
+/_promo/
+
 # --- Flatpak ---
 .flatpak-builder/
 /_flatpak/

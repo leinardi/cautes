@@ -43,4 +43,14 @@ locale-screenshots: flatpak-install ## Capture every page and command in one lan
 	scripts/demo-capture.sh --locale "$(LOCALE)" $(if $(LC_ALL_OVERRIDE),--lc-all "$(LC_ALL_OVERRIDE)") \
 	  "$(LOCALE_SCREENSHOTS_DIR)/$(LOCALE)"
 
+# The promo video (scripts/promo/): the demo of the Meson build recorded on a private Xvfb, then
+# rendered with its captions and music. PROMO_OPTIONS runs a part of it: "record main", "stills",
+# "render".
+PROMO_DIR ?= _promo
+PROMO_OPTIONS ?=
+
+.PHONY: promo-video
+promo-video: meson-compile ## Record and render the promo video into _promo (needs Xvfb, ffmpeg and Python modules it names)
+	scripts/promo/promo.py --build $(MESON_BUILD_DIR) --out $(PROMO_DIR) $(PROMO_OPTIONS)
+
 endif  # MK_LOCAL_SCREENSHOTS_INCLUDED
