@@ -69,15 +69,18 @@ video, which is much quicker than a render.
 - No test proves that a machine is stable (README, metainfo). Never say or imply that one does.
 - Keep the time-lapse label on the scenes that are sped up, with the speed the take sets, and the line
   on the last card that says that the runs are simulated.
+- The video opens on the finished card with the icon, the name and the tagline, and no fade or
+  build-up: many sites show the first frame as the preview. Keep it so in every cut and format.
 - The recordings of the demo are cleared for publication. Show no other machine's data.
 
 ## Check it
 
 1. Look at `_promo/contact-sheet.png`: every caption with the right content under it, no toast, no
    dialog left open, nothing important cut off.
-2. Render `stills` at the moments a scene is about, such as the red cell of an error, and look at them
+2. Look at the first frame, `PROMO_OPTIONS="stills 0"`: the whole opening card.
+3. Render `stills` at the moments a scene is about, such as the red cell of an error, and look at them
    at full size.
-3. Say what was not checked: stills do not show the motion, and the music can be measured but not
+4. Say what was not checked: stills do not show the motion, and the music can be measured but not
    heard. Ask the user to watch it once with the sound on.
 
 Uploading or publishing the video is the user's: give them the paths.
